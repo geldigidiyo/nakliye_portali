@@ -376,7 +376,6 @@
         </div>
         <div class="topbar-actions">
           <span class="sync-pill" id="syncPill">🔒 Kilitli</span>
-          <button class="btn btn-outline btn-sm" onclick="openAuthModal()">⚙️ Supabase</button>
           <button class="btn btn-primary btn-sm" id="authActionBtn" onclick="handleAuthBtn()">Giriş Yap</button>
           <button class="btn btn-outline btn-sm" onclick="exportCSV()">📥 CSV</button>
           <button class="btn btn-outline btn-sm" onclick="exportJSON()">💾 JSON</button>
@@ -733,7 +732,10 @@
           sbClient.from('ref_prices').select('id,data'),
           sbClient.from('trips').select('id,data')
         ]);
-        if (vRes.error || cRes.error || rRes.error || tRes.error) throw new Error('Tablo okuma hatası');
+        if (vRes.error || cRes.error || rRes.error || tRes.error) {
+          const firstErr = vRes.error || cRes.error || rRes.error || tRes.error;
+          throw new Error(firstErr.message || 'Tablo okuma hatası');
+        }
         state.vehicles = (vRes.data || []).map(r => ({ ...(r.data || {}), id: r.id }));
         state.clients = (cRes.data || []).map(r => ({ ...(r.data || {}), id: r.id }));
         state.refPrices = (rRes.data || []).map(r => ({ ...(r.data || {}), id: r.id }));
@@ -741,7 +743,7 @@
         localStorage.setItem(KEY, JSON.stringify(state));
       } catch (e) {
         setSyncPill('err', '🔴 Senkron Hatası');
-        showToast('Supabase verileri okunamadı.');
+        showToast('Supabase hatası: ' + (e.message || 'Veriler okunamadı.'));
       } finally {
         isSyncing = false;
       }
@@ -779,6 +781,30 @@
       } catch (e) {
         // Canvas/sandbox gibi WebSocket desteklemeyen ortamlarda girişi engelleme
         console.warn('Realtime devre dışı:', e);
+      }
+    }
+
+    async function initSupabaseSession() {
+      const cfg = getSbCfg();
+      if (!cfg.url || !cfg.key || !window.supabase) return;
+      try {
+        sbClient = window.supabase.createClient(cfg.url, cfg.key);
+        const { data, error } = await sbClient.auth.getSession();
+        if (error) throw error;
+        if (data && data.session) {
+          sbSession = data.session;
+          setSyncPill('live', '🟢 Canlı (Supabase)');
+          applyAuthLockUI();
+          await pullOrSeedSupabase();
+          subscribeRealtime();
+          renderAll();
+          onMatchRouteChange();
+        }
+      } catch (e) {
+        console.warn('Oturum kontrolü başarısız:', e);
+        sbSession = null;
+        setSyncPill('local', '🔒 Kilitli');
+        applyAuthLockUI();
       }
     }
 
