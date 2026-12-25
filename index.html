@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TİO Operasyon &amp; Otomasyon Paneli | Gaziantep</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ff6600'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='Arial,sans-serif' font-size='22' font-weight='bold'%3ET%C4%B0O%3C/text%3E%3C/svg%3E" />
   <style>
     :root {
       --primary: #4d148c;
@@ -673,7 +674,9 @@
       }
       try {
         localStorage.setItem(SB_CFG_KEY, JSON.stringify({ url, key }));
-        sbClient = window.supabase.createClient(url, key);
+        if (!sbClient) {
+          sbClient = window.supabase.createClient(url, key);
+        }
         const { data, error } = await sbClient.auth.signInWithPassword({ email, password });
         if (error) throw error;
         sbSession = data.session;
@@ -772,6 +775,21 @@
 
     function subscribeRealtime() {
       if (!sbClient || !sbSession) return;
+      // Canvas/sandbox önizleme ortamlarında WebSocket (wss://) engellendiği için
+      // küresel SecurityError oluşmaması adına Realtime aboneliğini sadece normal hostlarda başlat.
+      const host = (window.location.hostname || '').toLowerCase();
+      const isRestrictedPreview =
+        !host ||
+        window.location.protocol === 'about:' ||
+        window.location.protocol === 'blob:' ||
+        host.includes('googleusercontent') ||
+        host.includes('scf.usercontent') ||
+        host.includes('webcontainer') ||
+        host.includes('canvas');
+      if (isRestrictedPreview) {
+        console.info('Realtime önizleme ortamında devre dışı bırakıldı.');
+        return;
+      }
       try {
         if (sbChannel) sbClient.removeChannel(sbChannel);
         sbChannel = sbClient.channel('tio-live').on('postgres_changes', { event: '*', schema: 'public' }, async () => {
