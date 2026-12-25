@@ -186,6 +186,7 @@
     }
     .sync-pill.live { background: var(--ok-soft); color: #047857; border-color: #a7f3d0; }
     .sync-pill.err { background: var(--danger-soft); color: #b91c1c; border-color: #fecaca; }
+    .sync-pill.offline { background: #f1f5f9; color: #475569; border-color: #cbd5e1; }
 
     .btn {
       border: 1px solid transparent;
@@ -415,11 +416,11 @@
                 <div class="field" style="grid-column:span 2"><label for="mClient">Müşteri</label><select id="mClient" onchange="onMatchInput()"></select></div>
                 <div class="field" style="grid-column:span 2"><label for="mRoute">Hat</label><input id="mRoute" list="routeDataList" value="Gaziantep - İstanbul" oninput="onMatchRouteChange()" /><datalist id="routeDataList"></datalist><div id="mRefHint" class="ref-hint" style="display:none;"></div></div>
                 <div class="field"><label for="mKasa">Kasa</label><select id="mKasa" onchange="onMatchInput()"><option>Tenteli 13.60</option><option>Kırkayak</option><option>Açık Kasa</option><option>Kapalı Kasa</option><option>Frigo</option></select></div>
-                <div class="field"><label for="mTonaj">Tonaj</label><input type="number" id="mTonaj" value="22" oninput="onMatchInput()" /></div>
-                <div class="field"><label for="mCustFreight">Müşteri Navlun</label><input type="number" id="mCustFreight" value="44000" step="500" oninput="onMatchInput()" /></div>
-                <div class="field"><label for="mDrvFreight">Şoför Navlun</label><input type="number" id="mDrvFreight" value="38000" step="500" oninput="onMatchInput()" /></div>
-                <div class="field"><label for="mAdvance">Avans</label><input type="number" id="mAdvance" value="10000" step="500" oninput="onMatchInput()" /></div>
-                <div class="field"><label for="mTioPct">TİO Payı (%)</label><input type="number" id="mTioPct" value="40" oninput="onMatchInput()" /></div>
+                <div class="field"><label for="mTonaj">Tonaj</label><input type="number" id="mTonaj" value="22" min="0" oninput="onMatchInput()" /></div>
+                <div class="field"><label for="mCustFreight">Müşteri Navlun</label><input type="number" id="mCustFreight" value="44000" min="0" step="500" oninput="onMatchInput()" /></div>
+                <div class="field"><label for="mDrvFreight">Şoför Navlun</label><input type="number" id="mDrvFreight" value="38000" min="0" step="500" oninput="onMatchInput()" /></div>
+                <div class="field"><label for="mAdvance">Avans</label><input type="number" id="mAdvance" value="10000" min="0" step="500" oninput="onMatchInput()" /></div>
+                <div class="field"><label for="mTioPct">TİO Payı (%)</label><input type="number" id="mTioPct" value="40" min="0" max="100" oninput="onMatchInput()" /></div>
                 <div class="field" style="grid-column:span 2"><label for="mCargoNote">Yükleme Notu</label><input id="mCargoNote" value="Yarın 09:00 | Paletli Halı" oninput="updateWaBoxes()" /></div>
               </div>
               <label class="checkbox-line" for="mTevkifat" style="margin-top:6px;"><input type="checkbox" id="mTevkifat" checked onchange="onMatchInput()" /> 2/10 KDV Tevkifatı</label>
@@ -497,8 +498,9 @@
         <section class="tab-pane" id="tab-clients">
           <div class="grid-2">
             <div class="card">
-              <div class="card-header"><div class="card-title"><span class="bar"></span> Müşteriler</div></div>
+              <div class="card-header"><div class="card-title" id="clientFormTitle"><span class="bar"></span> Müşteriler</div><button class="btn btn-outline btn-sm" id="clientCancelEdit" style="display:none" onclick="resetClientForm()">İptal</button></div>
               <form onsubmit="saveClient(event)" class="form-grid-2" style="margin-bottom:12px;">
+                <input type="hidden" id="cEditId" />
                 <div class="field"><label for="cName">Firma *</label><input id="cName" required /></div>
                 <div class="field"><label for="cContact">Yetkili *</label><input id="cContact" required /></div>
                 <div class="field"><label for="cPhone">Telefon *</label><input id="cPhone" required /></div>
@@ -509,8 +511,9 @@
               <div class="table-wrap"><table><thead><tr><th>Firma</th><th>Vade</th><th></th></tr></thead><tbody id="clientsTableBody"></tbody></table></div>
             </div>
             <div class="card">
-              <div class="card-header"><div class="card-title"><span class="bar"></span> Referans Fiyatlar</div></div>
+              <div class="card-header"><div class="card-title" id="refFormTitle"><span class="bar"></span> Referans Fiyatlar</div><button class="btn btn-outline btn-sm" id="refCancelEdit" style="display:none" onclick="resetRefForm()">İptal</button></div>
               <form onsubmit="saveRefPrice(event)" class="form-grid-2" style="margin-bottom:12px;">
+                <input type="hidden" id="rEditId" />
                 <div class="field"><label for="rRoute">Hat *</label><input id="rRoute" required /></div>
                 <div class="field"><label for="rKasa">Kasa</label><select id="rKasa"><option>Tenteli 13.60</option><option>Kırkayak</option><option>Açık Kasa</option><option>Kapalı Kasa</option><option>Frigo</option></select></div>
                 <div class="field"><label for="rMin">Taban *</label><input type="number" id="rMin" required /></div>
@@ -538,65 +541,35 @@
         <div class="field"><label for="sbEmail">E-posta</label><input id="sbEmail" type="email" /></div>
         <div class="field"><label for="sbPass">Şifre</label><input id="sbPass" type="password" /></div>
       </div>
-          <div class="card">
-            <div class="filter-bar">
-              <div class="field"><input id="vSearch" placeholder="Ara..." oninput="renderVehicles()" /></div>
-              <div class="field"><select id="vFilterKasa" onchange="renderVehicles()"><option value="">Tüm Kasalar</option><option>Tenteli 13.60</option><option>Kırkayak</option><option>Açık Kasa</option><option>Kapalı Kasa</option><option>Frigo</option></select></div>
-              <div class="field"><select id="vFilterDurum" onchange="renderVehicles()"><option value="">Tüm Durumlar</option><option>Aktif</option><option>Beklemede</option><option>Kara Liste</option></select></div>
-            </div>
-            <div class="table-wrap"><table><thead><tr><th>Plaka</th><th>Şoför</th><th>Evrak</th><th>Hatlar</th><th>Puan</th><th>Durum</th><th>İşlem</th></tr></thead><tbody id="vehiclesTableBody"></tbody></table></div>
-          </div>
-        </section>
-
-        <section class="tab-pane" id="tab-clients">
-          <div class="grid-2">
-            <div class="card">
-              <div class="card-header"><div class="card-title"><span class="bar"></span> Müşteriler</div></div>
-              <form onsubmit="saveClient(event)" class="form-grid-2" style="margin-bottom:12px;">
-                <div class="field"><label>Firma *</label><input id="cName" required /></div>
-                <div class="field"><label>Yetkili *</label><input id="cContact" required /></div>
-                <div class="field"><label>Telefon *</label><input id="cPhone" required /></div>
-                <div class="field"><label>Vade</label><input type="number" id="cTerm" value="30" /></div>
-                <div class="field" style="grid-column:span 2"><label>Hatlar</label><input id="cRoutes" /></div>
-                <div style="grid-column:span 2"><button class="btn btn-primary" type="submit">+ Müşteri</button></div>
-              </form>
-              <div class="table-wrap"><table><thead><tr><th>Firma</th><th>Vade</th><th></th></tr></thead><tbody id="clientsTableBody"></tbody></table></div>
-            </div>
-            <div class="card">
-              <div class="card-header"><div class="card-title"><span class="bar"></span> Referans Fiyatlar</div></div>
-              <form onsubmit="saveRefPrice(event)" class="form-grid-2" style="margin-bottom:12px;">
-                <div class="field"><label>Hat *</label><input id="rRoute" required /></div>
-                <div class="field"><label>Kasa</label><select id="rKasa"><option>Tenteli 13.60</option><option>Kırkayak</option><option>Açık Kasa</option><option>Kapalı Kasa</option><option>Frigo</option></select></div>
-                <div class="field"><label>Taban *</label><input type="number" id="rMin" required /></div>
-                <div class="field"><label>Tavan *</label><input type="number" id="rMax" required /></div>
-                <div style="grid-column:span 2"><button class="btn btn-accent" type="submit">+ Fiyat</button></div>
-              </form>
-              <div class="table-wrap"><table><thead><tr><th>Hat</th><th>Aralık</th><th></th></tr></thead><tbody id="refTableBody"></tbody></table></div>
-            </div>
-          </div>
-        </section>
-      </main>
-    </div>
-  </div>
-
-  <!-- AYAR / GİRİŞ MODALI -->
-  <div class="modal-backdrop" id="authModal">
-    <div class="modal-card" style="max-width:460px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-        <strong style="color:var(--primary)">Supabase Ekip Girişi</strong>
-        <button class="btn btn-outline btn-sm" onclick="closeAuthModal()">✕</button>
-      </div>
-      <div class="form-grid-2" style="gap:10px;">
-        <div class="field" style="grid-column:span 2"><label>Project URL</label><input id="sbUrl" /></div>
-        <div class="field" style="grid-column:span 2"><label>Publishable / anon Key</label><input id="sbKey" /></div>
-        <div class="field"><label>E-posta</label><input id="sbEmail" type="email" /></div>
-        <div class="field"><label>Şifre</label><input id="sbPass" type="password" /></div>
-      </div>
       <div id="authErr" style="display:none;margin-top:10px;padding:9px;border-radius:8px;background:var(--danger-soft);color:#b91c1c;font-size:12px;font-weight:700;"></div>
       <div style="display:flex;gap:8px;margin-top:14px;">
         <button class="btn btn-primary" style="flex:1;justify-content:center;" onclick="signInSupabase()">Giriş Yap &amp; Senkronize Et</button>
         <button class="btn btn-outline" onclick="closeAuthModal()">Kapat</button>
       </div>
+    </div>
+  </div>
+
+  <!-- SEFER DÜZENLEME MODALI -->
+  <div class="modal-backdrop" id="tripEditModal">
+    <div class="modal-card" style="max-width:620px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <strong style="color:var(--primary)">Sefer Düzenle</strong>
+        <button class="btn btn-outline btn-sm" onclick="closeTripEditModal()">✕</button>
+      </div>
+      <form id="tripEditForm" onsubmit="saveTripEdit(event)" class="form-grid">
+        <input type="hidden" id="tEditId" />
+        <div class="field col-span-2"><label for="tEditRoute">Hat</label><input id="tEditRoute" required /></div>
+        <div class="field col-span-2"><label for="tEditClient">Müşteri</label><input id="tEditClient" required /></div>
+        <div class="field"><label for="tEditCustFreight">Müşteri Navlun</label><input type="number" id="tEditCustFreight" min="0" /></div>
+        <div class="field"><label for="tEditDrvFreight">Şoför Navlun</label><input type="number" id="tEditDrvFreight" min="0" /></div>
+        <div class="field"><label for="tEditAdvance">Avans</label><input type="number" id="tEditAdvance" min="0" /></div>
+        <div class="field"><label for="tEditTioPct">TİO Payı (%)</label><input type="number" id="tEditTioPct" min="0" max="100" /></div>
+        <label class="checkbox-line col-span-2" for="tEditTevkifat"><input type="checkbox" id="tEditTevkifat" /> 2/10 KDV Tevkifatı</label>
+        <div style="grid-column:1/-1;display:flex;justify-content:flex-end;gap:8px;">
+          <button type="button" class="btn btn-outline" onclick="closeTripEditModal()">İptal</button>
+          <button type="submit" class="btn btn-primary">Kaydet</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -630,6 +603,7 @@
     let sbSession = null;
     let sbChannel = null;
     let isSyncing = false;
+    let syncPending = false;
 
     const TITLES = {
       dashboard: 'Dashboard (Özet)',
@@ -641,6 +615,27 @@
 
     function todayStr() { return new Date().toISOString().split('T')[0]; }
     function money(n) { return (Number(n) || 0).toLocaleString('tr-TR', { maximumFractionDigits: 0 }) + ' ₺'; }
+    function updateTripSequence() {
+      const year = new Date().getFullYear();
+      const prefix = `SFR-${year}-`;
+      let max = 0;
+      state.trips.forEach(trip => {
+        if (typeof trip.no === 'string' && trip.no.startsWith(prefix)) {
+          const suffix = Number(trip.no.slice(prefix.length));
+          if (Number.isFinite(suffix)) max = Math.max(max, suffix);
+        }
+      });
+      state.seq = Math.max(max + 1, Number(state.seq) || 1);
+    }
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, char => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#039;'
+      })[char]);
+    }
 
     function showToast(msg) {
       const t = document.getElementById('toast');
@@ -664,7 +659,7 @@
 
     function setSyncPill(mode, text) {
       const el = document.getElementById('syncPill');
-      el.className = 'sync-pill ' + (mode === 'live' ? 'live' : mode === 'err' ? 'err' : '');
+      el.className = 'sync-pill ' + (mode === 'live' ? 'live' : mode === 'err' ? 'err' : mode === 'offline' ? 'offline' : '');
       el.textContent = text;
       document.getElementById('authActionBtn').textContent = sbSession ? 'Çıkış Yap' : 'Giriş Yap';
     }
@@ -728,9 +723,7 @@
       }
       try {
         localStorage.setItem(SB_CFG_KEY, JSON.stringify({ url, key }));
-        if (!sbClient) {
-          sbClient = window.supabase.createClient(url, key);
-        }
+        sbClient = window.supabase.createClient(url, key);
         const { data, error } = await sbClient.auth.signInWithPassword({ email, password });
         if (error) throw error;
         sbSession = data.session;
@@ -797,8 +790,10 @@
         state.clients = (cRes.data || []).map(r => ({ ...(r.data || {}), id: r.id }));
         state.refPrices = (rRes.data || []).map(r => ({ ...(r.data || {}), id: r.id }));
         state.trips = (tRes.data || []).map(r => ({ ...(r.data || {}), id: r.id }));
+        updateTripSequence();
         localStorage.setItem(KEY, JSON.stringify(state));
       } catch (e) {
+        syncPending = true;
         setSyncPill('err', '🔴 Senkron Hatası');
         showToast('Supabase hatası: ' + (e.message || 'Veriler okunamadı.'));
       } finally {
@@ -809,6 +804,12 @@
     async function saveAndSync() {
       if (!sbSession || !sbClient) return;
       localStorage.setItem(KEY, JSON.stringify(state));
+      if (!navigator.onLine) {
+        syncPending = true;
+        setSyncPill('offline', '🟠 Çevrimdışı');
+        showToast('Değişiklikler yerelde saklandı; bağlantı gelince senkronize edilecek.');
+        return;
+      }
       if (isSyncing) return;
       isSyncing = true;
       try {
@@ -818,10 +819,14 @@
         if (state.clients.length) tasks.push(sbClient.from('clients').upsert(state.clients.map(x => ({ id: x.id, data: x, updated_at: now })), { onConflict: 'id' }));
         if (state.refPrices.length) tasks.push(sbClient.from('ref_prices').upsert(state.refPrices.map(x => ({ id: x.id, data: x, updated_at: now })), { onConflict: 'id' }));
         if (state.trips.length) tasks.push(sbClient.from('trips').upsert(state.trips.map(x => ({ id: x.id, data: x, updated_at: now })), { onConflict: 'id' }));
-        await Promise.all(tasks);
+        const results = await Promise.all(tasks);
+        const syncError = results.find(result => result && result.error);
+        if (syncError) throw syncError.error;
+        syncPending = false;
         setSyncPill('live', '🟢 Canlı (Supabase)');
       } catch (e) {
         setSyncPill('err', '🔴 Senkron Hatası');
+        showToast('Supabase kaydı başarısız: ' + (e.message || 'Bilinmeyen hata'));
       } finally {
         isSyncing = false;
       }
@@ -882,7 +887,8 @@
 
     function calcFin(cust, drv, adv, tioPct, useTev) {
       const gross = cust - drv;
-      const tioShare = gross > 0 ? gross * (tioPct / 100) : 0;
+      const safePct = Math.min(100, Math.max(0, tioPct));
+      const tioShare = gross > 0 ? gross * (safePct / 100) : 0;
       const officeNet = gross - tioShare;
       const kdv = cust * 0.20;
       const tev = useTev ? kdv * 0.20 : 0;
@@ -954,21 +960,21 @@
       document.getElementById('navTripBadge').textContent = state.trips.length;
 
       document.getElementById('dashDocAlerts').innerHTML = docAlerts.length
-        ? docAlerts.map(({ v, st }) => `<div class="alert-item ${st.level}"><div><strong>${v.cekiciPlaka}</strong> — ${v.soforAdi} (${st.label})</div><span class="badge ${st.level === 'expired' ? 'b-danger' : 'b-warn'}">${st.label}</span></div>`).join('')
+        ? docAlerts.map(({ v, st }) => `<div class="alert-item ${escapeHtml(st.level)}"><div><strong>${escapeHtml(v.cekiciPlaka)}</strong> — ${escapeHtml(v.soforAdi)} (${escapeHtml(st.label)})</div><span class="badge ${st.level === 'expired' ? 'b-danger' : 'b-warn'}">${escapeHtml(st.label)}</span></div>`).join('')
         : '<div style="font-size:12.5px;color:var(--muted);">Evrak uyarısı yok.</div>';
 
       const missTrips = state.trips.filter(t => !(t.uEtds && t.eIrsaliye && t.teslimTutanagi));
       document.getElementById('dashTripAlerts').innerHTML = missTrips.length
-        ? missTrips.map(t => `<div class="alert-item soon"><div><strong>${t.no}</strong> • ${t.clientName} (${t.plate})</div><span class="badge b-danger">Eksik Evrak</span></div>`).join('')
+        ? missTrips.map(t => `<div class="alert-item soon"><div><strong>${escapeHtml(t.no)}</strong> • ${escapeHtml(t.clientName)} (${escapeHtml(t.plate)})</div><span class="badge b-danger">Eksik Evrak</span></div>`).join('')
         : '<div style="font-size:12.5px;color:var(--muted);">Eksik evraklı sefer yok.</div>';
     }
 
     function populateMatchSelectors() {
       const sel = document.getElementById('mClient');
       const cur = sel.value;
-      sel.innerHTML = state.clients.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+      sel.innerHTML = state.clients.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`).join('');
       if (cur && state.clients.some(c => c.id === cur)) sel.value = cur;
-      document.getElementById('routeDataList').innerHTML = state.refPrices.map(r => `<option value="${r.route}">`).join('');
+      document.getElementById('routeDataList').innerHTML = state.refPrices.map(r => `<option value="${escapeHtml(r.route)}">`).join('');
     }
 
     function onMatchRouteChange() {
@@ -1005,8 +1011,8 @@
       document.getElementById('matchCountBadge').textContent = `${list.length} Aktif Araç`;
       if (!selectedVehId && list.length) selectedVehId = list[0].id;
       document.getElementById('matchVehicleList').innerHTML = list.map(v => `
-        <div class="veh-card ${v.id === selectedVehId ? 'selected' : ''}" onclick="selectedVehId='${v.id}';renderMatchVehicles();updateWaBoxes();">
-          <div><strong>${v.cekiciPlaka}</strong> — ${v.soforAdi}<br/><span style="font-size:11.5px;color:var(--muted)">${v.kasaTipi} • ${v.tonaj}T</span></div>
+        <div class="veh-card ${v.id === selectedVehId ? 'selected' : ''}" onclick="selectedVehId=${escapeHtml(JSON.stringify(v.id))};renderMatchVehicles();updateWaBoxes();">
+          <div><strong>${escapeHtml(v.cekiciPlaka)}</strong> — ${escapeHtml(v.soforAdi)}<br/><span style="font-size:11.5px;color:var(--muted)">${escapeHtml(v.kasaTipi)} • ${escapeHtml(v.tonaj)}T</span></div>
           <div class="stars">${'★'.repeat(v.guvenPuani || 3)}</div>
         </div>
       `).join('');
@@ -1024,9 +1030,13 @@
 
     function copyText(id) {
       const el = document.getElementById(id);
-      el.select();
-      document.execCommand('copy');
-      showToast('Kopyalandı.');
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(el.value).then(() => showToast('Kopyalandı.'));
+      } else {
+        el.select();
+        const copied = document.execCommand('copy');
+        showToast(copied ? 'Kopyalandı.' : 'Panoya kopyalanamadı.');
+      }
     }
 
     function openWa(id, toDriver) {
@@ -1040,7 +1050,9 @@
       const v = state.vehicles.find(x => x.id === selectedVehId);
       if (!v) return showToast('Araç seçin.');
       const client = state.clients.find(c => c.id === document.getElementById('mClient').value);
-      const no = `SFR-2026-${String(state.seq++).padStart(3, '0')}`;
+      const year = new Date().getFullYear();
+      updateTripSequence();
+      const no = `SFR-${year}-${String(state.seq++).padStart(3, '0')}`;
       state.trips.unshift({
         id: 't_' + Date.now(), no, date: todayStr(),
         clientName: client ? client.name : 'Müşteri',
@@ -1067,8 +1079,49 @@
       renderAll();
     }
 
+    function editRefPrice(id) {
+      const ref = state.refPrices.find(r => r.id === id);
+      if (!ref) return;
+      document.getElementById('rEditId').value = ref.id;
+      document.getElementById('rRoute').value = ref.route || '';
+      document.getElementById('rKasa').value = ref.kasa || 'Tenteli 13.60';
+      document.getElementById('rMin').value = ref.min || 0;
+      document.getElementById('rMax').value = ref.max || 0;
+      document.getElementById('refFormTitle').innerHTML = '<span class="bar"></span> Referans Fiyat Düzenle';
+      document.getElementById('refCancelEdit').style.display = 'inline-flex';
+    }
+
+    function resetRefForm() {
+      document.querySelector('#tab-clients form[onsubmit="saveRefPrice(event)"]').reset();
+      document.getElementById('rEditId').value = '';
+      document.getElementById('refFormTitle').innerHTML = '<span class="bar"></span> Referans Fiyatlar';
+      document.getElementById('refCancelEdit').style.display = 'none';
+    }
+
+    function editClient(id) {
+      const client = state.clients.find(c => c.id === id);
+      if (!client) return;
+      document.getElementById('cEditId').value = client.id;
+      document.getElementById('cName').value = client.name || '';
+      document.getElementById('cContact').value = client.contact || '';
+      document.getElementById('cPhone').value = client.phone || '';
+      document.getElementById('cTerm').value = client.term || 0;
+      document.getElementById('cRoutes').value = client.routes || '';
+      document.getElementById('clientFormTitle').innerHTML = '<span class="bar"></span> Müşteri Düzenle';
+      document.getElementById('clientCancelEdit').style.display = 'inline-flex';
+    }
+
+    function resetClientForm() {
+      document.querySelector('#tab-clients form[onsubmit="saveClient(event)"]').reset();
+      document.getElementById('cEditId').value = '';
+      document.getElementById('cTerm').value = 30;
+      document.getElementById('clientFormTitle').innerHTML = '<span class="bar"></span> Müşteriler';
+      document.getElementById('clientCancelEdit').style.display = 'none';
+    }
+
     async function deleteTrip(id) {
       if (!sbSession || !sbClient) return;
+      if (!confirm('Bu seferi silmek istediğinize emin misiniz?')) return;
       const { error } = await sbClient.from('trips').delete().eq('id', id);
       if (error) return showToast('Silinemedi.');
       state.trips = state.trips.filter(t => t.id !== id);
@@ -1080,19 +1133,19 @@
       document.getElementById('tripsTableBody').innerHTML = state.trips.map(t => {
         const f = calcFin(t.custFreight, t.drvFreight, t.advance, t.tioPct, t.tevkifat);
         return `<tr>
-          <td><strong>${t.no}</strong><br/><span style="font-size:11px;color:var(--muted)">${t.date}</span></td>
-          <td>${t.clientName}<br/><span style="font-size:11px;color:var(--muted)">${t.route}</span></td>
-          <td>${t.plate}<br/><span style="font-size:11px;color:var(--muted)">${t.driverName}</span></td>
+          <td><strong>${escapeHtml(t.no)}</strong><br/><span style="font-size:11px;color:var(--muted)">${escapeHtml(t.date)}</span></td>
+          <td>${escapeHtml(t.clientName)}<br/><span style="font-size:11px;color:var(--muted)">${escapeHtml(t.route)}</span></td>
+          <td>${escapeHtml(t.plate)}<br/><span style="font-size:11px;color:var(--muted)">${escapeHtml(t.driverName)}</span></td>
           <td>M: ${money(t.custFreight)}<br/>Ş: ${money(t.drvFreight)}</td>
           <td>TİO: ${money(f.tioShare)}<br/><strong>Net: ${money(f.officeNet)}</strong></td>
           <td>
-            <span class="toggle-pill ${t.uEtds ? 'on' : 'off'}" onclick="toggleTripFlag('${t.id}','uEtds')">U-ETDS</span>
-            <span class="toggle-pill ${t.eIrsaliye ? 'on' : 'off'}" onclick="toggleTripFlag('${t.id}','eIrsaliye')">İrsaliye</span>
-            <span class="toggle-pill ${t.teslimTutanagi ? 'on' : 'off'}" onclick="toggleTripFlag('${t.id}','teslimTutanagi')">Tutanak</span>
-            <span class="toggle-pill ${t.custPaid ? 'on' : 'off'}" onclick="toggleTripFlag('${t.id}','custPaid')">Tahsilat</span>
-            <span class="toggle-pill ${t.drvPaid ? 'on' : 'off'}" onclick="toggleTripFlag('${t.id}','drvPaid')">Şoför</span>
+            <span class="toggle-pill ${t.uEtds ? 'on' : 'off'}" onclick="toggleTripFlag(${escapeHtml(JSON.stringify(t.id))},'uEtds')">U-ETDS</span>
+            <span class="toggle-pill ${t.eIrsaliye ? 'on' : 'off'}" onclick="toggleTripFlag(${escapeHtml(JSON.stringify(t.id))},'eIrsaliye')">İrsaliye</span>
+            <span class="toggle-pill ${t.teslimTutanagi ? 'on' : 'off'}" onclick="toggleTripFlag(${escapeHtml(JSON.stringify(t.id))},'teslimTutanagi')">Tutanak</span>
+            <span class="toggle-pill ${t.custPaid ? 'on' : 'off'}" onclick="toggleTripFlag(${escapeHtml(JSON.stringify(t.id))},'custPaid')">Tahsilat</span>
+            <span class="toggle-pill ${t.drvPaid ? 'on' : 'off'}" onclick="toggleTripFlag(${escapeHtml(JSON.stringify(t.id))},'drvPaid')">Şoför</span>
           </td>
-          <td><button class="btn btn-primary btn-sm" onclick="openPrintModal('${t.id}')">🖨️</button> <button class="btn btn-danger btn-sm" onclick="deleteTrip('${t.id}')">Sil</button></td>
+          <td><button class="btn btn-outline btn-sm" onclick="openTripEditModal(${escapeHtml(JSON.stringify(t.id))})">Düzenle</button> <button class="btn btn-primary btn-sm" onclick="openPrintModal(${escapeHtml(JSON.stringify(t.id))})">🖨️</button> <button class="btn btn-danger btn-sm" onclick="deleteTrip(${escapeHtml(JSON.stringify(t.id))})">Sil</button></td>
         </tr>`;
       }).join('');
     }
@@ -1101,10 +1154,53 @@
       const t = state.trips.find(x => x.id === id);
       if (!t) return;
       const f = calcFin(t.custFreight, t.drvFreight, t.advance, t.tioPct, t.tevkifat);
-      document.getElementById('printContent').innerHTML = `<div class="print-sheet"><div class="print-header"><div><h2>SEFER FİŞİ</h2><div>${t.clientName} — ${t.route}</div></div><div><strong>${t.no}</strong><br/>${t.date}</div></div><div class="print-grid"><div class="print-box">Plaka: ${t.plate}<br/>Şoför: ${t.driverName}</div><div class="print-box">Tahsilat: ${money(f.custTotal)}<br/>Ofis Net: ${money(f.officeNet)}</div></div></div>`;
+      document.getElementById('printContent').innerHTML = `
+        <div class="print-sheet">
+          <div class="print-header"><div><h2>SEFER FİŞİ</h2><div>${escapeHtml(t.clientName)} — ${escapeHtml(t.route)}</div></div><div><strong>${escapeHtml(t.no)}</strong><br/>${escapeHtml(t.date)}</div></div>
+          <div class="print-grid">
+            <div class="print-box"><strong>Plaka:</strong> ${escapeHtml(t.plate)}<br/><strong>Şoför:</strong> ${escapeHtml(t.driverName)}<br/><strong>Telefon:</strong> ${escapeHtml(t.driverPhone || '-')}</div>
+            <div class="print-box"><strong>Kasa:</strong> ${escapeHtml(t.kasa || '-')}<br/><strong>Tonaj:</strong> ${escapeHtml(t.tonaj || 0)} ton<br/><strong>Avans:</strong> ${escapeHtml(money(t.advance))}</div>
+            <div class="print-box"><strong>Müşteri navlun:</strong> ${escapeHtml(money(t.custFreight))}<br/><strong>Şoför navlun:</strong> ${escapeHtml(money(t.drvFreight))}<br/><strong>Tahsilat:</strong> ${escapeHtml(money(f.custTotal))}</div>
+            <div class="print-box"><strong>TİO payı:</strong> ${escapeHtml(money(f.tioShare))}<br/><strong>Ofis net:</strong> ${escapeHtml(money(f.officeNet))}<br/><strong>Şoföre kalan:</strong> ${escapeHtml(money(f.drvRemain))}</div>
+          </div>
+        </div>`;
       document.getElementById('printModal').classList.add('open');
     }
     function closePrintModal() { document.getElementById('printModal').classList.remove('open'); }
+
+    function openTripEditModal(id) {
+      const trip = state.trips.find(t => t.id === id);
+      if (!trip) return;
+      document.getElementById('tEditId').value = trip.id;
+      document.getElementById('tEditRoute').value = trip.route || '';
+      document.getElementById('tEditClient').value = trip.clientName || '';
+      document.getElementById('tEditCustFreight').value = trip.custFreight || 0;
+      document.getElementById('tEditDrvFreight').value = trip.drvFreight || 0;
+      document.getElementById('tEditAdvance').value = trip.advance || 0;
+      document.getElementById('tEditTioPct').value = trip.tioPct ?? 40;
+      document.getElementById('tEditTevkifat').checked = Boolean(trip.tevkifat);
+      document.getElementById('tripEditModal').classList.add('open');
+    }
+
+    function closeTripEditModal() { document.getElementById('tripEditModal').classList.remove('open'); }
+
+    async function saveTripEdit(event) {
+      event.preventDefault();
+      const trip = state.trips.find(t => t.id === document.getElementById('tEditId').value);
+      if (!trip) return;
+      const tioPct = Number(document.getElementById('tEditTioPct').value);
+      if (!Number.isFinite(tioPct) || tioPct < 0 || tioPct > 100) return showToast('TİO payı 0–100 arasında olmalıdır.');
+      trip.route = document.getElementById('tEditRoute').value.trim();
+      trip.clientName = document.getElementById('tEditClient').value.trim();
+      trip.custFreight = Number(document.getElementById('tEditCustFreight').value) || 0;
+      trip.drvFreight = Number(document.getElementById('tEditDrvFreight').value) || 0;
+      trip.advance = Number(document.getElementById('tEditAdvance').value) || 0;
+      trip.tioPct = tioPct;
+      trip.tevkifat = document.getElementById('tEditTevkifat').checked;
+      closeTripEditModal();
+      await saveAndSync();
+      renderAll();
+    }
 
     async function saveVehicle(e) {
       e.preventDefault();
@@ -1129,6 +1225,13 @@
         srcOnay: document.getElementById('vSrc').checked,
         notlar: document.getElementById('vNotlar').value.trim()
       };
+      if (!obj.cekiciPlaka || !obj.soforAdi || !obj.telefon) {
+        return showToast('Plaka, şoför ve telefon alanları zorunlu.');
+      }
+      if (!editId && state.vehicles.some(v => v.cekiciPlaka === obj.cekiciPlaka)) {
+        return showToast('Bu çekici plakası zaten kayıtlı.');
+      }
+      if (obj.tonaj < 0) return showToast('Tonaj 0 veya daha büyük olmalıdır.');
       if (editId) {
         const i = state.vehicles.findIndex(v => v.id === editId);
         if (i !== -1) state.vehicles[i] = obj;
@@ -1143,19 +1246,38 @@
       if (!v) return;
       document.getElementById('vEditId').value = v.id;
       document.getElementById('vCekici').value = v.cekiciPlaka;
+      document.getElementById('vDorse').value = v.dorsePlaka || '';
+      document.getElementById('vKasa').value = v.kasaTipi || 'Tenteli 13.60';
+      document.getElementById('vTonaj').value = v.tonaj || 24;
+      document.getElementById('vBelgeTuru').value = v.belgeTuru || 'K1';
+      document.getElementById('vBelgeBitis').value = v.belgeBitis || '';
+      document.getElementById('vMuayeneBitis').value = v.muayeneBitis || '';
+      document.getElementById('vSigortaBitis').value = v.sigortaBitis || '';
       document.getElementById('vSofor').value = v.soforAdi;
       document.getElementById('vTelefon').value = v.telefon;
+      document.getElementById('vPuan').value = v.guvenPuani || 4;
+      document.getElementById('vDurum').value = v.durum || 'Aktif';
+      document.getElementById('vHatlar').value = v.anaHatlar || '';
+      document.getElementById('vBosalmaYeri').value = v.bosalmaYeri || '';
+      document.getElementById('vBosalmaTarihi').value = v.bosalmaTarihi || '';
+      document.getElementById('vNotlar').value = v.notlar || '';
+      document.getElementById('vSrc').checked = v.srcOnay !== false;
+      document.getElementById('vehFormTitle').innerHTML = '<span class="bar"></span> Araç Düzenle';
+      document.getElementById('vehSaveBtn').textContent = 'Güncelle';
       document.getElementById('vehCancelEdit').style.display = 'inline-flex';
     }
 
     function resetVehForm() {
       document.getElementById('vehForm').reset();
       document.getElementById('vEditId').value = '';
+      document.getElementById('vehFormTitle').innerHTML = '<span class="bar"></span> Yeni Araç Ekle';
+      document.getElementById('vehSaveBtn').textContent = 'Kaydet';
       document.getElementById('vehCancelEdit').style.display = 'none';
     }
 
     async function deleteVehicle(id) {
       if (!sbSession || !sbClient) return;
+      if (!confirm('Bu araç kaydını silmek istediğinize emin misiniz?')) return;
       const { error } = await sbClient.from('vehicles').delete().eq('id', id);
       if (error) return showToast('Silinemedi.');
       state.vehicles = state.vehicles.filter(v => v.id !== id);
@@ -1169,27 +1291,36 @@
       const fd = document.getElementById('vFilterDurum').value;
       const rows = state.vehicles.filter(v => (!fk || v.kasaTipi === fk) && (!fd || v.durum === fd) && (!q || `${v.cekiciPlaka} ${v.soforAdi}`.toLowerCase().includes(q)));
       document.getElementById('vehiclesTableBody').innerHTML = rows.map(v => `<tr>
-        <td><strong>${v.cekiciPlaka}</strong><br/><span style="font-size:11px">${v.kasaTipi}</span></td>
-        <td>${v.soforAdi}<br/><span style="font-size:11px">${v.telefon}</span></td>
-        <td><span class="badge b-ok">${getDocStatus(v).label}</span></td>
-        <td>${v.anaHatlar || '-'}</td>
+        <td><strong>${escapeHtml(v.cekiciPlaka)}</strong><br/><span style="font-size:11px">${escapeHtml(v.kasaTipi)}</span></td>
+        <td>${escapeHtml(v.soforAdi)}<br/><span style="font-size:11px">${escapeHtml(v.telefon)}</span></td>
+        <td><span class="badge b-ok">${escapeHtml(getDocStatus(v).label)}</span></td>
+        <td>${escapeHtml(v.anaHatlar || '-')}</td>
         <td class="stars">${'★'.repeat(v.guvenPuani || 3)}</td>
-        <td><span class="badge b-primary">${v.durum}</span></td>
-        <td><button class="btn btn-outline btn-sm" onclick="editVehicle('${v.id}')">Düzenle</button> <button class="btn btn-danger btn-sm" onclick="deleteVehicle('${v.id}')">Sil</button></td>
+        <td><span class="badge b-primary">${escapeHtml(v.durum)}</span></td>
+        <td><button class="btn btn-outline btn-sm" onclick="editVehicle(${escapeHtml(JSON.stringify(v.id))})">Düzenle</button> <button class="btn btn-danger btn-sm" onclick="deleteVehicle(${escapeHtml(JSON.stringify(v.id))})">Sil</button></td>
       </tr>`).join('');
     }
 
     async function saveClient(e) {
       e.preventDefault();
-      state.clients.unshift({ id: 'c_' + Date.now(), name: document.getElementById('cName').value.trim(), contact: document.getElementById('cContact').value.trim(), phone: document.getElementById('cPhone').value.trim(), term: Number(document.getElementById('cTerm').value) || 0, routes: document.getElementById('cRoutes').value.trim() });
-      e.target.reset();
+      const editId = document.getElementById('cEditId').value;
+      const obj = { id: editId || 'c_' + Date.now(), name: document.getElementById('cName').value.trim(), contact: document.getElementById('cContact').value.trim(), phone: document.getElementById('cPhone').value.trim(), term: Number(document.getElementById('cTerm').value) || 0, routes: document.getElementById('cRoutes').value.trim() };
+      if (editId) {
+        const index = state.clients.findIndex(c => c.id === editId);
+        if (index !== -1) state.clients[index] = obj;
+      } else {
+        state.clients.unshift(obj);
+      }
+      resetClientForm();
       await saveAndSync();
       renderAll();
     }
 
     async function deleteClient(id) {
       if (!sbSession || !sbClient) return;
-      await sbClient.from('clients').delete().eq('id', id);
+      if (!confirm('Bu müşteri kaydını silmek istediğinize emin misiniz?')) return;
+      const { error } = await sbClient.from('clients').delete().eq('id', id);
+      if (error) return showToast('Müşteri silinemedi: ' + (error.message || 'Bilinmeyen hata'));
       state.clients = state.clients.filter(c => c.id !== id);
       localStorage.setItem(KEY, JSON.stringify(state));
       renderAll();
@@ -1197,23 +1328,33 @@
 
     async function saveRefPrice(e) {
       e.preventDefault();
-      state.refPrices.unshift({ id: 'r_' + Date.now(), route: document.getElementById('rRoute').value.trim(), kasa: document.getElementById('rKasa').value, min: Number(document.getElementById('rMin').value) || 0, max: Number(document.getElementById('rMax').value) || 0, updated: todayStr() });
-      e.target.reset();
+      const editId = document.getElementById('rEditId').value;
+      const obj = { id: editId || 'r_' + Date.now(), route: document.getElementById('rRoute').value.trim(), kasa: document.getElementById('rKasa').value, min: Number(document.getElementById('rMin').value) || 0, max: Number(document.getElementById('rMax').value) || 0, updated: todayStr() };
+      if (obj.min < 0 || obj.max < obj.min) return showToast('Fiyat aralığı geçersiz.');
+      if (editId) {
+        const index = state.refPrices.findIndex(r => r.id === editId);
+        if (index !== -1) state.refPrices[index] = obj;
+      } else {
+        state.refPrices.unshift(obj);
+      }
+      resetRefForm();
       await saveAndSync();
       renderAll();
     }
 
     async function deleteRef(id) {
       if (!sbSession || !sbClient) return;
-      await sbClient.from('ref_prices').delete().eq('id', id);
+      if (!confirm('Bu referans fiyatını silmek istediğinize emin misiniz?')) return;
+      const { error } = await sbClient.from('ref_prices').delete().eq('id', id);
+      if (error) return showToast('Fiyat silinemedi: ' + (error.message || 'Bilinmeyen hata'));
       state.refPrices = state.refPrices.filter(r => r.id !== id);
       localStorage.setItem(KEY, JSON.stringify(state));
       renderAll();
     }
 
     function renderClients() {
-      document.getElementById('clientsTableBody').innerHTML = state.clients.map(c => `<tr><td><strong>${c.name}</strong></td><td>${c.term}g</td><td><button class="btn btn-danger btn-sm" onclick="deleteClient('${c.id}')">Sil</button></td></tr>`).join('');
-      document.getElementById('refTableBody').innerHTML = state.refPrices.map(r => `<tr><td><strong>${r.route}</strong></td><td>${money(r.min)} – ${money(r.max)}</td><td><button class="btn btn-danger btn-sm" onclick="deleteRef('${r.id}')">Sil</button></td></tr>`).join('');
+      document.getElementById('clientsTableBody').innerHTML = state.clients.map(c => `<tr><td><strong>${escapeHtml(c.name)}</strong></td><td>${escapeHtml(c.term)}g</td><td><button class="btn btn-outline btn-sm" onclick="editClient(${escapeHtml(JSON.stringify(c.id))})">Düzenle</button> <button class="btn btn-danger btn-sm" onclick="deleteClient(${escapeHtml(JSON.stringify(c.id))})">Sil</button></td></tr>`).join('');
+      document.getElementById('refTableBody').innerHTML = state.refPrices.map(r => `<tr><td><strong>${escapeHtml(r.route)}</strong></td><td>${escapeHtml(money(r.min))} – ${escapeHtml(money(r.max))}</td><td><button class="btn btn-outline btn-sm" onclick="editRefPrice(${escapeHtml(JSON.stringify(r.id))})">Düzenle</button> <button class="btn btn-danger btn-sm" onclick="deleteRef(${escapeHtml(JSON.stringify(r.id))})">Sil</button></td></tr>`).join('');
     }
 
     function exportJSON() {
@@ -1225,12 +1366,20 @@
     function importJSON(ev) {
       if (!sbSession) return showToast('Önce giriş yapın.');
       const file = ev.target.files[0]; if (!file) return;
+      if (file.size > 5 * 1024 * 1024) {
+        ev.target.value = '';
+        return showToast('JSON dosyası 5 MB sınırını aşıyor.');
+      }
       const reader = new FileReader();
       reader.onload = async e => {
         try {
           const parsed = JSON.parse(e.target.result);
-          if (!parsed.vehicles || !parsed.trips) throw new Error();
+          if (!Array.isArray(parsed.vehicles) || !Array.isArray(parsed.clients) ||
+              !Array.isArray(parsed.refPrices) || !Array.isArray(parsed.trips)) {
+            throw new Error('JSON veri yapısı geçersiz');
+          }
           state = parsed;
+          updateTripSequence();
           await saveAndSync();
           renderAll();
           showToast('Yedek yüklendi.');
@@ -1242,7 +1391,14 @@
 
     function exportCSV() {
       if (!sbSession) return showToast('Önce giriş yapın.');
-      const rows = ['SeferNo;Tarih;Musteri;Hat;Plaka;Sofor', ...state.trips.map(t => `${t.no};${t.date};${t.clientName};${t.route};${t.plate};${t.driverName}`)];
+      const csvCell = value => {
+        let text = String(value ?? '');
+        if (/^[=+\-@]/.test(text)) text = "'" + text;
+        return `"${text.replace(/"/g, '""')}"`;
+      };
+      const rows = ['SeferNo;Tarih;Musteri;Hat;Plaka;Sofor', ...state.trips.map(t =>
+        [t.no, t.date, t.clientName, t.route, t.plate, t.driverName].map(csvCell).join(';')
+      )];
       const blob = new Blob(['\uFEFF' + rows.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `tio_seferler_${todayStr()}.csv`; a.click();
     }
@@ -1251,6 +1407,18 @@
       setSyncPill('local', '🔒 Kilitli');
       applyAuthLockUI();
       initSupabaseSession();
+    });
+
+    window.addEventListener('online', () => {
+      if (syncPending && sbSession && sbClient) {
+        saveAndSync();
+        showToast('Bağlantı yeniden kuruldu.');
+      }
+    });
+
+    window.addEventListener('offline', () => {
+      syncPending = true;
+      setSyncPill('offline', '🟠 Çevrimdışı');
     });
   </script>
 </body>
