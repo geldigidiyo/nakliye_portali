@@ -394,7 +394,7 @@
             <div class="kpi-card"><span class="kpi-label">Aktif Araç</span><span class="kpi-value" id="kpiActiveVeh">—</span><span class="kpi-sub" id="kpiTotalVehSub">Giriş bekleniyor</span></div>
             <div class="kpi-card danger"><span class="kpi-label">Evrak Uyarısı</span><span class="kpi-value" id="kpiDocWarn" style="color:var(--danger)">—</span><span class="kpi-sub">30 gün içi / süresi dolan</span></div>
             <div class="kpi-card accent"><span class="kpi-label">Açık Sefer</span><span class="kpi-value" id="kpiOpenTrips">—</span><span class="kpi-sub">Evrak veya ödeme bekleyen</span></div>
-            <div class="kpi-card warn"><span class="kpi-label">Bekleyen Tahsilat</span><span class="kpi-value" id="kpiPendingCollect">—</span><span class="kpi-sub">KDV/Tevkifat dahil</span></div>
+            <div class="kpi-card warn"><span class="kpi-label">Bekleyen Tahsilat</span><span class="kpi-value" id="kpiPendingCollect">—</span><span class="kpi-sub">KDV dahil, tevkifat sonrası</span></div>
             <div class="kpi-card ok"><span class="kpi-label">Ofis Net Kârı</span><span class="kpi-value" id="kpiOfficeProfit" style="color:#047857">—</span><span class="kpi-sub">TİO ortak payı düşülmüş</span></div>
           </div>
 
@@ -605,6 +605,7 @@
     let state = { vehicles: [], clients: [], refPrices: [], trips: [], seq: 3 };
     let selectedVehId = null;
     let sbClient = null;
+    let sbClientConfig = null;
     let sbSession = null;
     let sbChannel = null;
     let isSyncing = false;
@@ -669,6 +670,21 @@
       el.textContent = text;
       el.disabled = !sbSession || !sbClient;
       document.getElementById('authActionBtn').textContent = sbSession ? 'Çıkış Yap' : 'Giriş Yap';
+    }
+
+    function getOrCreateSupabaseClient(url, key) {
+      if (sbClient) {
+        if (!sbClientConfig || sbClientConfig.url !== url || sbClientConfig.key !== key) {
+          throw new Error('Supabase ayarları değişti. Değişikliği uygulamak için sayfayı yenileyip tekrar giriş yapın.');
+        }
+        return sbClient;
+      }
+      if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+        throw new Error('Supabase istemcisi yüklenemedi. İnternet bağlantısını kontrol edip sayfayı yenileyin.');
+      }
+      sbClient = window.supabase.createClient(url, key);
+      sbClientConfig = { url, key };
+      return sbClient;
     }
 
     async function retrySync() {
@@ -742,8 +758,8 @@
       }
       try {
         localStorage.setItem(SB_CFG_KEY, JSON.stringify({ url, key }));
-        sbClient = window.supabase.createClient(url, key);
-        const { data, error } = await sbClient.auth.signInWithPassword({ email, password });
+        const client = getOrCreateSupabaseClient(url, key);
+        const { data, error } = await client.auth.signInWithPassword({ email, password });
         if (error) throw error;
         sbSession = data.session;
         setSyncPill('live', '🟢 Canlı (Supabase)');
@@ -904,8 +920,8 @@
       const cfg = getSbCfg();
       if (!cfg.url || !cfg.key || !window.supabase) return;
       try {
-        sbClient = window.supabase.createClient(cfg.url, cfg.key);
-        const { data, error } = await sbClient.auth.getSession();
+        const client = getOrCreateSupabaseClient(cfg.url, cfg.key);
+        const { data, error } = await client.auth.getSession();
         if (error) throw error;
         if (data && data.session) {
           sbSession = data.session;
@@ -931,9 +947,10 @@
       const officeNet = gross - tioShare;
       const kdv = cust * 0.20;
       const tev = useTev ? kdv * 0.20 : 0;
-      const custTotal = cust + kdv - tev;
+      const invoiceTotal = cust + kdv;
+      const custTotal = invoiceTotal - tev;
       const drvRemain = drv - adv;
-      return { gross, tioShare, officeNet, kdv, tev, custTotal, drvRemain };
+      return { gross, tioShare, officeNet, kdv, tev, invoiceTotal, custTotal, drvRemain };
     }
 
     function daysLeft(dateStr) {
@@ -1044,7 +1061,9 @@
       document.getElementById('finSummary').innerHTML = `
         <div class="fin-row"><span>Brüt Kâr</span><strong>${money(f.gross)}</strong></div>
         <div class="fin-row"><span>TİO Payı (%${pct})</span><strong>${money(f.tioShare)}</strong></div>
-        <div class="fin-row"><span>Tahsilat (KDV/Tevkifat)</span><strong>${money(f.custTotal)}</strong></div>
+        <div class="fin-row"><span>Fatura toplamı (KDV dahil)</span><strong>${money(f.invoiceTotal)}</strong></div>
+        <div class="fin-row"><span>Tevkif edilen KDV</span><strong>− ${money(f.tev)}</strong></div>
+        <div class="fin-row"><span>Müşteriden tahsil edilecek</span><strong>${money(f.custTotal)}</strong></div>
         <div class="fin-row"><span>Şoföre Kalan</span><strong style="color:var(--accent)">${money(f.drvRemain)}</strong></div>
         <div class="fin-row total"><span>OFİS NET KÂRI</span><span>${money(f.officeNet)}</span></div>
       `;
@@ -1231,7 +1250,7 @@
             <span class="toggle-pill ${t.uEtds ? 'on' : 'off'}" onclick="toggleTripFlag(${escapeHtml(JSON.stringify(t.id))},'uEtds')">U-ETDS</span>
             <span class="toggle-pill ${t.eIrsaliye ? 'on' : 'off'}" onclick="toggleTripFlag(${escapeHtml(JSON.stringify(t.id))},'eIrsaliye')">İrsaliye</span>
             <span class="toggle-pill ${t.teslimTutanagi ? 'on' : 'off'}" onclick="toggleTripFlag(${escapeHtml(JSON.stringify(t.id))},'teslimTutanagi')">Tutanak</span>
-            <span class="toggle-pill ${t.custPaid ? 'on' : 'off'}" onclick="toggleTripFlag(${escapeHtml(JSON.stringify(t.id))},'custPaid')">Tahsilat</span>
+            <span class="toggle-pill ${t.custPaid ? 'on' : 'off'}" onclick="toggleTripFlag(${escapeHtml(JSON.stringify(t.id))},'custPaid')">Müşteri Ödemesi</span>
             <span class="toggle-pill ${t.drvPaid ? 'on' : 'off'}" onclick="toggleTripFlag(${escapeHtml(JSON.stringify(t.id))},'drvPaid')">Şoför</span>
           `;
         return `<tr>
@@ -1259,7 +1278,7 @@
           <div class="print-grid">
             <div class="print-box"><strong>Plaka:</strong> ${escapeHtml(t.plate)}<br/><strong>Şoför:</strong> ${escapeHtml(t.driverName)}<br/><strong>Telefon:</strong> ${escapeHtml(t.driverPhone || '-')}</div>
             <div class="print-box"><strong>Kasa:</strong> ${escapeHtml(t.kasa || '-')}<br/><strong>Tonaj:</strong> ${escapeHtml(t.tonaj || 0)} ton<br/><strong>Avans:</strong> ${escapeHtml(money(t.advance))}</div>
-            <div class="print-box"><strong>Müşteri navlun:</strong> ${escapeHtml(money(t.custFreight))}<br/><strong>Şoför navlun:</strong> ${escapeHtml(money(t.drvFreight))}<br/><strong>Tahsilat:</strong> ${escapeHtml(money(f.custTotal))}</div>
+            <div class="print-box"><strong>Müşteri navlunu:</strong> ${escapeHtml(money(t.custFreight))}<br/><strong>Şoför navlunu:</strong> ${escapeHtml(money(t.drvFreight))}<br/><strong>Fatura toplamı (KDV dahil):</strong> ${escapeHtml(money(f.invoiceTotal))}<br/><strong>Tevkif edilen KDV:</strong> − ${escapeHtml(money(f.tev))}<br/><strong>Müşteriden tahsil edilecek:</strong> ${escapeHtml(money(f.custTotal))}</div>
             <div class="print-box"><strong>TİO payı:</strong> ${escapeHtml(money(f.tioShare))}<br/><strong>Ofis net:</strong> ${escapeHtml(money(f.officeNet))}<br/><strong>Şoföre kalan:</strong> ${escapeHtml(money(f.drvRemain))}</div>
           </div>
         </div>`;
