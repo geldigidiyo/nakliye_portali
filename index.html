@@ -3,8 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TİO Operasyon &amp; Otomasyon Paneli | Gaziantep</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ff6600'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='Arial,sans-serif' font-size='22' font-weight='bold'%3ET%C4%B0O%3C/text%3E%3C/svg%3E" />
+  <title>Yurtiçi Nakliye Operasyon ve Otomasyon Paneli</title>
+  <link rel="icon" type="image/png" sizes="64x64" href="kolay_favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
       --primary: #4d148c;
@@ -30,9 +33,13 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    button, input, select, textarea { font-family: inherit; }
+    h1, h2, h3, .brand-title, .page-title, .card-title, .launcher-card strong {
+      font-family: "Space Grotesk", "Inter", sans-serif;
+    }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       background: var(--bg);
       color: var(--text);
       min-height: 100vh;
@@ -62,6 +69,9 @@
       padding: 24px;
       box-shadow: 0 18px 45px rgba(15, 23, 42, 0.12);
     }
+    .auth-gate-brand { display: flex; justify-content: center; margin-bottom: 16px; }
+    .auth-gate-logo { display: block; width: min(230px, 100%); height: auto; }
+    .auth-gate-intro { margin-bottom: 14px; }
 
     /* LOCKED SHELL */
     .app-shell { display: none; min-height: 100vh; width: 100%; }
@@ -102,6 +112,7 @@
       color: #fff;
       font-weight: 800;
     }
+    .brand-icon.brand-image { object-fit: contain; background: #fff; padding: 3px; }
 
     .brand-title { font-size: 15px; font-weight: 800; line-height: 1.2; }
     .brand-sub { font-size: 11px; color: #9ca6ba; margin-top: 2px; }
@@ -134,6 +145,13 @@
     .nav-btn:hover { background: rgba(255,255,255,0.07); color: #fff; }
     .nav-btn.active { background: var(--primary); color: #fff; box-shadow: inset 3px 0 0 var(--accent); }
 
+    .nav-backup-menu > summary { list-style: none; }
+    .nav-backup-menu > summary::-webkit-details-marker { display: none; }
+    .nav-backup-menu > summary::after { content: "⌄"; margin-left: auto; font-size: 14px; transition: transform .2s; }
+    .nav-backup-menu[open] > summary::after { transform: rotate(180deg); }
+    .nav-backup-panel { display: grid; gap: 4px; padding: 4px 0 6px 12px; }
+    .nav-backup-panel .nav-btn { padding: 9px 10px; font-size: 12px; background: rgba(255,255,255,0.04); }
+
     .nav-badge {
       margin-left: auto;
       background: var(--accent);
@@ -143,6 +161,7 @@
       padding: 2px 7px;
       border-radius: 99px;
     }
+    .sidebar-backdrop { display: none; }
 
     .sidebar-footer {
       padding: 14px;
@@ -210,12 +229,122 @@
     .btn-accent:hover { background: var(--accent-hover); }
     .btn-ok { background: var(--ok); color: #fff; }
     .btn-danger { background: var(--danger-soft); color: var(--danger); border-color: #fecaca; }
+    .btn-logout { background: #dc2626; color: #fff; border-color: #dc2626; }
+    .btn-logout:hover { background: #b91c1c; border-color: #b91c1c; }
     .btn-outline { background: #fff; color: var(--text); border-color: var(--border); }
     .btn-sm { padding: 5px 9px; font-size: 11.5px; border-radius: 6px; }
 
     .content { padding: 22px; max-width: 1400px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
     .tab-pane { display: none; flex-direction: column; gap: 18px; }
     .tab-pane.active { display: flex; }
+    .mobile-launcher { display: none; }
+    .mobile-home-btn { display: none; }
+    .mobile-brand-logo { display: none; }
+
+    .mobile-launcher { flex-direction: column; gap: 14px; }
+    .launcher-welcome {
+      padding: 18px;
+      border-radius: 16px;
+      color: #fff;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      box-shadow: 0 10px 24px rgba(77, 20, 140, .18);
+    }
+    .launcher-eyebrow { font-size: 10px; font-weight: 800; letter-spacing: .12em; opacity: .8; text-transform: uppercase; }
+    .launcher-welcome h2 { margin-top: 5px; font-size: 20px; line-height: 1.25; }
+    .launcher-welcome p { margin-top: 5px; font-size: 12px; opacity: .85; }
+    .launcher-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .launcher-card {
+      --tile-accent: #8a28e4;
+      --tile-bg: #efd3fb;
+      --tile-bg-end: #e5c7f3;
+      --tile-border: #d8c0eb;
+      --tile-text: #542376;
+      min-width: 0;
+      min-height: 112px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      border: 1px solid var(--tile-border);
+      border-radius: 14px;
+      background: linear-gradient(145deg, var(--tile-bg), var(--tile-bg-end));
+      box-shadow: var(--shadow);
+      color: var(--tile-text);
+      text-align: left;
+      font: inherit;
+      cursor: pointer;
+      transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+    }
+    .launcher-card:hover { transform: translateY(-2px); border-color: var(--tile-accent); box-shadow: 0 8px 18px rgba(30, 34, 43, .12); }
+    .launcher-card:focus-visible, .launcher-new-trip:focus-visible, .launcher-dashboard-btn:focus-visible,
+    .launcher-backup-panel .backup-action:focus-visible {
+      outline: 3px solid rgba(255, 102, 0, .35);
+      outline-offset: 2px;
+    }
+    .tile-match { --tile-accent: #8a28e4; --tile-bg: #efd3fb; --tile-bg-end: #e5c7f3; --tile-border: #d8c0eb; --tile-text: #542376; }
+    .tile-trips { --tile-accent: #fe1946; --tile-bg: #fecee0; --tile-bg-end: #f8c3d6; --tile-border: #efb4c8; --tile-text: #761b36; }
+    .tile-vehicles { --tile-accent: #239b38; --tile-bg: #c9ffca; --tile-bg-end: #b9f1bd; --tile-border: #9edca3; --tile-text: #17542a; }
+    .tile-clients { --tile-accent: #3425cf; --tile-bg: #dcd3ff; --tile-bg-end: #d0ccfa; --tile-border: #bcb4ea; --tile-text: #302669; }
+    .tile-backup { --tile-accent: #c29b00; --tile-bg: #ffffb5; --tile-bg-end: #fff3a1; --tile-border: #e9df83; --tile-text: #625500; }
+    .launcher-new-trip {
+      width: 100%;
+      min-height: 50px;
+      justify-content: center;
+      border: 1px solid #e8c7a8;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #f8e1ca, #f5d7bd);
+      color: #74320f;
+      box-shadow: 0 6px 16px rgba(226, 110, 37, .14);
+      font-size: 14px;
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+    .launcher-new-trip:hover { transform: translateY(-2px); box-shadow: 0 9px 20px rgba(226, 110, 37, .2); }
+    .launcher-icon { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px; background: rgba(77, 20, 140, .09); }
+    .launcher-icon svg, .launcher-new-trip svg, .launcher-dashboard-btn svg, .backup-action svg { width: 20px; height: 20px; flex: 0 0 auto; }
+    .launcher-action-icon { width: 18px !important; height: 18px !important; }
+    .launcher-card .launcher-icon { background: var(--tile-accent); color: #fff; }
+    .launcher-card strong { color: var(--tile-text); font-size: 13px; line-height: 1.3; }
+    .launcher-backup > summary { list-style: none; }
+    .launcher-backup > summary::-webkit-details-marker { display: none; }
+    .launcher-backup > summary::after { content: "＋"; margin-left: auto; color: var(--tile-accent); font-size: 18px; }
+    .launcher-backup[open] > summary::after { content: "−"; }
+    .launcher-backup-summary { min-height: 82px; flex-direction: row; align-items: center; justify-content: flex-start; }
+    .launcher-backup-panel { display: grid; gap: 8px; padding: 10px 4px 2px; }
+    .launcher-backup-panel .backup-action {
+      width: 100%;
+      min-height: 44px;
+      justify-content: flex-start;
+      border: 1px solid transparent;
+      border-radius: 10px;
+    }
+    .backup-csv { background: linear-gradient(135deg, #c9ffca, #b9f1bd); color: #17542a; border-color: #9edca3 !important; }
+    .backup-json { background: linear-gradient(135deg, #efd3fb, #e5c7f3); color: #542376; border-color: #d8c0eb !important; }
+    .backup-import { background: linear-gradient(135deg, #dcd3ff, #d0ccfa); color: #302669; border-color: #bcb4ea !important; }
+    .launcher-dashboard-btn {
+      min-height: 54px;
+      width: 100%;
+      padding: 12px 15px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border: 1px solid #d5c2e9;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #ffc9ff, #f4d9f7);
+      color: #61245e;
+      font: inherit;
+      font-weight: 800;
+      text-align: left;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(138, 40, 228, .14);
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+    .launcher-dashboard-btn:hover { transform: translateY(-2px); box-shadow: 0 9px 20px rgba(138, 40, 228, .2); }
+    .launcher-dashboard-btn span:first-child { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 9px; background: #c026b1; color: #fff; }
+    .launcher-dashboard-btn span:last-child { color: #8a28e4; }
+    .launcher-dashboard-btn span:last-child { margin-left: auto; font-size: 18px; }
+    .mobile-home-btn { min-width: 36px; justify-content: center; padding: 6px 9px; font-size: 18px; }
 
     .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); }
     .card-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
@@ -297,20 +426,109 @@
     .print-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; font-size: 12.5px; }
     .print-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 10px 12px; }
 
+    #tab-trips .table-wrap { border-radius: 12px; }
+    #tab-trips table { min-width: 1080px; table-layout: fixed; }
+    #tab-trips th:nth-child(1) { width: 10%; }
+    #tab-trips th:nth-child(2) { width: 16%; }
+    #tab-trips th:nth-child(3) { width: 13%; }
+    #tab-trips th:nth-child(4) { width: 10%; }
+    #tab-trips th:nth-child(5) { width: 10%; }
+    #tab-trips th:nth-child(6) { width: 25%; }
+    #tab-trips th:nth-child(7) { width: 16%; }
+    #tab-trips tbody td { vertical-align: middle; }
+    #tab-trips tbody tr:hover { background: #faf9fc; }
+    #tab-trips td:nth-child(6) { line-height: 1.8; }
+    #tab-trips td:nth-child(7) { white-space: nowrap; }
+
     @media (max-width: 1180px) { .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .grid-match { grid-template-columns: 1fr; } }
     @media (max-width: 900px) {
       .sidebar { position: fixed; left: 0; top: 0; transform: translateX(-100%); }
       .sidebar.open { transform: translateX(0); }
-      .mobile-menu-btn { display: inline-flex; }
+      .sidebar-backdrop { position: fixed; inset: 0; z-index: 39; border: 0; background: rgba(15, 23, 42, .38); }
+      .sidebar.open + .sidebar-backdrop { display: block; }
+      .mobile-menu-btn { display: none; }
+      .mobile-home-btn { display: inline-flex; }
+      .mobile-home-btn.hidden { display: none; }
+      .topbar-left.mobile-home-header { justify-content: center; }
+      .mobile-brand-logo.visible { display: block; width: min(230px, calc(100vw - 48px)); height: auto; }
+      .page-title.mobile-home-title { display: none; }
+      .content.mobile-home-active .mobile-launcher { display: flex; }
+      .content.mobile-home-active .tab-pane { display: none !important; }
       .grid-2 { grid-template-columns: 1fr; }
       .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .filter-bar { grid-template-columns: 1fr; }
     }
+    @media (max-width: 900px) {
+      .topbar { flex-wrap: wrap; padding: 10px 14px; }
+      .topbar-left { flex: 0 0 100%; width: 100%; min-width: 0; }
+      .page-title { min-width: 0; font-size: 16px; overflow-wrap: anywhere; }
+      .topbar-actions { flex: 0 0 100%; width: 100%; margin-left: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+      .topbar-actions > * { min-width: 0; justify-content: center; }
+      .topbar-actions #syncPill { grid-column: 1; grid-row: 1; justify-self: start; width: auto; }
+      .topbar-actions #authActionBtn { grid-column: 2; grid-row: 1; justify-self: end; margin-left: 0 !important; }
+      .content { padding: 16px; }
+      .card { padding: 14px; }
+
+      #tab-trips .table-wrap { overflow: visible; border: 0; background: transparent; }
+      #tab-trips table, #tab-trips tbody { display: block; width: 100%; }
+      #tab-trips table { min-width: 0; table-layout: auto; }
+      #tab-trips thead { display: none; }
+      #tab-trips tbody tr {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0 12px;
+        margin-bottom: 12px;
+        overflow: hidden;
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        box-shadow: var(--shadow);
+      }
+      #tab-trips tbody td {
+        display: block;
+        min-width: 0;
+        padding: 11px 12px;
+        border-bottom: 1px solid #eef1f6;
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
+      #tab-trips tbody td::before {
+        content: attr(data-label);
+        display: block;
+        margin-bottom: 5px;
+        color: var(--muted);
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: .04em;
+        text-transform: uppercase;
+      }
+      #tab-trips tbody td:nth-child(1),
+      #tab-trips tbody td:nth-child(6),
+      #tab-trips tbody td:nth-child(7) { grid-column: 1 / -1; }
+      #tab-trips tbody td:nth-child(6) { line-height: 1.7; }
+      #tab-trips tbody td:nth-child(7) { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+      #tab-trips tbody td:nth-child(7)::before { flex-basis: 100%; }
+      #tab-trips .toggle-pill { min-height: 32px; padding: 5px 8px; }
+      #tab-trips .btn { min-height: 36px; }
+      #tab-trips tbody td:last-child { border-bottom: 0; }
+    }
     @media (max-width: 560px) {
-      .kpi-grid { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .kpi-card { min-height: 124px; padding: 12px; gap: 5px; }
+      .kpi-label { font-size: 10px; letter-spacing: .25px; }
+      .kpi-value { font-size: clamp(17px, 5vw, 21px); overflow-wrap: anywhere; }
+      .kpi-sub { font-size: 10.5px; }
+      #tab-dashboard .kpi-card:last-child { grid-column: 1 / -1; }
       .form-grid { grid-template-columns: 1fr; }
+      .form-grid-2 { grid-template-columns: minmax(0, 1fr); }
+      .form-grid-2 > * { grid-column: 1 / -1 !important; }
       .col-span-2, .col-span-3 { grid-column: span 1; }
-      .content { padding: 12px; }
+      .content { padding: 10px; gap: 12px; }
+      .topbar-actions { gap: 6px; }
+      .topbar-actions .btn { padding: 7px 8px; font-size: 11.5px; }
+      .page-title { white-space: nowrap; }
+      .card-header { align-items: flex-start; }
+      .print-grid { grid-template-columns: 1fr; }
     }
 
     @media print {
@@ -325,12 +543,12 @@
   <!-- YETKİLİ GİRİŞ KİLİT EKRANI -->
   <section class="auth-gate active" id="authGate">
     <div class="auth-gate-card">
-      <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
-        <div class="brand-icon">🔒</div>
-        <div>
-          <h2 style="color:var(--primary);font-size:18px;font-weight:800;">Yetkili Operasyon Girişi</h2>
-          <p style="font-size:12px;color:var(--muted);">Güvenlik nedeniyle KPI, kâr ve sefer verileri giriş sonrası hesaplanır.</p>
-        </div>
+      <div class="auth-gate-brand">
+        <img class="auth-gate-logo" src="kolay_yatay_logo.png" alt="Kolay Grup Lojistik" />
+      </div>
+      <div class="auth-gate-intro">
+        <h2 style="color:var(--primary);font-size:18px;font-weight:800;">Yetkili Operasyon Girişi</h2>
+        <p style="font-size:12px;color:var(--muted);">Güvenlik nedeniyle KPI, kâr ve sefer verileri giriş sonrası hesaplanır.</p>
       </div>
 
       <div class="form-grid-2" style="gap:10px;">
@@ -343,7 +561,7 @@
       <div id="gateErr" style="display:none;margin-top:10px;padding:9px 12px;border-radius:8px;background:var(--danger-soft);color:#b91c1c;font-size:12px;font-weight:700;"></div>
 
       <div style="display:flex;gap:8px;margin-top:14px;">
-        <button class="btn btn-primary" style="flex:1;justify-content:center;" onclick="signInFromGate()">Giriş Yap &amp; Paneli Aç</button>
+        <button class="btn btn-primary" style="flex:1;justify-content:center;" onclick="signInFromGate()">Giriş Yap</button>
       </div>
     </div>
   </section>
@@ -352,10 +570,10 @@
   <div class="app-shell" id="appShell">
     <aside class="sidebar" id="sidebar">
       <div class="brand">
-        <div class="brand-icon">TİO</div>
+        <img class="brand-icon brand-image" src="kolay_favicon.png" alt="" />
         <div>
-          <div class="brand-title">TİO Operasyon Paneli</div>
-          <div class="brand-sub">Gaziantep Nakliyeciler Sitesi</div>
+          <div class="brand-title">Yurtiçi Nakliye</div>
+          <div class="brand-sub">Operasyon ve Otomasyon Paneli</div>
         </div>
       </div>
 
@@ -365,30 +583,81 @@
         <button class="nav-btn" data-tab="trips" onclick="switchTab('trips')">🧾 Seferler <span class="nav-badge" id="navTripBadge" style="background:#4d148c;border:1px solid #8b5cf6">0</span></button>
         <button class="nav-btn" data-tab="vehicles" onclick="switchTab('vehicles')">🚛 Araç Havuzu</button>
         <button class="nav-btn" data-tab="clients" onclick="switchTab('clients')">🏢 Müşteriler &amp; Fiyatlar</button>
+        <details class="nav-backup-menu">
+          <summary class="nav-btn">💾 Yedekleme</summary>
+          <div class="nav-backup-panel">
+            <button type="button" class="nav-btn" onclick="closeSidebar(); exportCSV()">📥 CSV dışa aktar</button>
+            <button type="button" class="nav-btn" onclick="closeSidebar(); exportJSON()">💾 JSON yedeği indir</button>
+            <label class="nav-btn" for="jsonImportInput">📤 JSON yedeği yükle<input id="jsonImportInput" type="file" accept=".json" style="display:none" onchange="closeSidebar(); importJSON(event)" /></label>
+          </div>
+        </details>
       </nav>
 
       <div class="sidebar-footer">
         Oturum açıldığında veriler Supabase ile canlı senkronize edilir.
       </div>
     </aside>
+    <button class="sidebar-backdrop" type="button" aria-label="Menüyü kapat" onclick="closeSidebar()"></button>
 
     <div class="main">
       <header class="topbar">
         <div class="topbar-left">
           <button class="mobile-menu-btn" onclick="toggleSidebar()">☰</button>
+          <button type="button" class="mobile-home-btn btn btn-outline" id="mobileHomeBtn" aria-label="Ana menüye dön" title="Ana menüye dön" onclick="showMobileHome()">⌂</button>
+          <img class="mobile-brand-logo" id="mobileBrandLogo" src="kolay_yatay_logo.png" alt="Kolay Grup Lojistik" />
           <h1 class="page-title" id="topbarTitle">Dashboard (Özet)</h1>
         </div>
         <div class="topbar-actions">
           <button type="button" class="sync-pill" id="syncPill" title="Senkronizasyonu yeniden dene" onclick="retrySync()">🔒 Kilitli</button>
-          <button class="btn btn-outline btn-sm" onclick="exportCSV()">📥 CSV</button>
-          <button class="btn btn-outline btn-sm" onclick="exportJSON()">💾 JSON</button>
-          <label class="btn btn-outline btn-sm" for="jsonImportInput" style="cursor:pointer;">📤 Yükle <input id="jsonImportInput" type="file" accept=".json" style="display:none" onchange="importJSON(event)" /></label>
-          <button class="btn btn-accent btn-sm" onclick="switchTab('match')">+ Yeni Sefer</button>
           <button class="btn btn-primary btn-sm" id="authActionBtn" style="margin-left:auto;" onclick="handleAuthBtn()">Giriş Yap</button>
         </div>
       </header>
 
-      <main class="content">
+      <main class="content" id="appContent">
+        <section class="mobile-launcher" id="mobileLauncher" aria-labelledby="launcherTitle">
+          <div class="launcher-welcome">
+            <span class="launcher-eyebrow">Yurtiçi Nakliye</span>
+            <h2 id="launcherTitle">Nereye gitmek istersiniz?</h2>
+            <p>İşlemlere hızlıca ulaşmak için bir bölüm seçin.</p>
+          </div>
+            <button type="button" class="btn btn-accent launcher-new-trip" onclick="switchTab('match')">
+              <svg class="launcher-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+              Yeni Sefer
+            </button>
+          <div class="launcher-grid">
+            <button type="button" class="launcher-card tile-match" onclick="switchTab('match')">
+                <span class="launcher-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m13 2-3 8h7l-6 12 1-9H5l8-11Z" /></svg></span>
+              <strong>Akıllı Eşleştirme</strong>
+            </button>
+            <button type="button" class="launcher-card tile-trips" onclick="switchTab('trips')">
+                <span class="launcher-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2" /><path d="M9 4V3h6v1M9 9h6M9 13h6M9 17h4" /></svg></span>
+              <strong>Seferler</strong>
+            </button>
+            <button type="button" class="launcher-card tile-vehicles" onclick="switchTab('vehicles')">
+                <span class="launcher-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h11v12H3zM14 10h4l3 3v5h-7z" /><circle cx="7.5" cy="18" r="2" /><circle cx="17.5" cy="18" r="2" /></svg></span>
+              <strong>Araç Havuzu</strong>
+            </button>
+            <button type="button" class="launcher-card tile-clients" onclick="switchTab('clients')">
+                <span class="launcher-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v16M2 21h20M8 7h2M13 7h1M8 11h2M13 11h1M10 21v-5h4v5" /></svg></span>
+              <strong>Müşteriler &amp; Fiyatlar</strong>
+            </button>
+          </div>
+            <button type="button" class="launcher-dashboard-btn" onclick="switchTab('dashboard')">
+              <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5M4 19h17M8 15v-4M13 15V7M18 15v-7" /></svg></span><span>Dashboard özetini gör</span><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" /></svg></span>
+            </button>
+          <details class="launcher-backup">
+            <summary class="launcher-card launcher-backup-summary tile-backup">
+                <span class="launcher-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3h13l4 4v14H3V3h1Z" /><path d="M7 3v6h10V3M7 21v-8h10v8" /></svg></span>
+              <strong>Yedekleme</strong>
+            </summary>
+            <div class="launcher-backup-panel">
+                <button type="button" class="btn backup-action backup-csv" onclick="exportCSV()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 16v4h14v-4" /></svg>CSV dışa aktar</button>
+                <button type="button" class="btn backup-action backup-json" onclick="exportJSON()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12m0 0 4-4m-4 4-4-4M5 16v4h14v-4" /></svg>JSON yedeği indir</button>
+                <label class="btn backup-action backup-import" for="launcherJsonImportInput" style="cursor:pointer;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m0 0 4 4m-4-4L8 8M5 16v4h14v-4" /></svg>JSON yedeği yükle<input id="launcherJsonImportInput" type="file" accept=".json" style="display:none" onchange="importJSON(event)" /></label>
+            </div>
+          </details>
+        </section>
+
         <section class="tab-pane active" id="tab-dashboard">
           <div class="kpi-grid">
             <div class="kpi-card"><span class="kpi-label">Aktif Araç</span><span class="kpi-value" id="kpiActiveVeh">—</span><span class="kpi-sub" id="kpiTotalVehSub">Giriş bekleniyor</span></div>
@@ -669,7 +938,10 @@
       el.className = 'sync-pill ' + (mode === 'live' ? 'live' : mode === 'err' ? 'err' : mode === 'offline' ? 'offline' : '');
       el.textContent = text;
       el.disabled = !sbSession || !sbClient;
-      document.getElementById('authActionBtn').textContent = sbSession ? 'Çıkış Yap' : 'Giriş Yap';
+      const authButton = document.getElementById('authActionBtn');
+      authButton.textContent = sbSession ? 'Çıkış Yap' : 'Giriş Yap';
+      authButton.classList.toggle('btn-logout', Boolean(sbSession));
+      authButton.classList.toggle('btn-primary', !sbSession);
     }
 
     function getOrCreateSupabaseClient(url, key) {
@@ -717,6 +989,9 @@
       document.getElementById('appShell').classList.toggle('unlocked', unlocked);
       document.getElementById('authGate').classList.toggle('active', !unlocked);
       if (!unlocked) {
+        closeSidebar();
+        document.getElementById('appContent').classList.remove('mobile-home-active');
+        document.getElementById('mobileHomeBtn').classList.add('hidden');
         const cfg = getSbCfg();
         document.getElementById('gateSbUrl').value = cfg.url;
         document.getElementById('gateSbKey').value = cfg.key;
@@ -765,6 +1040,7 @@
         setSyncPill('live', '🟢 Canlı (Supabase)');
         closeAuthModal();
         applyAuthLockUI();
+        showMobileHomeAfterLogin();
         await pullOrSeedSupabase();
         subscribeRealtime();
         renderAll();
@@ -927,6 +1203,7 @@
           sbSession = data.session;
           setSyncPill('live', '🟢 Canlı (Supabase)');
           applyAuthLockUI();
+          showMobileHomeAfterLogin();
           await pullOrSeedSupabase();
           subscribeRealtime();
           renderAll();
@@ -979,15 +1256,44 @@
     }
 
     function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); }
+    function closeSidebar() { document.getElementById('sidebar').classList.remove('open'); }
+
+    function showMobileHomeAfterLogin() {
+      if (window.matchMedia('(max-width: 900px)').matches) showMobileHome();
+    }
+
+    function showMobileHome() {
+      if (!sbSession || !sbClient) { applyAuthLockUI(); return; }
+      if (!window.matchMedia('(max-width: 900px)').matches) {
+        switchTab('dashboard');
+        return;
+      }
+      closeSidebar();
+      document.getElementById('appContent').classList.add('mobile-home-active');
+      document.getElementById('mobileHomeBtn').classList.add('hidden');
+      document.querySelector('.topbar-left').classList.add('mobile-home-header');
+      const title = document.getElementById('topbarTitle');
+      title.textContent = TITLES.dashboard;
+      title.classList.add('mobile-home-title');
+      document.getElementById('mobileBrandLogo').classList.add('visible');
+      document.querySelectorAll('.nav-btn[data-tab]').forEach(button => button.classList.remove('active'));
+      document.querySelector('.launcher-backup').open = false;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
 
     function switchTab(name) {
+      closeSidebar();
       if (!sbSession || !sbClient) { applyAuthLockUI(); return; }
+      document.getElementById('appContent').classList.remove('mobile-home-active');
+      document.getElementById('mobileHomeBtn').classList.remove('hidden');
+      document.querySelector('.topbar-left').classList.remove('mobile-home-header');
+      document.getElementById('mobileBrandLogo').classList.remove('visible');
+      document.getElementById('topbarTitle').classList.remove('mobile-home-title');
       document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
       document.getElementById('tab-' + name).classList.add('active');
       document.querySelector(`.nav-btn[data-tab="${name}"]`).classList.add('active');
       document.getElementById('topbarTitle').textContent = TITLES[name];
-      document.getElementById('sidebar').classList.remove('open');
       renderAll();
     }
 
@@ -1254,13 +1560,13 @@
             <span class="toggle-pill ${t.drvPaid ? 'on' : 'off'}" onclick="toggleTripFlag(${escapeHtml(JSON.stringify(t.id))},'drvPaid')">Şoför</span>
           `;
         return `<tr>
-          <td><strong>${escapeHtml(t.no)}</strong>${cancelled ? '<br/><span class="badge b-danger">İptal</span>' : ''}<br/><span style="font-size:11px;color:var(--muted)">${escapeHtml(t.date)}</span></td>
-          <td>${escapeHtml(t.clientName)}<br/><span style="font-size:11px;color:var(--muted)">${escapeHtml(t.route)}</span></td>
-          <td>${escapeHtml(t.plate)}<br/><span style="font-size:11px;color:var(--muted)">${escapeHtml(t.driverName)}</span></td>
-          <td>M: ${money(t.custFreight)}<br/>Ş: ${money(t.drvFreight)}</td>
-          <td>TİO: ${money(f.tioShare)}<br/><strong>Net: ${money(f.officeNet)}</strong></td>
-          <td>${statusContent}</td>
-          <td>${cancelled
+          <td data-label="Sefer"><strong>${escapeHtml(t.no)}</strong>${cancelled ? '<br/><span class="badge b-danger">İptal</span>' : ''}<br/><span style="font-size:11px;color:var(--muted)">${escapeHtml(t.date)}</span></td>
+          <td data-label="Müşteri ve hat">${escapeHtml(t.clientName)}<br/><span style="font-size:11px;color:var(--muted)">${escapeHtml(t.route)}</span></td>
+          <td data-label="Araç ve şoför">${escapeHtml(t.plate)}<br/><span style="font-size:11px;color:var(--muted)">${escapeHtml(t.driverName)}</span></td>
+          <td data-label="Navlunlar">M: ${money(t.custFreight)}<br/>Ş: ${money(t.drvFreight)}</td>
+          <td data-label="TİO ve net">TİO: ${money(f.tioShare)}<br/><strong>Net: ${money(f.officeNet)}</strong></td>
+          <td data-label="Durum ve kontroller">${statusContent}</td>
+          <td data-label="İşlemler">${cancelled
             ? `<button class="btn btn-outline btn-sm" onclick="reopenTrip(${escapeHtml(JSON.stringify(t.id))})">Yeniden Aç</button>`
             : `<button class="btn btn-outline btn-sm" onclick="openTripEditModal(${escapeHtml(JSON.stringify(t.id))})">Düzenle</button> <button class="btn btn-danger btn-sm" onclick="cancelTrip(${escapeHtml(JSON.stringify(t.id))})">İptal</button>`
           } <button class="btn btn-primary btn-sm" onclick="openPrintModal(${escapeHtml(JSON.stringify(t.id))})">🖨️</button></td>
