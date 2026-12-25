@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TİO Operasyon &amp; Otomasyon Paneli | Gaziantep</title>
+  <style>
+    :root {
+      --primary: #4d148c;
+      --primary-dark: #380d68;
+      --primary-soft: #f3ecfa;
+      --accent: #ff6600;
+      --accent-hover: #e65c00;
+      --accent-soft: #fff2e8;
+      --dark: #1e222b;
+      --bg: #f4f6fa;
+      --card: #ffffff;
+      --text: #1f2430;
+      --muted: #647082;
+      --border: #e2e7f0;
+      --ok: #10b981;
+      --ok-soft: #ecfdf5;
+      --warn: #f59e0b;
+      --warn-soft: #fffbeb;
+      --danger: #ef4444;
+      --danger-soft: #fef2f2;
+      --radius: 12px;
+      --shadow: 0 2px 10px rgba(30, 34, 43, 0.05);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.45;
+    }
+
+    /* AUTH GATE */
+    .auth-gate {
+      display: none;
+      flex: 1;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 18px;
+      background: radial-gradient(circle at top, rgba(77, 20, 140, 0.09), transparent 60%);
+    }
+    .auth-gate.active { display: flex; }
+
+    .auth-gate-card {
+      width: 100%;
+      max-width: 440px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--primary);
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: 0 18px 45px rgba(15, 23, 42, 0.12);
+    }
+
+    /* LOCKED SHELL */
+    .app-shell { display: none; min-height: 100vh; width: 100%; }
+    .app-shell.unlocked { display: flex; }
+
+    /* SIDEBAR */
+    .sidebar {
+      width: 250px;
+      background: var(--dark);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      z-index: 40;
+      transition: transform 0.25s ease;
+    }
+
+    .brand {
+      padding: 20px 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), #ff8533);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: #fff;
+      font-weight: 800;
+    }
+
+    .brand-title { font-size: 15px; font-weight: 800; line-height: 1.2; }
+    .brand-sub { font-size: 11px; color: #9ca6ba; margin-top: 2px; }
+
+    .nav {
+      padding: 14px 10px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      overflow-y: auto;
+    }
+
+    .nav-btn {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: #c5cde0;
+      padding: 11px 12px;
+      border-radius: 9px;
+      font-size: 13.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .nav-btn:hover { background: rgba(255,255,255,0.07); color: #fff; }
+    .nav-btn.active { background: var(--primary); color: #fff; box-shadow: inset 3px 0 0 var(--accent); }
+
+    .nav-badge {
+      margin-left: auto;
+      background: var(--accent);
+      color: #fff;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 99px;
+    }
+
+    .sidebar-footer {
+      padding: 14px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      font-size: 11.5px;
+      color: #8f9ab2;
+    }
+
+    .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+
+    .topbar {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      padding: 12px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
+    .mobile-menu-btn { display: none; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 7px 9px; cursor: pointer; color: var(--dark); }
+    .page-title { font-size: 18px; font-weight: 800; color: var(--dark); }
+    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 99px;
+      font-size: 11.5px;
+      font-weight: 800;
+      border: 1px solid var(--border);
+      background: var(--warn-soft);
+      color: #b45309;
+      white-space: nowrap;
+    }
+    .sync-pill.live { background: var(--ok-soft); color: #047857; border-color: #a7f3d0; }
+    .sync-pill.err { background: var(--danger-soft); color: #b91c1c; border-color: #fecaca; }
+
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 8px 13px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-accent:hover { background: var(--accent-hover); }
+    .btn-ok { background: var(--ok); color: #fff; }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); border-color: #fecaca; }
+    .btn-outline { background: #fff; color: var(--text); border-color: var(--border); }
+    .btn-sm { padding: 5px 9px; font-size: 11.5px; border-radius: 6px; }
+
+    .content { padding: 22px; max-width: 1400px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+    .tab-pane { display: none; flex-direction: column; gap: 18px; }
+    .tab-pane.active { display: flex; }
+
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); }
+    .card-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+    .card-title { font-size: 14.5px; font-weight: 800; color: var(--primary); display: flex; align-items: center; gap: 8px; }
+    .card-title .bar { width: 4px; height: 16px; background: var(--accent); border-radius: 99px; display: inline-block; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+    .kpi-card { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); border-top: 3px solid var(--primary); display: flex; flex-direction: column; gap: 6px; }
+    .kpi-card.accent { border-top-color: var(--accent); }
+    .kpi-card.danger { border-top-color: var(--danger); }
+    .kpi-card.ok { border-top-color: var(--ok); }
+    .kpi-card.warn { border-top-color: var(--warn); }
+    .kpi-label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+    .kpi-value { font-size: 23px; font-weight: 800; color: var(--dark); }
+    .kpi-sub { font-size: 11.5px; color: var(--muted); }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .grid-match { display: grid; grid-template-columns: 5fr 6fr; gap: 18px; align-items: start; }
+
+    .form-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
+    .col-span-2 { grid-column: span 2; }
+    .col-span-3 { grid-column: span 3; }
+
+    .field label { display: block; font-size: 11.5px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    .field input, .field select, .field textarea {
+      width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; font-family: inherit; color: var(--text); background: #fff;
+    }
+
+    .checkbox-line { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 600; color: var(--text); cursor: pointer; padding: 6px 0; }
+    .checkbox-line input { width: 16px; height: 16px; accent-color: var(--primary); }
+
+    .fin-box { background: var(--primary-soft); border: 1.5px solid #decff0; border-radius: 10px; padding: 14px; margin-top: 14px; }
+    .fin-row { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; padding: 4px 0; border-bottom: 1px dashed rgba(77, 20, 140, 0.15); }
+    .fin-row:last-child { border-bottom: none; }
+    .fin-row.total { margin-top: 6px; padding-top: 8px; border-top: 2px solid var(--primary); border-bottom: none; font-size: 14.5px; font-weight: 800; color: var(--primary); }
+    .ref-hint { margin-top: 6px; padding: 7px 10px; background: var(--accent-soft); border: 1px solid #ffd8bd; border-radius: 7px; font-size: 11.5px; color: #9a3d00; font-weight: 600; }
+
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; background: #fff; }
+    thead th { background: #f8fafc; color: var(--muted); font-size: 11px; font-weight: 800; text-transform: uppercase; padding: 10px 11px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    tbody td { padding: 10px 11px; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
+    tbody tr.row-warn { background: #fff9f5; }
+
+    .badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .b-ok { background: var(--ok-soft); color: #047857; border: 1px solid #a7f3d0; }
+    .b-warn { background: var(--warn-soft); color: #b45309; border: 1px solid #fde68a; }
+    .b-danger { background: var(--danger-soft); color: #b91c1c; border: 1px solid #fecaca; }
+    .b-primary { background: var(--primary-soft); color: var(--primary); border: 1px solid #decff0; }
+    .b-dark { background: #e2e8f0; color: var(--dark); }
+
+    .toggle-pill { padding: 3px 7px; border-radius: 6px; font-size: 10.5px; font-weight: 700; border: 1px solid; cursor: pointer; display: inline-flex; align-items: center; gap: 3px; margin: 2px 2px 2px 0; user-select: none; }
+    .toggle-pill.on { background: var(--ok-soft); color: #047857; border-color: #6ee7b7; }
+    .toggle-pill.off { background: var(--danger-soft); color: #b91c1c; border-color: #fca5a5; }
+
+    .veh-list { display: flex; flex-direction: column; gap: 10px; max-height: 410px; overflow-y: auto; padding-right: 4px; }
+    .veh-card { border: 1.5px solid var(--border); border-radius: 10px; padding: 12px; background: #fff; cursor: pointer; display: flex; justify-content: space-between; gap: 10px; }
+    .veh-card.selected { border-color: var(--primary); background: var(--primary-soft); }
+    .veh-card.locked { border-color: #fca5a5; background: #fff5f5; }
+    .stars { color: var(--accent); font-size: 12.5px; }
+
+    .alert-item { padding: 10px 12px; border-radius: 9px; border: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12.5px; margin-bottom: 8px; }
+    .alert-item.expired { background: var(--danger-soft); border-color: #fecaca; }
+    .alert-item.soon { background: var(--warn-soft); border-color: #fde68a; }
+
+    .filter-bar { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+
+    .toast { position: fixed; right: 20px; bottom: 20px; background: var(--dark); color: #fff; padding: 12px 18px; border-radius: 10px; font-size: 13px; font-weight: 600; box-shadow: 0 10px 25px rgba(0,0,0,0.25); border-left: 4px solid var(--accent); z-index: 9999; display: none; }
+
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px; }
+    .modal-backdrop.open { display: flex; }
+    .modal-card { background: #fff; border-radius: 14px; max-width: 780px; width: 100%; max-height: 92vh; overflow-y: auto; padding: 22px; box-shadow: 0 20px 50px rgba(0,0,0,0.25); }
+
+    .wa-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 9px; padding: 10px; margin-top: 10px; }
+    .wa-box textarea { width: 100%; border: none; background: transparent; font-family: inherit; font-size: 12px; line-height: 1.45; color: var(--text); resize: vertical; outline: none; }
+
+    .print-sheet { border: 1px solid #cbd5e1; padding: 22px; border-radius: 8px; background: #fff; color: #111827; }
+    .print-header { display: flex; justify-content: space-between; border-bottom: 3px solid var(--primary); padding-bottom: 12px; margin-bottom: 16px; }
+    .print-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; font-size: 12.5px; }
+    .print-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 10px 12px; }
+
+    @media (max-width: 1180px) { .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .grid-match { grid-template-columns: 1fr; } }
+    @media (max-width: 900px) {
+      .sidebar { position: fixed; left: 0; top: 0; transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .mobile-menu-btn { display: inline-flex; }
+      .grid-2 { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .filter-bar { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+      .col-span-2, .col-span-3 { grid-column: span 1; }
+      .content { padding: 12px; }
+    }
+
+    @media print {
+      body * { visibility: hidden; }
+      #printModal, #printModal * { visibility: visible; }
+      #printModal { position: absolute; left: 0; top: 0; width: 100%; background: #fff; padding: 0; display: block !important; }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <!-- YETKİLİ GİRİŞ KİLİT EKRANI -->
+  <section class="auth-gate active" id="authGate">
+    <div class="auth-gate-card">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+        <div class="brand-icon">🔒</div>
+        <div>
+          <h2 style="color:var(--primary);font-size:18px;font-weight:800;">Yetkili Operasyon Girişi</h2>
+          <p style="font-size:12px;color:var(--muted);">Güvenlik nedeniyle KPI, kâr ve sefer verileri giriş sonrası hesaplanır.</p>
+        </div>
+      </div>
+
+      <div class="form-grid-2" style="gap:10px;">
+        <input type="hidden" id="gateSbUrl" />
+        <input type="hidden" id="gateSbKey" />
+        <div class="field" style="grid-column:span 2;"><label>Yetkili E-posta</label><input id="gateSbEmail" type="email" placeholder="operasyon@firma.com" autocomplete="username" /></div>
+        <div class="field" style="grid-column:span 2;"><label>Şifre</label><input id="gateSbPass" type="password" placeholder="••••••••" autocomplete="current-password" /></div>
+      </div>
+
+      <div id="gateErr" style="display:none;margin-top:10px;padding:9px 12px;border-radius:8px;background:var(--danger-soft);color:#b91c1c;font-size:12px;font-weight:700;"></div>
+
+      <div style="display:flex;gap:8px;margin-top:14px;">
+        <button class="btn btn-primary" style="flex:1;justify-content:center;" onclick="signInFromGate()">Giriş Yap &amp; Paneli Aç</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- KİLİTLİ ANA PANEL -->
+  <div class="app-shell" id="appShell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-icon">TİO</div>
+        <div>
+          <div class="brand-title">TİO Operasyon Paneli</div>
+          <div class="brand-sub">Gaziantep Nakliyeciler Sitesi</div>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">📊 Dashboard <span class="nav-badge" id="navAlertBadge" style="display:none">0</span></button>
+        <button class="nav-btn" data-tab="match" onclick="switchTab('match')">⚡ Akıllı Eşleştirme</button>
+        <button class="nav-btn" data-tab="trips" onclick="switchTab('trips')">🧾 Seferler <span class="nav-badge" id="navTripBadge" style="background:#4d148c;border:1px solid #8b5cf6">0</span></button>
+        <button class="nav-btn" data-tab="vehicles" onclick="switchTab('vehicles')">🚛 Araç Havuzu</button>
+        <button class="nav-btn" data-tab="clients" onclick="switchTab('clients')">🏢 Müşteriler &amp; Fiyatlar</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        Oturum açıldığında veriler Supabase ile canlı senkronize edilir.
+      </div>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu-btn" onclick="toggleSidebar()">☰</button>
+          <h1 class="page-title" id="topbarTitle">Dashboard (Özet)</h1>
+        </div>
+        <div class="topbar-actions">
+          <span class="sync-pill" id="syncPill">🔒 Kilitli</span>
+          <button class="btn btn-outline btn-sm" onclick="openAuthModal()">⚙️ Supabase</button>
+          <button class="btn btn-primary btn-sm" id="authActionBtn" onclick="handleAuthBtn()">Giriş Yap</button>
+          <button class="btn btn-outline btn-sm" onclick="exportCSV()">📥 CSV</button>
+          <button class="btn btn-outline btn-sm" onclick="exportJSON()">💾 JSON</button>
+          <label class="btn btn-outline btn-sm" style="cursor:pointer;">📤 Yükle <input type="file" accept=".json" style="display:none" onchange="importJSON(event)" /></label>
+          <button class="btn btn-accent btn-sm" onclick="switchTab('match')">+ Yeni Sefer</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <section class="tab-pane active" id="tab-dashboard">
+          <div class="kpi-grid">
+            <div class="kpi-card"><span class="kpi-label">Aktif Araç</span><span class="kpi-value" id="kpiActiveVeh">—</span><span class="kpi-sub" id="kpiTotalVehSub">Giriş bekleniyor</span></div>
+            <div class="kpi-card danger"><span class="kpi-label">Evrak Uyarısı</span><span class="kpi-value" id="kpiDocWarn" style="color:var(--danger)">—</span><span class="kpi-sub">30 gün içi / süresi dolan</span></div>
+            <div class="kpi-card accent"><span class="kpi-label">Açık Sefer</span><span class="kpi-value" id="kpiOpenTrips">—</span><span class="kpi-sub">Evrak veya ödeme bekleyen</span></div>
+            <div class="kpi-card warn"><span class="kpi-label">Bekleyen Tahsilat</span><span class="kpi-value" id="kpiPendingCollect">—</span><span class="kpi-sub">KDV/Tevkifat dahil</span></div>
+            <div class="kpi-card ok"><span class="kpi-label">Ofis Net Kârı</span><span class="kpi-value" id="kpiOfficeProfit" style="color:#047857">—</span><span class="kpi-sub">TİO ortak payı düşülmüş</span></div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header"><div class="card-title"><span class="bar"></span> Otomatik Evrak Uyarıları</div></div>
+              <div id="dashDocAlerts"></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><div class="card-title"><span class="bar"></span> Eksik Evraklı Açık Seferler</div></div>
+              <div id="dashTripAlerts"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="tab-pane" id="tab-match">
+          <div class="grid-match">
+            <div class="card">
+              <div class="card-header"><div class="card-title"><span class="bar"></span> Yük &amp; Finans Hesaplayıcı</div></div>
+              <div class="form-grid-2">
+                <div class="field" style="grid-column:span 2"><label>Müşteri</label><select id="mClient" onchange="onMatchInput()"></select></div>
+                <div class="field" style="grid-column:span 2"><label>Hat</label><input id="mRoute" list="routeDataList" value="Gaziantep - İstanbul" oninput="onMatchRouteChange()" /><datalist id="routeDataList"></datalist><div id="mRefHint" class="ref-hint" style="display:none;"></div></div>
+                <div class="field"><label>Kasa</label><select id="mKasa" onchange="onMatchInput()"><option>Tenteli 13.60</option><option>Kırkayak</option><option>Açık Kasa</option><option>Kapalı Kasa</option><option>Frigo</option></select></div>
+                <div class="field"><label>Tonaj</label><input type="number" id="mTonaj" value="22" oninput="onMatchInput()" /></div>
+                <div class="field"><label>Müşteri Navlun</label><input type="number" id="mCustFreight" value="44000" step="500" oninput="onMatchInput()" /></div>
+                <div class="field"><label>Şoför Navlun</label><input type="number" id="mDrvFreight" value="38000" step="500" oninput="onMatchInput()" /></div>
+                <div class="field"><label>Avans</label><input type="number" id="mAdvance" value="10000" step="500" oninput="onMatchInput()" /></div>
+                <div class="field"><label>TİO Payı (%)</label><input type="number" id="mTioPct" value="40" oninput="onMatchInput()" /></div>
+                <div class="field" style="grid-column:span 2"><label>Yükleme Notu</label><input id="mCargoNote" value="Yarın 09:00 | Paletli Halı" oninput="updateWaBoxes()" /></div>
+              </div>
+              <label class="checkbox-line" style="margin-top:6px;"><input type="checkbox" id="mTevkifat" checked onchange="onMatchInput()" /> 2/10 KDV Tevkifatı</label>
+              <div class="fin-box" id="finSummary"></div>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:16px;">
+              <div class="card">
+                <div class="card-header"><div class="card-title"><span class="bar"></span> Araç Önerileri</div><span class="badge b-ok" id="matchCountBadge">0 Araç</span></div>
+                <div class="veh-list" id="matchVehicleList"></div>
+              </div>
+              <div class="card">
+                <div class="card-header"><div class="card-title"><span class="bar"></span> Aksiyonlar</div><span id="selectedVehTag" class="badge b-primary">Seçilmedi</span></div>
+                <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+                  <button class="btn btn-accent" onclick="startTripFromMatch()">🚀 Sefer Başlat</button>
+                  <button class="btn btn-outline" onclick="copyText('waClientMsg')">📋 Teklif Kopyala</button>
+                  <button class="btn btn-ok" onclick="openWa('waClientMsg', false)">WA Teklif</button>
+                  <button class="btn btn-outline" onclick="copyText('waDriverMsg')">📋 Talimat Kopyala</button>
+                  <button class="btn btn-ok" onclick="openWa('waDriverMsg', true)">WA Şoför</button>
+                </div>
+                <div class="wa-box"><textarea id="waClientMsg" rows="5"></textarea></div>
+                <div class="wa-box"><textarea id="waDriverMsg" rows="5"></textarea></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="tab-pane" id="tab-trips">
+          <div class="card">
+            <div class="card-header"><div class="card-title"><span class="bar"></span> Seferler &amp; Mutabakat</div></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Sefer</th><th>Müşteri &amp; Hat</th><th>Plaka / Şoför</th><th>Navlun</th><th>TİO / Net</th><th>Durum</th><th>İşlem</th></tr></thead>
+                <tbody id="tripsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section class="tab-pane" id="tab-vehicles">
+          <div class="card">
+            <div class="card-header"><div class="card-title" id="vehFormTitle"><span class="bar"></span> Yeni Araç Ekle</div><button class="btn btn-outline btn-sm" id="vehCancelEdit" style="display:none" onclick="resetVehForm()">İptal</button></div>
+            <form id="vehForm" onsubmit="saveVehicle(event)" class="form-grid">
+              <input type="hidden" id="vEditId" />
+              <div class="field"><label>Çekici Plaka *</label><input id="vCekici" required style="text-transform:uppercase" /></div>
+              <div class="field"><label>Dorse Plaka</label><input id="vDorse" style="text-transform:uppercase" /></div>
+              <div class="field"><label>Kasa</label><select id="vKasa"><option>Tenteli 13.60</option><option>Kırkayak</option><option>Açık Kasa</option><option>Kapalı Kasa</option><option>Frigo</option></select></div>
+              <div class="field"><label>Tonaj *</label><input type="number" id="vTonaj" required value="24" /></div>
+              <div class="field"><label>Belge</label><select id="vBelgeTuru"><option>K1</option><option>C2</option><option>L1</option></select></div>
+              <div class="field"><label>Belge Bitiş</label><input type="date" id="vBelgeBitis" /></div>
+              <div class="field"><label>Muayene Bitiş</label><input type="date" id="vMuayeneBitis" /></div>
+              <div class="field"><label>Sigorta Bitiş</label><input type="date" id="vSigortaBitis" /></div>
+              <div class="field"><label>Şoför *</label><input id="vSofor" required /></div>
+              <div class="field"><label>Telefon *</label><input id="vTelefon" required /></div>
+              <div class="field"><label>Puan</label><select id="vPuan"><option value="5">5</option><option value="4" selected>4</option><option value="3">3</option><option value="2">2</option><option value="1">1</option></select></div>
+              <div class="field"><label>Durum</label><select id="vDurum"><option>Aktif</option><option>Beklemede</option><option>Kara Liste</option></select></div>
+              <div class="field col-span-2"><label>Ana Hatlar</label><input id="vHatlar" /></div>
+              <div class="field"><label>Boşalma Yeri</label><input id="vBosalmaYeri" /></div>
+              <div class="field"><label>Boşalma Tarihi</label><input type="date" id="vBosalmaTarihi" /></div>
+              <div class="field col-span-3"><label>Notlar</label><input id="vNotlar" /></div>
+              <div class="field" style="display:flex;align-items:flex-end;"><label class="checkbox-line"><input type="checkbox" id="vSrc" checked /> SRC</label></div>
+              <div style="grid-column:1/-1;display:flex;justify-content:flex-end;"><button type="submit" class="btn btn-primary" id="vehSaveBtn">Kaydet</button></div>
+            </form>
+          </div>
+          <div class="card">
+            <div class="filter-bar">
+              <div class="field"><input id="vSearch" placeholder="Ara..." oninput="renderVehicles()" /></div>
+              <div class="field"><select id="vFilterKasa" onchange="renderVehicles()"><option value="">Tüm Kasalar</option><option>Tenteli 13.60</option><option>Kırkayak</option><option>Açık Kasa</option><option>Kapalı Kasa</option><option>Frigo</option></select></div>
+              <div class="field"><select id="vFilterDurum" onchange="renderVehicles()"><option value="">Tüm Durumlar</option><option>Aktif</option><option>Beklemede</option><option>Kara Liste</option></select></div>
+            </div>
+            <div class="table-wrap"><table><thead><tr><th>Plaka</th><th>Şoför</th><th>Evrak</th><th>Hatlar</th><th>Puan</th><th>Durum</th><th>İşlem</th></tr></thead><tbody id="vehiclesTableBody"></tbody></table></div>
+          </div>
+        </section>
+
+        <section class="tab-pane" id="tab-clients">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header"><div class="card-title"><span class="bar"></span> Müşteriler</div></div>
+              <form onsubmit="saveClient(event)" class="form-grid-2" style="margin-bottom:12px;">
+                <div class="field"><label>Firma *</label><input id="cName" required /></div>
+                <div class="field"><label>Yetkili *</label><input id="cContact" required /></div>
+                <div class="field"><label>Telefon *</label><input id="cPhone" required /></div>
+                <div class="field"><label>Vade</label><input type="number" id="cTerm" value="30" /></div>
+                <div class="field" style="grid-column:span 2"><label>Hatlar</label><input id="cRoutes" /></div>
+                <div style="grid-column:span 2"><button class="btn btn-primary" type="submit">+ Müşteri</button></div>
+              </form>
+              <div class="table-wrap"><table><thead><tr><th>Firma</th><th>Vade</th><th></th></tr></thead><tbody id="clientsTableBody"></tbody></table></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><div class="card-title"><span class="bar"></span> Referans Fiyatlar</div></div>
+              <form onsubmit="saveRefPrice(event)" class="form-grid-2" style="margin-bottom:12px;">
+                <div class="field"><label>Hat *</label><input id="rRoute" required /></div>
+                <div class="field"><label>Kasa</label><select id="rKasa"><option>Tenteli 13.60</option><option>Kırkayak</option><option>Açık Kasa</option><option>Kapalı Kasa</option><option>Frigo</option></select></div>
+                <div class="field"><label>Taban *</label><input type="number" id="rMin" required /></div>
+                <div class="field"><label>Tavan *</label><input type="number" id="rMax" required /></div>
+                <div style="grid-column:span 2"><button class="btn btn-accent" type="submit">+ Fiyat</button></div>
+              </form>
+              <div class="table-wrap"><table><thead><tr><th>Hat</th><th>Aralık</th><th></th></tr></thead><tbody id="refTableBody"></tbody></table></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- AYAR / GİRİŞ MODALI -->
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal-card" style="max-width:460px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <strong style="color:var(--primary)">Supabase Ekip Girişi</strong>
+        <button class="btn btn-outline btn-sm" onclick="closeAuthModal()">✕</button>
+      </div>
+      <div class="form-grid-2" style="gap:10px;">
+        <div class="field" style="grid-column:span 2"><label>Project URL</label><input id="sbUrl" /></div>
+        <div class="field" style="grid-column:span 2"><label>Publishable / anon Key</label><input id="sbKey" /></div>
+        <div class="field"><label>E-posta</label><input id="sbEmail" type="email" /></div>
+        <div class="field"><label>Şifre</label><input id="sbPass" type="password" /></div>
+      </div>
+      <div id="authErr" style="display:none;margin-top:10px;padding:9px;border-radius:8px;background:var(--danger-soft);color:#b91c1c;font-size:12px;font-weight:700;"></div>
+      <div style="display:flex;gap:8px;margin-top:14px;">
+        <button class="btn btn-primary" style="flex:1;justify-content:center;" onclick="signInSupabase()">Giriş Yap &amp; Senkronize Et</button>
+        <button class="btn btn-outline" onclick="closeAuthModal()">Kapat</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- A4 FİŞ MODALI -->
+  <div class="modal-backdrop" id="printModal">
+    <div class="modal-card">
+      <div class="no-print" style="display:flex;justify-content:space-between;margin-bottom:12px;">
+        <strong style="color:var(--primary)">A4 Sefer Fişi</strong>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-primary btn-sm" onclick="window.print()">🖨️ Yazdır</button>
+          <button class="btn btn-outline btn-sm" onclick="closePrintModal()">Kapat</button>
+        </div>
+      </div>
+      <div id="printContent"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const KEY = 'tio_operasyon_v2';
+    const SB_CFG_KEY = 'tio_supabase_cfg_v1';
+    const DEFAULT_SB_URL = 'https://guafaehrsodexdlfolvf.supabase.co';
+    // Buraya Supabase -> Project Settings -> API kısmındaki publishable/anon key'i yazın:
+    const DEFAULT_SB_KEY = 'sb_publishable_fbEkdeBgU33xfebsCKd3GQ_vhAty6Jz';
+
+    let state = { vehicles: [], clients: [], refPrices: [], trips: [], seq: 3 };
+    let selectedVehId = null;
+    let sbClient = null;
+    let sbSession = null;
+    let sbChannel = null;
+    let isSyncing = false;
+
+    const TITLES = {
+      dashboard: 'Dashboard (Özet)',
+      match: 'Akıllı Eşleştirme',
+      trips: 'Seferler & Mutabakat',
+      vehicles: 'Araç Havuzu',
+      clients: 'Müşteriler & Fiyatlar'
+    };
+
+    function todayStr() { return new Date().toISOString().split('T')[0]; }
+    function money(n) { return (Number(n) || 0).toLocaleString('tr-TR', { maximumFractionDigits: 0 }) + ' ₺'; }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      clearTimeout(window._tt);
+      window._tt = setTimeout(() => { t.style.display = 'none'; }, 2800);
+    }
+
+    function getSbCfg() {
+      try {
+        const c = JSON.parse(localStorage.getItem(SB_CFG_KEY) || '{}');
+        return {
+          url: (c.url || DEFAULT_SB_URL).trim(),
+          key: (c.key || DEFAULT_SB_KEY).trim()
+        };
+      } catch (e) {
+        return { url: DEFAULT_SB_URL, key: DEFAULT_SB_KEY };
+      }
+    }
+
+    function setSyncPill(mode, text) {
+      const el = document.getElementById('syncPill');
+      el.className = 'sync-pill ' + (mode === 'live' ? 'live' : mode === 'err' ? 'err' : '');
+      el.textContent = text;
+      document.getElementById('authActionBtn').textContent = sbSession ? 'Çıkış Yap' : 'Giriş Yap';
+    }
+
+    function clearSensitiveView() {
+      ['kpiActiveVeh', 'kpiDocWarn', 'kpiOpenTrips', 'kpiPendingCollect', 'kpiOfficeProfit'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = '—';
+      });
+      const sub = document.getElementById('kpiTotalVehSub');
+      if (sub) sub.textContent = 'Giriş bekleniyor';
+      ['dashDocAlerts', 'dashTripAlerts', 'tripsTableBody', 'vehiclesTableBody', 'clientsTableBody', 'refTableBody', 'matchVehicleList', 'finSummary'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = '';
+      });
+    }
+
+    function applyAuthLockUI() {
+      const unlocked = Boolean(sbSession && sbClient);
+      document.getElementById('appShell').classList.toggle('unlocked', unlocked);
+      document.getElementById('authGate').classList.toggle('active', !unlocked);
+      if (!unlocked) {
+        const cfg = getSbCfg();
+        document.getElementById('gateSbUrl').value = cfg.url;
+        document.getElementById('gateSbKey').value = cfg.key;
+        clearSensitiveView();
+      }
+    }
+
+    function openAuthModal() {
+      const cfg = getSbCfg();
+      document.getElementById('sbUrl').value = cfg.url;
+      document.getElementById('sbKey').value = cfg.key;
+      document.getElementById('authErr').style.display = 'none';
+      document.getElementById('authModal').classList.add('open');
+    }
+
+    function closeAuthModal() { document.getElementById('authModal').classList.remove('open'); }
+
+    async function handleAuthBtn() {
+      if (sbSession && sbClient) {
+        try { await sbClient.auth.signOut(); } catch (e) {}
+        sbSession = null;
+        if (sbChannel) sbClient.removeChannel(sbChannel);
+        state = { vehicles: [], clients: [], refPrices: [], trips: [], seq: 3 };
+        localStorage.removeItem(KEY);
+        setSyncPill('local', '🔒 Kilitli');
+        applyAuthLockUI();
+        showToast('Oturum kapatıldı ve panel kilitlendi.');
+      } else {
+        openAuthModal();
+      }
+    }
+
+    async function performSupabaseLogin(url, key, email, password, errBox) {
+      errBox.style.display = 'none';
+      if (!url || !key || !email || !password) {
+        errBox.textContent = 'Tüm alanları doldurun.';
+        errBox.style.display = 'block';
+        return;
+      }
+      try {
+        localStorage.setItem(SB_CFG_KEY, JSON.stringify({ url, key }));
+        sbClient = window.supabase.createClient(url, key);
+        const { data, error } = await sbClient.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        sbSession = data.session;
+        setSyncPill('live', '🟢 Canlı (Supabase)');
+        closeAuthModal();
+        applyAuthLockUI();
+        await pullOrSeedSupabase();
+        subscribeRealtime();
+        renderAll();
+        onMatchRouteChange();
+        showToast('Yetkili girişi başarılı; veriler hesaplandı.');
+      } catch (e) {
+        sbSession = null;
+        applyAuthLockUI();
+        errBox.textContent = 'Giriş hatası: ' + (e.message || '');
+        errBox.style.display = 'block';
+      }
+    }
+
+    async function signInSupabase() {
+      await performSupabaseLogin(
+        document.getElementById('sbUrl').value.trim(),
+        document.getElementById('sbKey').value.trim(),
+        document.getElementById('sbEmail').value.trim(),
+        document.getElementById('sbPass').value,
+        document.getElementById('authErr')
+      );
+    }
+
+    async function signInFromGate() {
+      const cfg = getSbCfg();
+      const url = (document.getElementById('gateSbUrl').value || cfg.url || DEFAULT_SB_URL).trim();
+      const key = (document.getElementById('gateSbKey').value || cfg.key || DEFAULT_SB_KEY).trim();
+      if (!key) {
+        const errBox = document.getElementById('gateErr');
+        errBox.textContent = 'Supabase anon/publishable key tanımlı değil. Kodda DEFAULT_SB_KEY alanını doldurun.';
+        errBox.style.display = 'block';
+        return;
+      }
+      await performSupabaseLogin(
+        url,
+        key,
+        document.getElementById('gateSbEmail').value.trim(),
+        document.getElementById('gateSbPass').value,
+        document.getElementById('gateErr')
+      );
+    }
+
+    async function pullOrSeedSupabase() {
+      if (!sbClient || !sbSession) return;
+      isSyncing = true;
+      try {
+        const [vRes, cRes, rRes, tRes] = await Promise.all([
+          sbClient.from('vehicles').select('id,data'),
+          sbClient.from('clients').select('id,data'),
+          sbClient.from('ref_prices').select('id,data'),
+          sbClient.from('trips').select('id,data')
+        ]);
+        if (vRes.error || cRes.error || rRes.error || tRes.error) throw new Error('Tablo okuma hatası');
+        state.vehicles = (vRes.data || []).map(r => ({ ...(r.data || {}), id: r.id }));
+        state.clients = (cRes.data || []).map(r => ({ ...(r.data || {}), id: r.id }));
+        state.refPrices = (rRes.data || []).map(r => ({ ...(r.data || {}), id: r.id }));
+        state.trips = (tRes.data || []).map(r => ({ ...(r.data || {}), id: r.id }));
+        localStorage.setItem(KEY, JSON.stringify(state));
+      } catch (e) {
+        setSyncPill('err', '🔴 Senkron Hatası');
+        showToast('Supabase verileri okunamadı.');
+      } finally {
+        isSyncing = false;
+      }
+    }
+
+    async function saveAndSync() {
+      if (!sbSession || !sbClient) return;
+      localStorage.setItem(KEY, JSON.stringify(state));
+      if (isSyncing) return;
+      isSyncing = true;
+      try {
+        const now = new Date().toISOString();
+        const tasks = [];
+        if (state.vehicles.length) tasks.push(sbClient.from('vehicles').upsert(state.vehicles.map(x => ({ id: x.id, data: x, updated_at: now })), { onConflict: 'id' }));
+        if (state.clients.length) tasks.push(sbClient.from('clients').upsert(state.clients.map(x => ({ id: x.id, data: x, updated_at: now })), { onConflict: 'id' }));
+        if (state.refPrices.length) tasks.push(sbClient.from('ref_prices').upsert(state.refPrices.map(x => ({ id: x.id, data: x, updated_at: now })), { onConflict: 'id' }));
+        if (state.trips.length) tasks.push(sbClient.from('trips').upsert(state.trips.map(x => ({ id: x.id, data: x, updated_at: now })), { onConflict: 'id' }));
+        await Promise.all(tasks);
+        setSyncPill('live', '🟢 Canlı (Supabase)');
+      } catch (e) {
+        setSyncPill('err', '🔴 Senkron Hatası');
+      } finally {
+        isSyncing = false;
+      }
+    }
+
+    function subscribeRealtime() {
+      if (!sbClient || !sbSession) return;
+      try {
+        if (sbChannel) sbClient.removeChannel(sbChannel);
+        sbChannel = sbClient.channel('tio-live').on('postgres_changes', { event: '*', schema: 'public' }, async () => {
+          await pullOrSeedSupabase();
+          renderAll();
+        }).subscribe();
+      } catch (e) {
+        // Canvas/sandbox gibi WebSocket desteklemeyen ortamlarda girişi engelleme
+        console.warn('Realtime devre dışı:', e);
+      }
+    }
+
+    function calcFin(cust, drv, adv, tioPct, useTev) {
+      const gross = cust - drv;
+      const tioShare = gross > 0 ? gross * (tioPct / 100) : 0;
+      const officeNet = gross - tioShare;
+      const kdv = cust * 0.20;
+      const tev = useTev ? kdv * 0.20 : 0;
+      const custTotal = cust + kdv - tev;
+      const drvRemain = drv - adv;
+      return { gross, tioShare, officeNet, kdv, tev, custTotal, drvRemain };
+    }
+
+    function daysLeft(dateStr) {
+      if (!dateStr) return null;
+      const t = new Date(dateStr + 'T00:00:00');
+      const now = new Date(); now.setHours(0, 0, 0, 0);
+      return Math.ceil((t - now) / 86400000);
+    }
+
+    function getDocStatus(v) {
+      const arr = [
+        { k: 'Belge', d: daysLeft(v.belgeBitis) },
+        { k: 'Muayene', d: daysLeft(v.muayeneBitis) },
+        { k: 'Sigorta', d: daysLeft(v.sigortaBitis) }
+      ].filter(x => x.d !== null);
+      const exp = arr.filter(x => x.d < 0);
+      if (exp.length) return { level: 'expired', label: `${exp[0].k} Süresi Doldu` };
+      const soon = arr.filter(x => x.d <= 30);
+      if (soon.length) return { level: 'soon', label: `${soon[0].k}: ${soon[0].d}g` };
+      return { level: 'ok', label: 'Güncel' };
+    }
+
+    function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); }
+
+    function switchTab(name) {
+      if (!sbSession || !sbClient) { applyAuthLockUI(); return; }
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + name).classList.add('active');
+      document.querySelector(`.nav-btn[data-tab="${name}"]`).classList.add('active');
+      document.getElementById('topbarTitle').textContent = TITLES[name];
+      document.getElementById('sidebar').classList.remove('open');
+      renderAll();
+    }
+
+    function renderAll() {
+      if (!sbSession || !sbClient) { applyAuthLockUI(); return; }
+      renderDashboard();
+      populateMatchSelectors();
+      onMatchInput();
+      renderTrips();
+      renderVehicles();
+      renderClients();
+    }
+
+    function renderDashboard() {
+      const activeVehs = state.vehicles.filter(v => v.durum === 'Aktif');
+      const docAlerts = state.vehicles.map(v => ({ v, st: getDocStatus(v) })).filter(x => x.st.level !== 'ok');
+      const openTrips = state.trips.filter(t => !(t.uEtds && t.eIrsaliye && t.teslimTutanagi && t.custPaid && t.drvPaid));
+      const pendingCollect = state.trips.filter(t => !t.custPaid).reduce((s, t) => s + calcFin(t.custFreight, t.drvFreight, t.advance, t.tioPct, t.tevkifat).custTotal, 0);
+      const officeProfit = state.trips.reduce((s, t) => s + calcFin(t.custFreight, t.drvFreight, t.advance, t.tioPct, t.tevkifat).officeNet, 0);
+
+      document.getElementById('kpiActiveVeh').textContent = activeVehs.length;
+      document.getElementById('kpiTotalVehSub').textContent = `Toplam ${state.vehicles.length} araç`;
+      document.getElementById('kpiDocWarn').textContent = docAlerts.length;
+      document.getElementById('kpiOpenTrips').textContent = openTrips.length;
+      document.getElementById('kpiPendingCollect').textContent = money(pendingCollect);
+      document.getElementById('kpiOfficeProfit').textContent = money(officeProfit);
+
+      const ab = document.getElementById('navAlertBadge');
+      ab.textContent = docAlerts.length;
+      ab.style.display = docAlerts.length ? 'inline-block' : 'none';
+      document.getElementById('navTripBadge').textContent = state.trips.length;
+
+      document.getElementById('dashDocAlerts').innerHTML = docAlerts.length
+        ? docAlerts.map(({ v, st }) => `<div class="alert-item ${st.level}"><div><strong>${v.cekiciPlaka}</strong> — ${v.soforAdi} (${st.label})</div><span class="badge ${st.level === 'expired' ? 'b-danger' : 'b-warn'}">${st.label}</span></div>`).join('')
+        : '<div style="font-size:12.5px;color:var(--muted);">Evrak uyarısı yok.</div>';
+
+      const missTrips = state.trips.filter(t => !(t.uEtds && t.eIrsaliye && t.teslimTutanagi));
+      document.getElementById('dashTripAlerts').innerHTML = missTrips.length
+        ? missTrips.map(t => `<div class="alert-item soon"><div><strong>${t.no}</strong> • ${t.clientName} (${t.plate})</div><span class="badge b-danger">Eksik Evrak</span></div>`).join('')
+        : '<div style="font-size:12.5px;color:var(--muted);">Eksik evraklı sefer yok.</div>';
+    }
+
+    function populateMatchSelectors() {
+      const sel = document.getElementById('mClient');
+      const cur = sel.value;
+      sel.innerHTML = state.clients.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+      if (cur && state.clients.some(c => c.id === cur)) sel.value = cur;
+      document.getElementById('routeDataList').innerHTML = state.refPrices.map(r => `<option value="${r.route}">`).join('');
+    }
+
+    function onMatchRouteChange() {
+      if (!sbSession || !sbClient) return;
+      const val = document.getElementById('mRoute').value.trim().toLowerCase();
+      const hint = document.getElementById('mRefHint');
+      const ref = state.refPrices.find(r => r.route.toLowerCase() === val);
+      if (ref) { hint.style.display = 'block'; hint.textContent = `Referans: ${money(ref.min)} – ${money(ref.max)}`; }
+      else hint.style.display = 'none';
+      onMatchInput();
+    }
+
+    function onMatchInput() {
+      if (!sbSession || !sbClient) return;
+      const cust = Number(document.getElementById('mCustFreight').value) || 0;
+      const drv = Number(document.getElementById('mDrvFreight').value) || 0;
+      const adv = Number(document.getElementById('mAdvance').value) || 0;
+      const pct = Number(document.getElementById('mTioPct').value) || 0;
+      const tev = document.getElementById('mTevkifat').checked;
+      const f = calcFin(cust, drv, adv, pct, tev);
+      document.getElementById('finSummary').innerHTML = `
+        <div class="fin-row"><span>Brüt Kâr</span><strong>${money(f.gross)}</strong></div>
+        <div class="fin-row"><span>TİO Payı (%${pct})</span><strong>${money(f.tioShare)}</strong></div>
+        <div class="fin-row"><span>Tahsilat (KDV/Tevkifat)</span><strong>${money(f.custTotal)}</strong></div>
+        <div class="fin-row"><span>Şoföre Kalan</span><strong style="color:var(--accent)">${money(f.drvRemain)}</strong></div>
+        <div class="fin-row total"><span>OFİS NET KÂRI</span><span>${money(f.officeNet)}</span></div>
+      `;
+      renderMatchVehicles();
+      updateWaBoxes();
+    }
+
+    function renderMatchVehicles() {
+      const list = state.vehicles.filter(v => v.durum === 'Aktif');
+      document.getElementById('matchCountBadge').textContent = `${list.length} Aktif Araç`;
+      if (!selectedVehId && list.length) selectedVehId = list[0].id;
+      document.getElementById('matchVehicleList').innerHTML = list.map(v => `
+        <div class="veh-card ${v.id === selectedVehId ? 'selected' : ''}" onclick="selectedVehId='${v.id}';renderMatchVehicles();updateWaBoxes();">
+          <div><strong>${v.cekiciPlaka}</strong> — ${v.soforAdi}<br/><span style="font-size:11.5px;color:var(--muted)">${v.kasaTipi} • ${v.tonaj}T</span></div>
+          <div class="stars">${'★'.repeat(v.guvenPuani || 3)}</div>
+        </div>
+      `).join('');
+    }
+
+    function updateWaBoxes() {
+      const v = state.vehicles.find(x => x.id === selectedVehId);
+      const route = document.getElementById('mRoute').value;
+      const cust = Number(document.getElementById('mCustFreight').value) || 0;
+      const drv = Number(document.getElementById('mDrvFreight').value) || 0;
+      document.getElementById('selectedVehTag').textContent = v ? v.cekiciPlaka : 'Seçilmedi';
+      document.getElementById('waClientMsg').value = `${route} sevkiyat teklifi: ${money(cust)} + KDV.`;
+      document.getElementById('waDriverMsg').value = `${v ? v.cekiciPlaka : '[Plaka]'} — ${route} talimatı: ${money(drv)}.`;
+    }
+
+    function copyText(id) {
+      const el = document.getElementById(id);
+      el.select();
+      document.execCommand('copy');
+      showToast('Kopyalandı.');
+    }
+
+    function openWa(id, toDriver) {
+      const text = encodeURIComponent(document.getElementById(id).value);
+      const v = state.vehicles.find(x => x.id === selectedVehId);
+      const phone = toDriver && v ? (v.telefon || '').replace(/\D/g, '') : '';
+      window.open(phone ? `https://wa.me/${phone}?text=${text}` : `https://wa.me/?text=${text}`, '_blank');
+    }
+
+    async function startTripFromMatch() {
+      const v = state.vehicles.find(x => x.id === selectedVehId);
+      if (!v) return showToast('Araç seçin.');
+      const client = state.clients.find(c => c.id === document.getElementById('mClient').value);
+      const no = `SFR-2026-${String(state.seq++).padStart(3, '0')}`;
+      state.trips.unshift({
+        id: 't_' + Date.now(), no, date: todayStr(),
+        clientName: client ? client.name : 'Müşteri',
+        route: document.getElementById('mRoute').value.trim(),
+        kasa: document.getElementById('mKasa').value,
+        tonaj: Number(document.getElementById('mTonaj').value) || 0,
+        plate: v.cekiciPlaka, driverName: v.soforAdi, driverPhone: v.telefon,
+        custFreight: Number(document.getElementById('mCustFreight').value) || 0,
+        drvFreight: Number(document.getElementById('mDrvFreight').value) || 0,
+        advance: Number(document.getElementById('mAdvance').value) || 0,
+        tioPct: Number(document.getElementById('mTioPct').value) || 40,
+        tevkifat: document.getElementById('mTevkifat').checked,
+        uEtds: false, eIrsaliye: false, teslimTutanagi: false, custPaid: false, drvPaid: false
+      });
+      await saveAndSync();
+      switchTab('trips');
+    }
+
+    async function toggleTripFlag(id, field) {
+      const t = state.trips.find(x => x.id === id);
+      if (!t) return;
+      t[field] = !t[field];
+      await saveAndSync();
+      renderAll();
+    }
+
+    async function deleteTrip(id) {
+      if (!sbSession || !sbClient) return;
+      const { error } = await sbClient.from('trips').delete().eq('id', id);
+      if (error) return showToast('Silinemedi.');
+      state.trips = state.trips.filter(t => t.id !== id);
+      localStorage.setItem(KEY, JSON.stringify(state));
+      renderAll();
+    }
+
+    function renderTrips() {
+      document.getElementById('tripsTableBody').innerHTML = state.trips.map(t => {
+        const f = calcFin(t.custFreight, t.drvFreight, t.advance, t.tioPct, t.tevkifat);
+        return `<tr>
+          <td><strong>${t.no}</strong><br/><span style="font-size:11px;color:var(--muted)">${t.date}</span></td>
+          <td>${t.clientName}<br/><span style="font-size:11px;color:var(--muted)">${t.route}</span></td>
+          <td>${t.plate}<br/><span style="font-size:11px;color:var(--muted)">${t.driverName}</span></td>
+          <td>M: ${money(t.custFreight)}<br/>Ş: ${money(t.drvFreight)}</td>
+          <td>TİO: ${money(f.tioShare)}<br/><strong>Net: ${money(f.officeNet)}</strong></td>
+          <td>
+            <span class="toggle-pill ${t.uEtds ? 'on' : 'off'}" onclick="toggleTripFlag('${t.id}','uEtds')">U-ETDS</span>
+            <span class="toggle-pill ${t.eIrsaliye ? 'on' : 'off'}" onclick="toggleTripFlag('${t.id}','eIrsaliye')">İrsaliye</span>
+            <span class="toggle-pill ${t.teslimTutanagi ? 'on' : 'off'}" onclick="toggleTripFlag('${t.id}','teslimTutanagi')">Tutanak</span>
+            <span class="toggle-pill ${t.custPaid ? 'on' : 'off'}" onclick="toggleTripFlag('${t.id}','custPaid')">Tahsilat</span>
+            <span class="toggle-pill ${t.drvPaid ? 'on' : 'off'}" onclick="toggleTripFlag('${t.id}','drvPaid')">Şoför</span>
+          </td>
+          <td><button class="btn btn-primary btn-sm" onclick="openPrintModal('${t.id}')">🖨️</button> <button class="btn btn-danger btn-sm" onclick="deleteTrip('${t.id}')">Sil</button></td>
+        </tr>`;
+      }).join('');
+    }
+
+    function openPrintModal(id) {
+      const t = state.trips.find(x => x.id === id);
+      if (!t) return;
+      const f = calcFin(t.custFreight, t.drvFreight, t.advance, t.tioPct, t.tevkifat);
+      document.getElementById('printContent').innerHTML = `<div class="print-sheet"><div class="print-header"><div><h2>SEFER FİŞİ</h2><div>${t.clientName} — ${t.route}</div></div><div><strong>${t.no}</strong><br/>${t.date}</div></div><div class="print-grid"><div class="print-box">Plaka: ${t.plate}<br/>Şoför: ${t.driverName}</div><div class="print-box">Tahsilat: ${money(f.custTotal)}<br/>Ofis Net: ${money(f.officeNet)}</div></div></div>`;
+      document.getElementById('printModal').classList.add('open');
+    }
+    function closePrintModal() { document.getElementById('printModal').classList.remove('open'); }
+
+    async function saveVehicle(e) {
+      e.preventDefault();
+      const editId = document.getElementById('vEditId').value;
+      const obj = {
+        id: editId || 'v_' + Date.now(),
+        cekiciPlaka: document.getElementById('vCekici').value.trim().toUpperCase(),
+        dorsePlaka: document.getElementById('vDorse').value.trim().toUpperCase(),
+        kasaTipi: document.getElementById('vKasa').value,
+        tonaj: Number(document.getElementById('vTonaj').value) || 0,
+        belgeTuru: document.getElementById('vBelgeTuru').value,
+        belgeBitis: document.getElementById('vBelgeBitis').value,
+        muayeneBitis: document.getElementById('vMuayeneBitis').value,
+        sigortaBitis: document.getElementById('vSigortaBitis').value,
+        soforAdi: document.getElementById('vSofor').value.trim(),
+        telefon: document.getElementById('vTelefon').value.trim(),
+        guvenPuani: Number(document.getElementById('vPuan').value) || 4,
+        durum: document.getElementById('vDurum').value,
+        anaHatlar: document.getElementById('vHatlar').value.trim(),
+        bosalmaYeri: document.getElementById('vBosalmaYeri').value.trim(),
+        bosalmaTarihi: document.getElementById('vBosalmaTarihi').value,
+        srcOnay: document.getElementById('vSrc').checked,
+        notlar: document.getElementById('vNotlar').value.trim()
+      };
+      if (editId) {
+        const i = state.vehicles.findIndex(v => v.id === editId);
+        if (i !== -1) state.vehicles[i] = obj;
+      } else state.vehicles.unshift(obj);
+      await saveAndSync();
+      resetVehForm();
+      renderAll();
+    }
+
+    function editVehicle(id) {
+      const v = state.vehicles.find(x => x.id === id);
+      if (!v) return;
+      document.getElementById('vEditId').value = v.id;
+      document.getElementById('vCekici').value = v.cekiciPlaka;
+      document.getElementById('vSofor').value = v.soforAdi;
+      document.getElementById('vTelefon').value = v.telefon;
+      document.getElementById('vehCancelEdit').style.display = 'inline-flex';
+    }
+
+    function resetVehForm() {
+      document.getElementById('vehForm').reset();
+      document.getElementById('vEditId').value = '';
+      document.getElementById('vehCancelEdit').style.display = 'none';
+    }
+
+    async function deleteVehicle(id) {
+      if (!sbSession || !sbClient) return;
+      const { error } = await sbClient.from('vehicles').delete().eq('id', id);
+      if (error) return showToast('Silinemedi.');
+      state.vehicles = state.vehicles.filter(v => v.id !== id);
+      localStorage.setItem(KEY, JSON.stringify(state));
+      renderAll();
+    }
+
+    function renderVehicles() {
+      const q = document.getElementById('vSearch').value.toLowerCase();
+      const fk = document.getElementById('vFilterKasa').value;
+      const fd = document.getElementById('vFilterDurum').value;
+      const rows = state.vehicles.filter(v => (!fk || v.kasaTipi === fk) && (!fd || v.durum === fd) && (!q || `${v.cekiciPlaka} ${v.soforAdi}`.toLowerCase().includes(q)));
+      document.getElementById('vehiclesTableBody').innerHTML = rows.map(v => `<tr>
+        <td><strong>${v.cekiciPlaka}</strong><br/><span style="font-size:11px">${v.kasaTipi}</span></td>
+        <td>${v.soforAdi}<br/><span style="font-size:11px">${v.telefon}</span></td>
+        <td><span class="badge b-ok">${getDocStatus(v).label}</span></td>
+        <td>${v.anaHatlar || '-'}</td>
+        <td class="stars">${'★'.repeat(v.guvenPuani || 3)}</td>
+        <td><span class="badge b-primary">${v.durum}</span></td>
+        <td><button class="btn btn-outline btn-sm" onclick="editVehicle('${v.id}')">Düzenle</button> <button class="btn btn-danger btn-sm" onclick="deleteVehicle('${v.id}')">Sil</button></td>
+      </tr>`).join('');
+    }
+
+    async function saveClient(e) {
+      e.preventDefault();
+      state.clients.unshift({ id: 'c_' + Date.now(), name: document.getElementById('cName').value.trim(), contact: document.getElementById('cContact').value.trim(), phone: document.getElementById('cPhone').value.trim(), term: Number(document.getElementById('cTerm').value) || 0, routes: document.getElementById('cRoutes').value.trim() });
+      e.target.reset();
+      await saveAndSync();
+      renderAll();
+    }
+
+    async function deleteClient(id) {
+      if (!sbSession || !sbClient) return;
+      await sbClient.from('clients').delete().eq('id', id);
+      state.clients = state.clients.filter(c => c.id !== id);
+      localStorage.setItem(KEY, JSON.stringify(state));
+      renderAll();
+    }
+
+    async function saveRefPrice(e) {
+      e.preventDefault();
+      state.refPrices.unshift({ id: 'r_' + Date.now(), route: document.getElementById('rRoute').value.trim(), kasa: document.getElementById('rKasa').value, min: Number(document.getElementById('rMin').value) || 0, max: Number(document.getElementById('rMax').value) || 0, updated: todayStr() });
+      e.target.reset();
+      await saveAndSync();
+      renderAll();
+    }
+
+    async function deleteRef(id) {
+      if (!sbSession || !sbClient) return;
+      await sbClient.from('ref_prices').delete().eq('id', id);
+      state.refPrices = state.refPrices.filter(r => r.id !== id);
+      localStorage.setItem(KEY, JSON.stringify(state));
+      renderAll();
+    }
+
+    function renderClients() {
+      document.getElementById('clientsTableBody').innerHTML = state.clients.map(c => `<tr><td><strong>${c.name}</strong></td><td>${c.term}g</td><td><button class="btn btn-danger btn-sm" onclick="deleteClient('${c.id}')">Sil</button></td></tr>`).join('');
+      document.getElementById('refTableBody').innerHTML = state.refPrices.map(r => `<tr><td><strong>${r.route}</strong></td><td>${money(r.min)} – ${money(r.max)}</td><td><button class="btn btn-danger btn-sm" onclick="deleteRef('${r.id}')">Sil</button></td></tr>`).join('');
+    }
+
+    function exportJSON() {
+      if (!sbSession) return showToast('Önce giriş yapın.');
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `tio_yedek_${todayStr()}.json`; a.click();
+    }
+
+    function importJSON(ev) {
+      if (!sbSession) return showToast('Önce giriş yapın.');
+      const file = ev.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed.vehicles || !parsed.trips) throw new Error();
+          state = parsed;
+          await saveAndSync();
+          renderAll();
+          showToast('Yedek yüklendi.');
+        } catch { showToast('Geçersiz JSON.'); }
+        ev.target.value = '';
+      };
+      reader.readAsText(file, 'UTF-8');
+    }
+
+    function exportCSV() {
+      if (!sbSession) return showToast('Önce giriş yapın.');
+      const rows = ['SeferNo;Tarih;Musteri;Hat;Plaka;Sofor', ...state.trips.map(t => `${t.no};${t.date};${t.clientName};${t.route};${t.plate};${t.driverName}`)];
+      const blob = new Blob(['\uFEFF' + rows.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `tio_seferler_${todayStr()}.csv`; a.click();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      setSyncPill('local', '🔒 Kilitli');
+      applyAuthLockUI();
+      initSupabaseSession();
+    });
+  </script>
+</body>
+</html>
