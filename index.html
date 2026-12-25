@@ -333,8 +333,8 @@
       <div class="form-grid-2" style="gap:10px;">
         <input type="hidden" id="gateSbUrl" />
         <input type="hidden" id="gateSbKey" />
-        <div class="field" style="grid-column:span 2;"><label>Yetkili E-posta</label><input id="gateSbEmail" type="email" placeholder="operasyon@firma.com" autocomplete="username" /></div>
-        <div class="field" style="grid-column:span 2;"><label>Şifre</label><input id="gateSbPass" type="password" placeholder="••••••••" autocomplete="current-password" /></div>
+        <div class="field" style="grid-column:span 2;"><label for="gateSbEmail">Yetkili E-posta</label><input id="gateSbEmail" type="email" placeholder="operasyon@firma.com" autocomplete="username" /></div>
+        <div class="field" style="grid-column:span 2;"><label for="gateSbPass">Şifre</label><input id="gateSbPass" type="password" placeholder="••••••••" autocomplete="current-password" /></div>
       </div>
 
       <div id="gateErr" style="display:none;margin-top:10px;padding:9px 12px;border-radius:8px;background:var(--danger-soft);color:#b91c1c;font-size:12px;font-weight:700;"></div>
@@ -380,7 +380,7 @@
           <button class="btn btn-primary btn-sm" id="authActionBtn" onclick="handleAuthBtn()">Giriş Yap</button>
           <button class="btn btn-outline btn-sm" onclick="exportCSV()">📥 CSV</button>
           <button class="btn btn-outline btn-sm" onclick="exportJSON()">💾 JSON</button>
-          <label class="btn btn-outline btn-sm" style="cursor:pointer;">📤 Yükle <input type="file" accept=".json" style="display:none" onchange="importJSON(event)" /></label>
+          <label class="btn btn-outline btn-sm" for="jsonImportInput" style="cursor:pointer;">📤 Yükle <input id="jsonImportInput" type="file" accept=".json" style="display:none" onchange="importJSON(event)" /></label>
           <button class="btn btn-accent btn-sm" onclick="switchTab('match')">+ Yeni Sefer</button>
         </div>
       </header>
@@ -412,17 +412,17 @@
             <div class="card">
               <div class="card-header"><div class="card-title"><span class="bar"></span> Yük &amp; Finans Hesaplayıcı</div></div>
               <div class="form-grid-2">
-                <div class="field" style="grid-column:span 2"><label>Müşteri</label><select id="mClient" onchange="onMatchInput()"></select></div>
-                <div class="field" style="grid-column:span 2"><label>Hat</label><input id="mRoute" list="routeDataList" value="Gaziantep - İstanbul" oninput="onMatchRouteChange()" /><datalist id="routeDataList"></datalist><div id="mRefHint" class="ref-hint" style="display:none;"></div></div>
-                <div class="field"><label>Kasa</label><select id="mKasa" onchange="onMatchInput()"><option>Tenteli 13.60</option><option>Kırkayak</option><option>Açık Kasa</option><option>Kapalı Kasa</option><option>Frigo</option></select></div>
-                <div class="field"><label>Tonaj</label><input type="number" id="mTonaj" value="22" oninput="onMatchInput()" /></div>
-                <div class="field"><label>Müşteri Navlun</label><input type="number" id="mCustFreight" value="44000" step="500" oninput="onMatchInput()" /></div>
-                <div class="field"><label>Şoför Navlun</label><input type="number" id="mDrvFreight" value="38000" step="500" oninput="onMatchInput()" /></div>
-                <div class="field"><label>Avans</label><input type="number" id="mAdvance" value="10000" step="500" oninput="onMatchInput()" /></div>
-                <div class="field"><label>TİO Payı (%)</label><input type="number" id="mTioPct" value="40" oninput="onMatchInput()" /></div>
-                <div class="field" style="grid-column:span 2"><label>Yükleme Notu</label><input id="mCargoNote" value="Yarın 09:00 | Paletli Halı" oninput="updateWaBoxes()" /></div>
+                <div class="field" style="grid-column:span 2"><label for="mClient">Müşteri</label><select id="mClient" onchange="onMatchInput()"></select></div>
+                <div class="field" style="grid-column:span 2"><label for="mRoute">Hat</label><input id="mRoute" list="routeDataList" value="Gaziantep - İstanbul" oninput="onMatchRouteChange()" /><datalist id="routeDataList"></datalist><div id="mRefHint" class="ref-hint" style="display:none;"></div></div>
+                <div class="field"><label for="mKasa">Kasa</label><select id="mKasa" onchange="onMatchInput()"><option>Tenteli 13.60</option><option>Kırkayak</option><option>Açık Kasa</option><option>Kapalı Kasa</option><option>Frigo</option></select></div>
+                <div class="field"><label for="mTonaj">Tonaj</label><input type="number" id="mTonaj" value="22" oninput="onMatchInput()" /></div>
+                <div class="field"><label for="mCustFreight">Müşteri Navlun</label><input type="number" id="mCustFreight" value="44000" step="500" oninput="onMatchInput()" /></div>
+                <div class="field"><label for="mDrvFreight">Şoför Navlun</label><input type="number" id="mDrvFreight" value="38000" step="500" oninput="onMatchInput()" /></div>
+                <div class="field"><label for="mAdvance">Avans</label><input type="number" id="mAdvance" value="10000" step="500" oninput="onMatchInput()" /></div>
+                <div class="field"><label for="mTioPct">TİO Payı (%)</label><input type="number" id="mTioPct" value="40" oninput="onMatchInput()" /></div>
+                <div class="field" style="grid-column:span 2"><label for="mCargoNote">Yükleme Notu</label><input id="mCargoNote" value="Yarın 09:00 | Paletli Halı" oninput="updateWaBoxes()" /></div>
               </div>
-              <label class="checkbox-line" style="margin-top:6px;"><input type="checkbox" id="mTevkifat" checked onchange="onMatchInput()" /> 2/10 KDV Tevkifatı</label>
+              <label class="checkbox-line" for="mTevkifat" style="margin-top:6px;"><input type="checkbox" id="mTevkifat" checked onchange="onMatchInput()" /> 2/10 KDV Tevkifatı</label>
               <div class="fin-box" id="finSummary"></div>
             </div>
 
@@ -440,8 +440,8 @@
                   <button class="btn btn-outline" onclick="copyText('waDriverMsg')">📋 Talimat Kopyala</button>
                   <button class="btn btn-ok" onclick="openWa('waDriverMsg', true)">WA Şoför</button>
                 </div>
-                <div class="wa-box"><textarea id="waClientMsg" rows="5"></textarea></div>
-                <div class="wa-box"><textarea id="waDriverMsg" rows="5"></textarea></div>
+                <div class="wa-box"><label for="waClientMsg" class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">Müşteri WhatsApp Teklif Mesajı</label><textarea id="waClientMsg" rows="5"></textarea></div>
+                <div class="wa-box"><label for="waDriverMsg" class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">Şoför WhatsApp Talimat Mesajı</label><textarea id="waDriverMsg" rows="5"></textarea></div>
               </div>
             </div>
           </div>
@@ -464,26 +464,80 @@
             <div class="card-header"><div class="card-title" id="vehFormTitle"><span class="bar"></span> Yeni Araç Ekle</div><button class="btn btn-outline btn-sm" id="vehCancelEdit" style="display:none" onclick="resetVehForm()">İptal</button></div>
             <form id="vehForm" onsubmit="saveVehicle(event)" class="form-grid">
               <input type="hidden" id="vEditId" />
-              <div class="field"><label>Çekici Plaka *</label><input id="vCekici" required style="text-transform:uppercase" /></div>
-              <div class="field"><label>Dorse Plaka</label><input id="vDorse" style="text-transform:uppercase" /></div>
-              <div class="field"><label>Kasa</label><select id="vKasa"><option>Tenteli 13.60</option><option>Kırkayak</option><option>Açık Kasa</option><option>Kapalı Kasa</option><option>Frigo</option></select></div>
-              <div class="field"><label>Tonaj *</label><input type="number" id="vTonaj" required value="24" /></div>
-              <div class="field"><label>Belge</label><select id="vBelgeTuru"><option>K1</option><option>C2</option><option>L1</option></select></div>
-              <div class="field"><label>Belge Bitiş</label><input type="date" id="vBelgeBitis" /></div>
-              <div class="field"><label>Muayene Bitiş</label><input type="date" id="vMuayeneBitis" /></div>
-              <div class="field"><label>Sigorta Bitiş</label><input type="date" id="vSigortaBitis" /></div>
-              <div class="field"><label>Şoför *</label><input id="vSofor" required /></div>
-              <div class="field"><label>Telefon *</label><input id="vTelefon" required /></div>
-              <div class="field"><label>Puan</label><select id="vPuan"><option value="5">5</option><option value="4" selected>4</option><option value="3">3</option><option value="2">2</option><option value="1">1</option></select></div>
-              <div class="field"><label>Durum</label><select id="vDurum"><option>Aktif</option><option>Beklemede</option><option>Kara Liste</option></select></div>
-              <div class="field col-span-2"><label>Ana Hatlar</label><input id="vHatlar" /></div>
-              <div class="field"><label>Boşalma Yeri</label><input id="vBosalmaYeri" /></div>
-              <div class="field"><label>Boşalma Tarihi</label><input type="date" id="vBosalmaTarihi" /></div>
-              <div class="field col-span-3"><label>Notlar</label><input id="vNotlar" /></div>
-              <div class="field" style="display:flex;align-items:flex-end;"><label class="checkbox-line"><input type="checkbox" id="vSrc" checked /> SRC</label></div>
+              <div class="field"><label for="vCekici">Çekici Plaka *</label><input id="vCekici" required style="text-transform:uppercase" /></div>
+              <div class="field"><label for="vDorse">Dorse Plaka</label><input id="vDorse" style="text-transform:uppercase" /></div>
+              <div class="field"><label for="vKasa">Kasa</label><select id="vKasa"><option>Tenteli 13.60</option><option>Kırkayak</option><option>Açık Kasa</option><option>Kapalı Kasa</option><option>Frigo</option></select></div>
+              <div class="field"><label for="vTonaj">Tonaj *</label><input type="number" id="vTonaj" required value="24" /></div>
+              <div class="field"><label for="vBelgeTuru">Belge</label><select id="vBelgeTuru"><option>K1</option><option>C2</option><option>L1</option></select></div>
+              <div class="field"><label for="vBelgeBitis">Belge Bitiş</label><input type="date" id="vBelgeBitis" /></div>
+              <div class="field"><label for="vMuayeneBitis">Muayene Bitiş</label><input type="date" id="vMuayeneBitis" /></div>
+              <div class="field"><label for="vSigortaBitis">Sigorta Bitiş</label><input type="date" id="vSigortaBitis" /></div>
+              <div class="field"><label for="vSofor">Şoför *</label><input id="vSofor" required /></div>
+              <div class="field"><label for="vTelefon">Telefon *</label><input id="vTelefon" required /></div>
+              <div class="field"><label for="vPuan">Puan</label><select id="vPuan"><option value="5">5</option><option value="4" selected>4</option><option value="3">3</option><option value="2">2</option><option value="1">1</option></select></div>
+              <div class="field"><label for="vDurum">Durum</label><select id="vDurum"><option>Aktif</option><option>Beklemede</option><option>Kara Liste</option></select></div>
+              <div class="field col-span-2"><label for="vHatlar">Ana Hatlar</label><input id="vHatlar" /></div>
+              <div class="field"><label for="vBosalmaYeri">Boşalma Yeri</label><input id="vBosalmaYeri" /></div>
+              <div class="field"><label for="vBosalmaTarihi">Boşalma Tarihi</label><input type="date" id="vBosalmaTarihi" /></div>
+              <div class="field col-span-3"><label for="vNotlar">Notlar</label><input id="vNotlar" /></div>
+              <div class="field" style="display:flex;align-items:flex-end;"><label class="checkbox-line" for="vSrc"><input type="checkbox" id="vSrc" checked /> SRC</label></div>
               <div style="grid-column:1/-1;display:flex;justify-content:flex-end;"><button type="submit" class="btn btn-primary" id="vehSaveBtn">Kaydet</button></div>
             </form>
           </div>
+          <div class="card">
+            <div class="filter-bar">
+              <div class="field"><label for="vSearch" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">Araç Arama</label><input id="vSearch" placeholder="Ara..." oninput="renderVehicles()" /></div>
+              <div class="field"><label for="vFilterKasa" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">Kasa Filtresi</label><select id="vFilterKasa" onchange="renderVehicles()"><option value="">Tüm Kasalar</option><option>Tenteli 13.60</option><option>Kırkayak</option><option>Açık Kasa</option><option>Kapalı Kasa</option><option>Frigo</option></select></div>
+              <div class="field"><label for="vFilterDurum" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">Durum Filtresi</label><select id="vFilterDurum" onchange="renderVehicles()"><option value="">Tüm Durumlar</option><option>Aktif</option><option>Beklemede</option><option>Kara Liste</option></select></div>
+            </div>
+            <div class="table-wrap"><table><thead><tr><th>Plaka</th><th>Şoför</th><th>Evrak</th><th>Hatlar</th><th>Puan</th><th>Durum</th><th>İşlem</th></tr></thead><tbody id="vehiclesTableBody"></tbody></table></div>
+          </div>
+        </section>
+
+        <section class="tab-pane" id="tab-clients">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header"><div class="card-title"><span class="bar"></span> Müşteriler</div></div>
+              <form onsubmit="saveClient(event)" class="form-grid-2" style="margin-bottom:12px;">
+                <div class="field"><label for="cName">Firma *</label><input id="cName" required /></div>
+                <div class="field"><label for="cContact">Yetkili *</label><input id="cContact" required /></div>
+                <div class="field"><label for="cPhone">Telefon *</label><input id="cPhone" required /></div>
+                <div class="field"><label for="cTerm">Vade</label><input type="number" id="cTerm" value="30" /></div>
+                <div class="field" style="grid-column:span 2"><label for="cRoutes">Hatlar</label><input id="cRoutes" /></div>
+                <div style="grid-column:span 2"><button class="btn btn-primary" type="submit">+ Müşteri</button></div>
+              </form>
+              <div class="table-wrap"><table><thead><tr><th>Firma</th><th>Vade</th><th></th></tr></thead><tbody id="clientsTableBody"></tbody></table></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><div class="card-title"><span class="bar"></span> Referans Fiyatlar</div></div>
+              <form onsubmit="saveRefPrice(event)" class="form-grid-2" style="margin-bottom:12px;">
+                <div class="field"><label for="rRoute">Hat *</label><input id="rRoute" required /></div>
+                <div class="field"><label for="rKasa">Kasa</label><select id="rKasa"><option>Tenteli 13.60</option><option>Kırkayak</option><option>Açık Kasa</option><option>Kapalı Kasa</option><option>Frigo</option></select></div>
+                <div class="field"><label for="rMin">Taban *</label><input type="number" id="rMin" required /></div>
+                <div class="field"><label for="rMax">Tavan *</label><input type="number" id="rMax" required /></div>
+                <div style="grid-column:span 2"><button class="btn btn-accent" type="submit">+ Fiyat</button></div>
+              </form>
+              <div class="table-wrap"><table><thead><tr><th>Hat</th><th>Aralık</th><th></th></tr></thead><tbody id="refTableBody"></tbody></table></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- AYAR / GİRİŞ MODALI -->
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal-card" style="max-width:460px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <strong style="color:var(--primary)">Supabase Ekip Girişi</strong>
+        <button class="btn btn-outline btn-sm" onclick="closeAuthModal()">✕</button>
+      </div>
+      <div class="form-grid-2" style="gap:10px;">
+        <div class="field" style="grid-column:span 2"><label for="sbUrl">Project URL</label><input id="sbUrl" /></div>
+        <div class="field" style="grid-column:span 2"><label for="sbKey">Publishable / anon Key</label><input id="sbKey" /></div>
+        <div class="field"><label for="sbEmail">E-posta</label><input id="sbEmail" type="email" /></div>
+        <div class="field"><label for="sbPass">Şifre</label><input id="sbPass" type="password" /></div>
+      </div>
           <div class="card">
             <div class="filter-bar">
               <div class="field"><input id="vSearch" placeholder="Ara..." oninput="renderVehicles()" /></div>
