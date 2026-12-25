@@ -183,6 +183,8 @@
       background: var(--warn-soft);
       color: #b45309;
       white-space: nowrap;
+      font-family: inherit;
+      cursor: pointer;
     }
     .sync-pill.live { background: var(--ok-soft); color: #047857; border-color: #a7f3d0; }
     .sync-pill.err { background: var(--danger-soft); color: #b91c1c; border-color: #fecaca; }
@@ -279,7 +281,7 @@
     .alert-item.expired { background: var(--danger-soft); border-color: #fecaca; }
     .alert-item.soon { background: var(--warn-soft); border-color: #fde68a; }
 
-    .filter-bar { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .filter-bar { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 10px; margin-bottom: 14px; }
 
     .toast { position: fixed; right: 20px; bottom: 20px; background: var(--dark); color: #fff; padding: 12px 18px; border-radius: 10px; font-size: 13px; font-weight: 600; box-shadow: 0 10px 25px rgba(0,0,0,0.25); border-left: 4px solid var(--accent); z-index: 9999; display: none; }
 
@@ -377,12 +379,12 @@
           <h1 class="page-title" id="topbarTitle">Dashboard (Özet)</h1>
         </div>
         <div class="topbar-actions">
-          <span class="sync-pill" id="syncPill">🔒 Kilitli</span>
-          <button class="btn btn-primary btn-sm" id="authActionBtn" onclick="handleAuthBtn()">Giriş Yap</button>
+          <button type="button" class="sync-pill" id="syncPill" title="Senkronizasyonu yeniden dene" onclick="retrySync()">🔒 Kilitli</button>
           <button class="btn btn-outline btn-sm" onclick="exportCSV()">📥 CSV</button>
           <button class="btn btn-outline btn-sm" onclick="exportJSON()">💾 JSON</button>
           <label class="btn btn-outline btn-sm" for="jsonImportInput" style="cursor:pointer;">📤 Yükle <input id="jsonImportInput" type="file" accept=".json" style="display:none" onchange="importJSON(event)" /></label>
           <button class="btn btn-accent btn-sm" onclick="switchTab('match')">+ Yeni Sefer</button>
+          <button class="btn btn-primary btn-sm" id="authActionBtn" style="margin-left:auto;" onclick="handleAuthBtn()">Giriş Yap</button>
         </div>
       </header>
 
@@ -490,6 +492,7 @@
               <div class="field"><label for="vSearch" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">Araç Arama</label><input id="vSearch" placeholder="Ara..." oninput="renderVehicles()" /></div>
               <div class="field"><label for="vFilterKasa" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">Kasa Filtresi</label><select id="vFilterKasa" onchange="renderVehicles()"><option value="">Tüm Kasalar</option><option>Tenteli 13.60</option><option>Kırkayak</option><option>Açık Kasa</option><option>Kapalı Kasa</option><option>Frigo</option></select></div>
               <div class="field"><label for="vFilterDurum" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">Durum Filtresi</label><select id="vFilterDurum" onchange="renderVehicles()"><option value="">Tüm Durumlar</option><option>Aktif</option><option>Beklemede</option><option>Kara Liste</option></select></div>
+              <div class="field"><label for="vFilterArchive">Kayıt Görünümü</label><select id="vFilterArchive" onchange="renderVehicles()"><option value="active">Aktif kayıtlar</option><option value="archived">Arşiv</option><option value="all">Tümü</option></select></div>
             </div>
             <div class="table-wrap"><table><thead><tr><th>Plaka</th><th>Şoför</th><th>Evrak</th><th>Hatlar</th><th>Puan</th><th>Durum</th><th>İşlem</th></tr></thead><tbody id="vehiclesTableBody"></tbody></table></div>
           </div>
@@ -508,6 +511,7 @@
                 <div class="field" style="grid-column:span 2"><label for="cRoutes">Hatlar</label><input id="cRoutes" /></div>
                 <div style="grid-column:span 2"><button class="btn btn-primary" type="submit">+ Müşteri</button></div>
               </form>
+              <div class="field" style="margin-bottom:12px;"><label for="clientArchiveFilter">Kayıt Görünümü</label><select id="clientArchiveFilter" onchange="renderClients()"><option value="active">Aktif kayıtlar</option><option value="archived">Arşiv</option><option value="all">Tümü</option></select></div>
               <div class="table-wrap"><table><thead><tr><th>Firma</th><th>Vade</th><th></th></tr></thead><tbody id="clientsTableBody"></tbody></table></div>
             </div>
             <div class="card">
@@ -520,6 +524,7 @@
                 <div class="field"><label for="rMax">Tavan *</label><input type="number" id="rMax" required /></div>
                 <div style="grid-column:span 2"><button class="btn btn-accent" type="submit">+ Fiyat</button></div>
               </form>
+              <div class="field" style="margin-bottom:12px;"><label for="refArchiveFilter">Kayıt Görünümü</label><select id="refArchiveFilter" onchange="renderClients()"><option value="active">Aktif kayıtlar</option><option value="archived">Arşiv</option><option value="all">Tümü</option></select></div>
               <div class="table-wrap"><table><thead><tr><th>Hat</th><th>Aralık</th><th></th></tr></thead><tbody id="refTableBody"></tbody></table></div>
             </div>
           </div>
@@ -604,6 +609,7 @@
     let sbChannel = null;
     let isSyncing = false;
     let syncPending = false;
+    let syncAgain = false;
 
     const TITLES = {
       dashboard: 'Dashboard (Özet)',
@@ -661,7 +667,20 @@
       const el = document.getElementById('syncPill');
       el.className = 'sync-pill ' + (mode === 'live' ? 'live' : mode === 'err' ? 'err' : mode === 'offline' ? 'offline' : '');
       el.textContent = text;
+      el.disabled = !sbSession || !sbClient;
       document.getElementById('authActionBtn').textContent = sbSession ? 'Çıkış Yap' : 'Giriş Yap';
+    }
+
+    async function retrySync() {
+      if (!sbSession || !sbClient) return showToast('Önce giriş yapın.');
+      if (!navigator.onLine) return showToast('İnternet bağlantısı yok; değişiklikler yerelde bekliyor.');
+      if (syncPending) {
+        const result = await saveAndSync();
+        if (result === 'synced') showToast('Bekleyen değişiklikler senkronize edildi.');
+        return;
+      }
+      await pullOrSeedSupabase();
+      renderAll();
     }
 
     function clearSensitiveView() {
@@ -792,25 +811,38 @@
         state.trips = (tRes.data || []).map(r => ({ ...(r.data || {}), id: r.id }));
         updateTripSequence();
         localStorage.setItem(KEY, JSON.stringify(state));
+        if (!syncPending) setSyncPill('live', '🟢 Canlı (Supabase)');
       } catch (e) {
-        syncPending = true;
         setSyncPill('err', '🔴 Senkron Hatası');
         showToast('Supabase hatası: ' + (e.message || 'Veriler okunamadı.'));
       } finally {
         isSyncing = false;
+        if (syncAgain && navigator.onLine) {
+          syncAgain = false;
+          setTimeout(() => { saveAndSync(); }, 0);
+        }
       }
     }
 
     async function saveAndSync() {
-      if (!sbSession || !sbClient) return;
-      localStorage.setItem(KEY, JSON.stringify(state));
+      if (!sbSession || !sbClient) return 'unavailable';
+      try {
+        localStorage.setItem(KEY, JSON.stringify(state));
+      } catch (e) {
+        setSyncPill('err', '🔴 Yerel Kayıt Hatası');
+        showToast('Tarayıcı depolamasına yazılamadı: ' + (e.message || 'Depolama alanı dolu olabilir.'));
+        return 'local-failed';
+      }
       if (!navigator.onLine) {
         syncPending = true;
         setSyncPill('offline', '🟠 Çevrimdışı');
         showToast('Değişiklikler yerelde saklandı; bağlantı gelince senkronize edilecek.');
-        return;
+        return 'queued';
       }
-      if (isSyncing) return;
+      if (isSyncing) {
+        syncAgain = true;
+        return 'queued';
+      }
       isSyncing = true;
       try {
         const now = new Date().toISOString();
@@ -824,11 +856,18 @@
         if (syncError) throw syncError.error;
         syncPending = false;
         setSyncPill('live', '🟢 Canlı (Supabase)');
+        return 'synced';
       } catch (e) {
+        syncPending = true;
         setSyncPill('err', '🔴 Senkron Hatası');
-        showToast('Supabase kaydı başarısız: ' + (e.message || 'Bilinmeyen hata'));
+        showToast('Supabase kaydı başarısız: ' + (e.message || 'Bilinmeyen hata') + ' Değişiklik yerelde; yeniden denemek için senkron göstergesine tıklayın.');
+        return 'failed';
       } finally {
         isSyncing = false;
+        if (syncAgain && navigator.onLine) {
+          syncAgain = false;
+          setTimeout(() => { saveAndSync(); }, 0);
+        }
       }
     }
 
@@ -917,6 +956,11 @@
       return { level: 'ok', label: 'Güncel' };
     }
 
+    function recordMatchesView(record, view) {
+      if (view === 'all') return true;
+      return view === 'archived' ? Boolean(record.archivedAt) : !record.archivedAt;
+    }
+
     function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); }
 
     function switchTab(name) {
@@ -941,14 +985,15 @@
     }
 
     function renderDashboard() {
-      const activeVehs = state.vehicles.filter(v => v.durum === 'Aktif');
-      const docAlerts = state.vehicles.map(v => ({ v, st: getDocStatus(v) })).filter(x => x.st.level !== 'ok');
-      const openTrips = state.trips.filter(t => !(t.uEtds && t.eIrsaliye && t.teslimTutanagi && t.custPaid && t.drvPaid));
-      const pendingCollect = state.trips.filter(t => !t.custPaid).reduce((s, t) => s + calcFin(t.custFreight, t.drvFreight, t.advance, t.tioPct, t.tevkifat).custTotal, 0);
-      const officeProfit = state.trips.reduce((s, t) => s + calcFin(t.custFreight, t.drvFreight, t.advance, t.tioPct, t.tevkifat).officeNet, 0);
+      const activeVehs = state.vehicles.filter(v => !v.archivedAt && v.durum === 'Aktif');
+      const docAlerts = state.vehicles.filter(v => !v.archivedAt).map(v => ({ v, st: getDocStatus(v) })).filter(x => x.st.level !== 'ok');
+      const activeTrips = state.trips.filter(t => !t.cancelledAt);
+      const openTrips = activeTrips.filter(t => !(t.uEtds && t.eIrsaliye && t.teslimTutanagi && t.custPaid && t.drvPaid));
+      const pendingCollect = activeTrips.filter(t => !t.custPaid).reduce((s, t) => s + calcFin(t.custFreight, t.drvFreight, t.advance, t.tioPct, t.tevkifat).custTotal, 0);
+      const officeProfit = activeTrips.reduce((s, t) => s + calcFin(t.custFreight, t.drvFreight, t.advance, t.tioPct, t.tevkifat).officeNet, 0);
 
       document.getElementById('kpiActiveVeh').textContent = activeVehs.length;
-      document.getElementById('kpiTotalVehSub').textContent = `Toplam ${state.vehicles.length} araç`;
+      document.getElementById('kpiTotalVehSub').textContent = `Toplam ${state.vehicles.filter(v => !v.archivedAt).length} araç`;
       document.getElementById('kpiDocWarn').textContent = docAlerts.length;
       document.getElementById('kpiOpenTrips').textContent = openTrips.length;
       document.getElementById('kpiPendingCollect').textContent = money(pendingCollect);
@@ -957,13 +1002,13 @@
       const ab = document.getElementById('navAlertBadge');
       ab.textContent = docAlerts.length;
       ab.style.display = docAlerts.length ? 'inline-block' : 'none';
-      document.getElementById('navTripBadge').textContent = state.trips.length;
+      document.getElementById('navTripBadge').textContent = activeTrips.length;
 
       document.getElementById('dashDocAlerts').innerHTML = docAlerts.length
         ? docAlerts.map(({ v, st }) => `<div class="alert-item ${escapeHtml(st.level)}"><div><strong>${escapeHtml(v.cekiciPlaka)}</strong> — ${escapeHtml(v.soforAdi)} (${escapeHtml(st.label)})</div><span class="badge ${st.level === 'expired' ? 'b-danger' : 'b-warn'}">${escapeHtml(st.label)}</span></div>`).join('')
         : '<div style="font-size:12.5px;color:var(--muted);">Evrak uyarısı yok.</div>';
 
-      const missTrips = state.trips.filter(t => !(t.uEtds && t.eIrsaliye && t.teslimTutanagi));
+      const missTrips = activeTrips.filter(t => !(t.uEtds && t.eIrsaliye && t.teslimTutanagi));
       document.getElementById('dashTripAlerts').innerHTML = missTrips.length
         ? missTrips.map(t => `<div class="alert-item soon"><div><strong>${escapeHtml(t.no)}</strong> • ${escapeHtml(t.clientName)} (${escapeHtml(t.plate)})</div><span class="badge b-danger">Eksik Evrak</span></div>`).join('')
         : '<div style="font-size:12.5px;color:var(--muted);">Eksik evraklı sefer yok.</div>';
@@ -972,16 +1017,17 @@
     function populateMatchSelectors() {
       const sel = document.getElementById('mClient');
       const cur = sel.value;
-      sel.innerHTML = state.clients.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`).join('');
-      if (cur && state.clients.some(c => c.id === cur)) sel.value = cur;
-      document.getElementById('routeDataList').innerHTML = state.refPrices.map(r => `<option value="${escapeHtml(r.route)}">`).join('');
+      const clients = state.clients.filter(c => !c.archivedAt);
+      sel.innerHTML = clients.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`).join('');
+      if (cur && clients.some(c => c.id === cur)) sel.value = cur;
+      document.getElementById('routeDataList').innerHTML = state.refPrices.filter(r => !r.archivedAt).map(r => `<option value="${escapeHtml(r.route)}">`).join('');
     }
 
     function onMatchRouteChange() {
       if (!sbSession || !sbClient) return;
       const val = document.getElementById('mRoute').value.trim().toLowerCase();
       const hint = document.getElementById('mRefHint');
-      const ref = state.refPrices.find(r => r.route.toLowerCase() === val);
+      const ref = state.refPrices.find(r => !r.archivedAt && String(r.route || '').toLowerCase() === val);
       if (ref) { hint.style.display = 'block'; hint.textContent = `Referans: ${money(ref.min)} – ${money(ref.max)}`; }
       else hint.style.display = 'none';
       onMatchInput();
@@ -1007,9 +1053,9 @@
     }
 
     function renderMatchVehicles() {
-      const list = state.vehicles.filter(v => v.durum === 'Aktif');
+      const list = state.vehicles.filter(v => !v.archivedAt && v.durum === 'Aktif');
       document.getElementById('matchCountBadge').textContent = `${list.length} Aktif Araç`;
-      if (!selectedVehId && list.length) selectedVehId = list[0].id;
+      if (!list.some(v => v.id === selectedVehId)) selectedVehId = list.length ? list[0].id : null;
       document.getElementById('matchVehicleList').innerHTML = list.map(v => `
         <div class="veh-card ${v.id === selectedVehId ? 'selected' : ''}" onclick="selectedVehId=${escapeHtml(JSON.stringify(v.id))};renderMatchVehicles();updateWaBoxes();">
           <div><strong>${escapeHtml(v.cekiciPlaka)}</strong> — ${escapeHtml(v.soforAdi)}<br/><span style="font-size:11.5px;color:var(--muted)">${escapeHtml(v.kasaTipi)} • ${escapeHtml(v.tonaj)}T</span></div>
@@ -1073,7 +1119,7 @@
 
     async function toggleTripFlag(id, field) {
       const t = state.trips.find(x => x.id === id);
-      if (!t) return;
+      if (!t || t.cancelledAt) return;
       t[field] = !t[field];
       await saveAndSync();
       renderAll();
@@ -1119,33 +1165,86 @@
       document.getElementById('clientCancelEdit').style.display = 'none';
     }
 
-    async function deleteTrip(id) {
+    async function cancelTrip(id) {
       if (!sbSession || !sbClient) return;
-      if (!confirm('Bu seferi silmek istediğinize emin misiniz?')) return;
-      const { error } = await sbClient.from('trips').delete().eq('id', id);
-      if (error) return showToast('Silinemedi.');
-      state.trips = state.trips.filter(t => t.id !== id);
-      localStorage.setItem(KEY, JSON.stringify(state));
+      const trip = state.trips.find(t => t.id === id);
+      if (!trip || trip.cancelledAt) return;
+      if (!confirm('Bu seferi iptal etmek istiyor musunuz? Kayıt ve geçmişi korunacaktır.')) return;
+      const reason = prompt('İptal nedeni (isteğe bağlı):');
+      if (reason === null) return;
+      const at = new Date().toISOString();
+      const previousHistory = Array.isArray(trip.statusHistory) ? trip.statusHistory : [];
+      trip.cancelledAt = at;
+      trip.cancelReason = reason.trim();
+      trip.statusHistory = [
+        ...previousHistory,
+        { status: 'cancelled', at, reason: trip.cancelReason, userId: sbSession.user.id }
+      ];
+      const result = await saveAndSync();
+      if (result === 'local-failed') {
+        delete trip.cancelledAt;
+        delete trip.cancelReason;
+        trip.statusHistory = previousHistory;
+        renderAll();
+        return;
+      }
       renderAll();
+      if (result === 'synced') showToast('Sefer iptal edildi; kayıt ve geçmişi korundu.');
+      else if (result === 'queued') showToast('İptal yerelde kaydedildi; Supabase senkronizasyonu bekliyor.');
+    }
+
+    async function reopenTrip(id) {
+      if (!sbSession || !sbClient) return;
+      const trip = state.trips.find(t => t.id === id);
+      if (!trip || !trip.cancelledAt) return;
+      if (!confirm('İptal edilen seferi yeniden açık duruma almak istiyor musunuz?')) return;
+      const at = new Date().toISOString();
+      const cancelledAt = trip.cancelledAt;
+      const cancelReason = trip.cancelReason;
+      const previousHistory = Array.isArray(trip.statusHistory) ? trip.statusHistory : [];
+      trip.statusHistory = [
+        ...previousHistory,
+        { status: 'reopened', at, userId: sbSession.user.id }
+      ];
+      delete trip.cancelledAt;
+      delete trip.cancelReason;
+      const result = await saveAndSync();
+      if (result === 'local-failed') {
+        trip.cancelledAt = cancelledAt;
+        if (cancelReason !== undefined) trip.cancelReason = cancelReason;
+        trip.statusHistory = previousHistory;
+        renderAll();
+        return;
+      }
+      renderAll();
+      if (result === 'synced') showToast('Sefer yeniden açıldı.');
+      else if (result === 'queued') showToast('Yeniden açma yerelde kaydedildi; Supabase senkronizasyonu bekliyor.');
     }
 
     function renderTrips() {
       document.getElementById('tripsTableBody').innerHTML = state.trips.map(t => {
         const f = calcFin(t.custFreight, t.drvFreight, t.advance, t.tioPct, t.tevkifat);
-        return `<tr>
-          <td><strong>${escapeHtml(t.no)}</strong><br/><span style="font-size:11px;color:var(--muted)">${escapeHtml(t.date)}</span></td>
-          <td>${escapeHtml(t.clientName)}<br/><span style="font-size:11px;color:var(--muted)">${escapeHtml(t.route)}</span></td>
-          <td>${escapeHtml(t.plate)}<br/><span style="font-size:11px;color:var(--muted)">${escapeHtml(t.driverName)}</span></td>
-          <td>M: ${money(t.custFreight)}<br/>Ş: ${money(t.drvFreight)}</td>
-          <td>TİO: ${money(f.tioShare)}<br/><strong>Net: ${money(f.officeNet)}</strong></td>
-          <td>
+        const cancelled = Boolean(t.cancelledAt);
+        const statusContent = cancelled
+          ? `<span class="badge b-danger">İptal</span>${t.cancelReason ? `<br/><span style="font-size:11px;color:var(--muted)">${escapeHtml(t.cancelReason)}</span>` : ''}`
+          : `
             <span class="toggle-pill ${t.uEtds ? 'on' : 'off'}" onclick="toggleTripFlag(${escapeHtml(JSON.stringify(t.id))},'uEtds')">U-ETDS</span>
             <span class="toggle-pill ${t.eIrsaliye ? 'on' : 'off'}" onclick="toggleTripFlag(${escapeHtml(JSON.stringify(t.id))},'eIrsaliye')">İrsaliye</span>
             <span class="toggle-pill ${t.teslimTutanagi ? 'on' : 'off'}" onclick="toggleTripFlag(${escapeHtml(JSON.stringify(t.id))},'teslimTutanagi')">Tutanak</span>
             <span class="toggle-pill ${t.custPaid ? 'on' : 'off'}" onclick="toggleTripFlag(${escapeHtml(JSON.stringify(t.id))},'custPaid')">Tahsilat</span>
             <span class="toggle-pill ${t.drvPaid ? 'on' : 'off'}" onclick="toggleTripFlag(${escapeHtml(JSON.stringify(t.id))},'drvPaid')">Şoför</span>
-          </td>
-          <td><button class="btn btn-outline btn-sm" onclick="openTripEditModal(${escapeHtml(JSON.stringify(t.id))})">Düzenle</button> <button class="btn btn-primary btn-sm" onclick="openPrintModal(${escapeHtml(JSON.stringify(t.id))})">🖨️</button> <button class="btn btn-danger btn-sm" onclick="deleteTrip(${escapeHtml(JSON.stringify(t.id))})">Sil</button></td>
+          `;
+        return `<tr>
+          <td><strong>${escapeHtml(t.no)}</strong>${cancelled ? '<br/><span class="badge b-danger">İptal</span>' : ''}<br/><span style="font-size:11px;color:var(--muted)">${escapeHtml(t.date)}</span></td>
+          <td>${escapeHtml(t.clientName)}<br/><span style="font-size:11px;color:var(--muted)">${escapeHtml(t.route)}</span></td>
+          <td>${escapeHtml(t.plate)}<br/><span style="font-size:11px;color:var(--muted)">${escapeHtml(t.driverName)}</span></td>
+          <td>M: ${money(t.custFreight)}<br/>Ş: ${money(t.drvFreight)}</td>
+          <td>TİO: ${money(f.tioShare)}<br/><strong>Net: ${money(f.officeNet)}</strong></td>
+          <td>${statusContent}</td>
+          <td>${cancelled
+            ? `<button class="btn btn-outline btn-sm" onclick="reopenTrip(${escapeHtml(JSON.stringify(t.id))})">Yeniden Aç</button>`
+            : `<button class="btn btn-outline btn-sm" onclick="openTripEditModal(${escapeHtml(JSON.stringify(t.id))})">Düzenle</button> <button class="btn btn-danger btn-sm" onclick="cancelTrip(${escapeHtml(JSON.stringify(t.id))})">İptal</button>`
+          } <button class="btn btn-primary btn-sm" onclick="openPrintModal(${escapeHtml(JSON.stringify(t.id))})">🖨️</button></td>
         </tr>`;
       }).join('');
     }
@@ -1156,7 +1255,7 @@
       const f = calcFin(t.custFreight, t.drvFreight, t.advance, t.tioPct, t.tevkifat);
       document.getElementById('printContent').innerHTML = `
         <div class="print-sheet">
-          <div class="print-header"><div><h2>SEFER FİŞİ</h2><div>${escapeHtml(t.clientName)} — ${escapeHtml(t.route)}</div></div><div><strong>${escapeHtml(t.no)}</strong><br/>${escapeHtml(t.date)}</div></div>
+          <div class="print-header"><div><h2>SEFER FİŞİ</h2>${t.cancelledAt ? '<strong style="color:var(--danger)">İPTAL EDİLDİ</strong><br/>' : ''}<div>${escapeHtml(t.clientName)} — ${escapeHtml(t.route)}</div>${t.cancelReason ? `<div>İptal nedeni: ${escapeHtml(t.cancelReason)}</div>` : ''}</div><div><strong>${escapeHtml(t.no)}</strong><br/>${escapeHtml(t.date)}</div></div>
           <div class="print-grid">
             <div class="print-box"><strong>Plaka:</strong> ${escapeHtml(t.plate)}<br/><strong>Şoför:</strong> ${escapeHtml(t.driverName)}<br/><strong>Telefon:</strong> ${escapeHtml(t.driverPhone || '-')}</div>
             <div class="print-box"><strong>Kasa:</strong> ${escapeHtml(t.kasa || '-')}<br/><strong>Tonaj:</strong> ${escapeHtml(t.tonaj || 0)} ton<br/><strong>Avans:</strong> ${escapeHtml(money(t.advance))}</div>
@@ -1275,29 +1374,55 @@
       document.getElementById('vehCancelEdit').style.display = 'none';
     }
 
-    async function deleteVehicle(id) {
+    async function setRecordArchived(collectionName, id, archived) {
       if (!sbSession || !sbClient) return;
-      if (!confirm('Bu araç kaydını silmek istediğinize emin misiniz?')) return;
-      const { error } = await sbClient.from('vehicles').delete().eq('id', id);
-      if (error) return showToast('Silinemedi.');
-      state.vehicles = state.vehicles.filter(v => v.id !== id);
-      localStorage.setItem(KEY, JSON.stringify(state));
+      const collections = {
+        vehicles: state.vehicles,
+        clients: state.clients,
+        refPrices: state.refPrices
+      };
+      const collection = collections[collectionName];
+      const record = collection && collection.find(item => item.id === id);
+      if (!record || Boolean(record.archivedAt) === archived) return;
+      const label = collectionName === 'vehicles' ? 'Araç' : collectionName === 'clients' ? 'Müşteri' : 'Referans fiyat';
+      if (archived && !confirm(`${label} kaydını arşivlemek istiyor musunuz? Kayıt silinmeyecek.`)) return;
+      const archivedAt = record.archivedAt;
+      const archivedBy = record.archivedBy;
+      if (archived) {
+        record.archivedAt = new Date().toISOString();
+        record.archivedBy = sbSession.user.id;
+      } else {
+        delete record.archivedAt;
+        delete record.archivedBy;
+      }
+      const result = await saveAndSync();
+      if (result === 'local-failed') {
+        if (archivedAt === undefined) delete record.archivedAt;
+        else record.archivedAt = archivedAt;
+        if (archivedBy === undefined) delete record.archivedBy;
+        else record.archivedBy = archivedBy;
+        renderAll();
+        return;
+      }
       renderAll();
+      if (result === 'synced') showToast(archived ? `${label} arşivlendi.` : `${label} arşivden çıkarıldı.`);
+      else if (result === 'queued') showToast(`${label} değişikliği yerelde kaydedildi; Supabase senkronizasyonu bekliyor.`);
     }
 
     function renderVehicles() {
       const q = document.getElementById('vSearch').value.toLowerCase();
       const fk = document.getElementById('vFilterKasa').value;
       const fd = document.getElementById('vFilterDurum').value;
-      const rows = state.vehicles.filter(v => (!fk || v.kasaTipi === fk) && (!fd || v.durum === fd) && (!q || `${v.cekiciPlaka} ${v.soforAdi}`.toLowerCase().includes(q)));
+      const archiveView = document.getElementById('vFilterArchive').value;
+      const rows = state.vehicles.filter(v => recordMatchesView(v, archiveView) && (!fk || v.kasaTipi === fk) && (!fd || v.durum === fd) && (!q || `${v.cekiciPlaka} ${v.soforAdi}`.toLowerCase().includes(q)));
       document.getElementById('vehiclesTableBody').innerHTML = rows.map(v => `<tr>
         <td><strong>${escapeHtml(v.cekiciPlaka)}</strong><br/><span style="font-size:11px">${escapeHtml(v.kasaTipi)}</span></td>
         <td>${escapeHtml(v.soforAdi)}<br/><span style="font-size:11px">${escapeHtml(v.telefon)}</span></td>
-        <td><span class="badge b-ok">${escapeHtml(getDocStatus(v).label)}</span></td>
+        <td><span class="badge ${getDocStatus(v).level === 'expired' ? 'b-danger' : getDocStatus(v).level === 'soon' ? 'b-warn' : 'b-ok'}">${escapeHtml(getDocStatus(v).label)}</span></td>
         <td>${escapeHtml(v.anaHatlar || '-')}</td>
         <td class="stars">${'★'.repeat(v.guvenPuani || 3)}</td>
         <td><span class="badge b-primary">${escapeHtml(v.durum)}</span></td>
-        <td><button class="btn btn-outline btn-sm" onclick="editVehicle(${escapeHtml(JSON.stringify(v.id))})">Düzenle</button> <button class="btn btn-danger btn-sm" onclick="deleteVehicle(${escapeHtml(JSON.stringify(v.id))})">Sil</button></td>
+        <td>${v.archivedAt ? '' : `<button class="btn btn-outline btn-sm" onclick="editVehicle(${escapeHtml(JSON.stringify(v.id))})">Düzenle</button>`} <button class="btn ${v.archivedAt ? 'btn-primary' : 'btn-danger'} btn-sm" onclick="setRecordArchived('vehicles',${escapeHtml(JSON.stringify(v.id))},${!v.archivedAt})">${v.archivedAt ? 'Arşivden Çıkar' : 'Arşivle'}</button></td>
       </tr>`).join('');
     }
 
@@ -1313,16 +1438,6 @@
       }
       resetClientForm();
       await saveAndSync();
-      renderAll();
-    }
-
-    async function deleteClient(id) {
-      if (!sbSession || !sbClient) return;
-      if (!confirm('Bu müşteri kaydını silmek istediğinize emin misiniz?')) return;
-      const { error } = await sbClient.from('clients').delete().eq('id', id);
-      if (error) return showToast('Müşteri silinemedi: ' + (error.message || 'Bilinmeyen hata'));
-      state.clients = state.clients.filter(c => c.id !== id);
-      localStorage.setItem(KEY, JSON.stringify(state));
       renderAll();
     }
 
@@ -1342,49 +1457,174 @@
       renderAll();
     }
 
-    async function deleteRef(id) {
-      if (!sbSession || !sbClient) return;
-      if (!confirm('Bu referans fiyatını silmek istediğinize emin misiniz?')) return;
-      const { error } = await sbClient.from('ref_prices').delete().eq('id', id);
-      if (error) return showToast('Fiyat silinemedi: ' + (error.message || 'Bilinmeyen hata'));
-      state.refPrices = state.refPrices.filter(r => r.id !== id);
-      localStorage.setItem(KEY, JSON.stringify(state));
-      renderAll();
-    }
-
     function renderClients() {
-      document.getElementById('clientsTableBody').innerHTML = state.clients.map(c => `<tr><td><strong>${escapeHtml(c.name)}</strong></td><td>${escapeHtml(c.term)}g</td><td><button class="btn btn-outline btn-sm" onclick="editClient(${escapeHtml(JSON.stringify(c.id))})">Düzenle</button> <button class="btn btn-danger btn-sm" onclick="deleteClient(${escapeHtml(JSON.stringify(c.id))})">Sil</button></td></tr>`).join('');
-      document.getElementById('refTableBody').innerHTML = state.refPrices.map(r => `<tr><td><strong>${escapeHtml(r.route)}</strong></td><td>${escapeHtml(money(r.min))} – ${escapeHtml(money(r.max))}</td><td><button class="btn btn-outline btn-sm" onclick="editRefPrice(${escapeHtml(JSON.stringify(r.id))})">Düzenle</button> <button class="btn btn-danger btn-sm" onclick="deleteRef(${escapeHtml(JSON.stringify(r.id))})">Sil</button></td></tr>`).join('');
+      const clientView = document.getElementById('clientArchiveFilter').value;
+      const refView = document.getElementById('refArchiveFilter').value;
+      document.getElementById('clientsTableBody').innerHTML = state.clients.filter(c => recordMatchesView(c, clientView)).map(c => `<tr><td><strong>${escapeHtml(c.name)}</strong></td><td>${escapeHtml(c.term)}g</td><td>${c.archivedAt ? '' : `<button class="btn btn-outline btn-sm" onclick="editClient(${escapeHtml(JSON.stringify(c.id))})">Düzenle</button>`} <button class="btn ${c.archivedAt ? 'btn-primary' : 'btn-danger'} btn-sm" onclick="setRecordArchived('clients',${escapeHtml(JSON.stringify(c.id))},${!c.archivedAt})">${c.archivedAt ? 'Arşivden Çıkar' : 'Arşivle'}</button></td></tr>`).join('');
+      document.getElementById('refTableBody').innerHTML = state.refPrices.filter(r => recordMatchesView(r, refView)).map(r => `<tr><td><strong>${escapeHtml(r.route)}</strong></td><td>${escapeHtml(money(r.min))} – ${escapeHtml(money(r.max))}</td><td>${r.archivedAt ? '' : `<button class="btn btn-outline btn-sm" onclick="editRefPrice(${escapeHtml(JSON.stringify(r.id))})">Düzenle</button>`} <button class="btn ${r.archivedAt ? 'btn-primary' : 'btn-danger'} btn-sm" onclick="setRecordArchived('refPrices',${escapeHtml(JSON.stringify(r.id))},${!r.archivedAt})">${r.archivedAt ? 'Arşivden Çıkar' : 'Arşivle'}</button></td></tr>`).join('');
     }
 
     function exportJSON() {
       if (!sbSession) return showToast('Önce giriş yapın.');
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const backup = {
+        format: 'tio-operasyon-backup',
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        data: state
+      };
+      const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `tio_yedek_${todayStr()}.json`; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 0);
+    }
+
+    function validateBackup(parsed) {
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+        throw new Error('Dosya kök verisi bir nesne olmalıdır.');
+      }
+      let data = parsed;
+      if (parsed.format !== undefined) {
+        if (parsed.format !== 'tio-operasyon-backup' || parsed.version !== 1) {
+          throw new Error('Yedek biçimi veya sürümü desteklenmiyor.');
+        }
+        data = parsed.data;
+      }
+      if (!data || typeof data !== 'object' || Array.isArray(data) ||
+          !Array.isArray(data.vehicles) || !Array.isArray(data.clients) ||
+          !Array.isArray(data.refPrices) || !Array.isArray(data.trips)) {
+        throw new Error('Dört kayıt listesi (araç, müşteri, fiyat, sefer) gerekli.');
+      }
+
+      const validateRecords = (collectionName, records, requiredStrings, numberRules = {}) => {
+        const ids = new Set();
+        return records.map((record, index) => {
+          if (!record || typeof record !== 'object' || Array.isArray(record)) {
+            throw new Error(`${collectionName} listesinde ${index + 1}. kayıt nesne değil.`);
+          }
+          if (typeof record.id !== 'string' || !record.id.trim()) {
+            throw new Error(`${collectionName} listesinde ${index + 1}. kaydın ID'si geçersiz.`);
+          }
+          if (ids.has(record.id)) throw new Error(`${collectionName} listesinde yinelenen ID var: ${record.id}`);
+          ids.add(record.id);
+          for (const field of requiredStrings) {
+            if (typeof record[field] !== 'string' || !record[field].trim()) {
+              throw new Error(`${collectionName} kaydında "${field}" metin alanı eksik veya geçersiz.`);
+            }
+          }
+          const normalized = { ...record };
+          for (const [field, rule] of Object.entries(numberRules)) {
+            if (normalized[field] === undefined && rule.defaultValue !== undefined) {
+              normalized[field] = rule.defaultValue;
+            }
+            if (!Number.isFinite(normalized[field]) || normalized[field] < rule.min ||
+                (rule.max !== undefined && normalized[field] > rule.max)) {
+              throw new Error(`${collectionName} kaydındaki "${field}" değeri geçersiz.`);
+            }
+          }
+          if (normalized.archivedAt !== undefined &&
+              (typeof normalized.archivedAt !== 'string' || !Number.isFinite(Date.parse(normalized.archivedAt)))) {
+            throw new Error(`${collectionName} kaydındaki arşiv tarihi geçersiz.`);
+          }
+          return normalized;
+        });
+      };
+
+      const vehicles = validateRecords('Araç', data.vehicles, ['cekiciPlaka', 'soforAdi', 'telefon'], {
+        tonaj: { min: 0, defaultValue: 0 },
+        guvenPuani: { min: 1, max: 5, defaultValue: 4 }
+      });
+      const clients = validateRecords('Müşteri', data.clients, ['name', 'contact', 'phone'], {
+        term: { min: 0, defaultValue: 0 }
+      });
+      const refPrices = validateRecords('Referans fiyat', data.refPrices, ['route'], {
+        min: { min: 0, defaultValue: 0 },
+        max: { min: 0, defaultValue: 0 }
+      });
+      refPrices.forEach(ref => {
+        if (ref.max < ref.min) throw new Error(`"${ref.route}" fiyat aralığında tavan tabandan düşük.`);
+      });
+      const trips = validateRecords('Sefer', data.trips, ['no', 'route', 'clientName', 'plate', 'driverName'], {
+        custFreight: { min: 0, defaultValue: 0 },
+        drvFreight: { min: 0, defaultValue: 0 },
+        advance: { min: 0, defaultValue: 0 },
+        tioPct: { min: 0, max: 100, defaultValue: 40 }
+      }).map(trip => {
+        for (const flag of ['uEtds', 'eIrsaliye', 'teslimTutanagi', 'custPaid', 'drvPaid', 'tevkifat']) {
+          if (trip[flag] !== undefined && typeof trip[flag] !== 'boolean') {
+            throw new Error(`"${trip.no}" seferindeki "${flag}" işareti geçersiz.`);
+          }
+        }
+        return trip;
+      });
+
+      const seq = data.seq === undefined ? 1 : data.seq;
+      if (!Number.isSafeInteger(seq) || seq < 1) throw new Error('Sefer sıra numarası geçersiz.');
+      return { vehicles, clients, refPrices, trips, seq };
+    }
+
+    function mergeBackupRecords(current, incoming) {
+      const incomingIds = new Set(incoming.map(record => record.id));
+      return [...incoming, ...current.filter(record => !incomingIds.has(record.id))];
     }
 
     function importJSON(ev) {
       if (!sbSession) return showToast('Önce giriş yapın.');
-      const file = ev.target.files[0]; if (!file) return;
+      const input = ev.target;
+      const file = input.files[0]; if (!file) return;
       if (file.size > 5 * 1024 * 1024) {
-        ev.target.value = '';
+        input.value = '';
         return showToast('JSON dosyası 5 MB sınırını aşıyor.');
       }
       const reader = new FileReader();
       reader.onload = async e => {
         try {
-          const parsed = JSON.parse(e.target.result);
-          if (!Array.isArray(parsed.vehicles) || !Array.isArray(parsed.clients) ||
-              !Array.isArray(parsed.refPrices) || !Array.isArray(parsed.trips)) {
-            throw new Error('JSON veri yapısı geçersiz');
-          }
-          state = parsed;
+          if (typeof e.target.result !== 'string') throw new Error('Dosya metin olarak okunamadı.');
+          const backup = validateBackup(JSON.parse(e.target.result));
+          const collections = [
+            ['vehicles', 'araç'],
+            ['clients', 'müşteri'],
+            ['refPrices', 'referans fiyat'],
+            ['trips', 'sefer']
+          ];
+          const summary = collections.map(([key, label]) => {
+            const ids = new Set(state[key].map(record => record.id));
+            const added = backup[key].filter(record => !ids.has(record.id)).length;
+            const updated = backup[key].length - added;
+            return `${added} yeni ${label}, ${updated} güncellenecek`;
+          });
+          if (!confirm(`Yedek doğrulandı:\n${summary.join('\n')}\n\nYedekte olmayan kayıtlar silinmeyecek. Devam edilsin mi?`)) return;
+
+          const previousState = state;
+          state = {
+            vehicles: mergeBackupRecords(state.vehicles, backup.vehicles),
+            clients: mergeBackupRecords(state.clients, backup.clients),
+            refPrices: mergeBackupRecords(state.refPrices, backup.refPrices),
+            trips: mergeBackupRecords(state.trips, backup.trips),
+            seq: Math.max(Number(state.seq) || 1, backup.seq)
+          };
           updateTripSequence();
-          await saveAndSync();
+          const syncResult = await saveAndSync();
+          if (syncResult === 'local-failed') {
+            state = previousState;
+            renderAll();
+            return;
+          }
           renderAll();
-          showToast('Yedek yüklendi.');
-        } catch { showToast('Geçersiz JSON.'); }
-        ev.target.value = '';
+          if (syncResult === 'synced') {
+            showToast('Yedek doğrulandı ve Supabase ile senkronize edildi.');
+          } else if (syncResult === 'queued') {
+            showToast('Yedek yerelde birleştirildi; bağlantı gelince senkronize edilecek.');
+          } else {
+            showToast('Yedek yerelde birleştirildi ancak Supabase senkronizasyonu başarısız. Senkron durumunu kontrol edin.');
+          }
+        } catch (error) {
+          showToast('Yedek yüklenemedi: ' + (error.message || 'Dosya doğrulanamadı.'));
+        } finally {
+          input.value = '';
+        }
+      };
+      reader.onerror = () => {
+        input.value = '';
+        showToast('Yedek dosyası okunamadı.');
       };
       reader.readAsText(file, 'UTF-8');
     }
@@ -1396,8 +1636,8 @@
         if (/^[=+\-@]/.test(text)) text = "'" + text;
         return `"${text.replace(/"/g, '""')}"`;
       };
-      const rows = ['SeferNo;Tarih;Musteri;Hat;Plaka;Sofor', ...state.trips.map(t =>
-        [t.no, t.date, t.clientName, t.route, t.plate, t.driverName].map(csvCell).join(';')
+      const rows = ['SeferNo;Tarih;Musteri;Hat;Plaka;Sofor;Durum;IptalNedeni', ...state.trips.map(t =>
+        [t.no, t.date, t.clientName, t.route, t.plate, t.driverName, t.cancelledAt ? 'İptal' : 'Aktif', t.cancelReason || ''].map(csvCell).join(';')
       )];
       const blob = new Blob(['\uFEFF' + rows.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `tio_seferler_${todayStr()}.csv`; a.click();
