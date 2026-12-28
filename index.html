@@ -502,6 +502,25 @@
     .optional-fields { grid-column: 1 / -1; border: 1px solid var(--border); border-radius: 10px; background: #fbfaff; }
     .optional-fields > summary { padding: 12px; color: var(--primary); font-size: 13px; font-weight: 800; cursor: pointer; }
     .optional-fields-content { padding: 0 12px 12px; }
+    .partial-load-fields { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; padding: 12px; border: 1px solid #d8c0eb; border-radius: 12px; background: #fbf8ff; }
+    .partial-load-fields[hidden] { display: none; }
+    .partial-volume-hint { grid-column: 1 / -1; margin: 0; }
+    .partial-load-groups { display: grid; gap: 10px; margin-bottom: 14px; }
+    .partial-load-group-card { padding: 12px; border: 1px solid #d8c0eb; border-radius: 12px; background: #fbf8ff; }
+    .partial-load-group-card strong { color: var(--primary); }
+    .partial-load-group-card p { margin-top: 4px; color: var(--muted); font-size: 12px; }
+    .partial-load-candidates { display: grid; gap: 8px; max-height: 36vh; overflow-y: auto; margin: 12px 0; }
+    .partial-load-option { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border: 1px solid #d8c0eb; border-radius: 10px; background: #fbf8ff; cursor: pointer; }
+    .partial-load-option input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--primary); flex: 0 0 auto; }
+    .partial-load-option span { min-width: 0; }
+    .partial-load-option strong { display: block; color: var(--primary); font-size: 13px; }
+    .partial-load-option small { display: block; margin-top: 3px; color: var(--muted); font-size: 11.5px; }
+    .partial-load-preview { min-height: 42px; margin-top: 10px; padding: 10px 12px; border: 1px solid #d8c0eb; border-radius: 10px; background: #fbf8ff; color: var(--primary); font-size: 12px; font-weight: 700; }
+    .partial-load-preview.error { border-color: #fecaca; background: var(--danger-soft); color: #b91c1c; }
+    .partial-load-preview.ok { border-color: #a7f3d0; background: var(--ok-soft); color: #047857; }
+    .partial-load-modal { max-width: 560px; }
+    .partial-load-modal .field { margin-top: 10px; }
+    .partial-load-modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
     .match-form-actions { display: flex; justify-content: flex-end; margin-top: 14px; }
     .form-actions { grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: 8px; }
     .form-actions .btn, .match-form-actions .btn { min-height: 44px; justify-content: center; }
@@ -653,12 +672,17 @@
       .card-header { align-items: flex-start; }
       .print-grid { grid-template-columns: 1fr; }
       .form-grid, .form-grid-2 { gap: 14px; }
+      .partial-load-fields { grid-template-columns: 1fr; gap: 12px; }
       .field input:not([type="checkbox"]):not([type="radio"]), .field select, .field textarea { min-height: 46px; font-size: 16px; }
       #tab-match .optional-fields { border-color: #d8c0eb; background: #fbf8ff; }
       #tab-match .optional-fields > summary { min-height: 46px; display: flex; align-items: center; }
       #tab-match .match-add-client { min-height: 44px; }
+      #tab-trips .card-header { flex-wrap: wrap; }
+      #tab-trips .partial-load-open-btn { width: 100%; min-height: 44px; }
       .form-actions, .match-form-actions, .auth-form-actions { flex-direction: column; }
       .form-actions .btn, .match-form-actions .btn, .auth-form-actions .btn { width: 100%; min-height: 48px; }
+      .partial-load-modal-actions { flex-direction: column-reverse; }
+      .partial-load-modal-actions .btn { width: 100%; min-height: 48px; justify-content: center; }
       .modal-card { max-height: 92vh; padding: 16px; border-radius: 14px; }
     }
 
@@ -842,6 +866,16 @@
               <div class="form-grid-2">
                 <div class="field" style="grid-column:span 2"><label for="mClient">Müşteri</label><select id="mClient" required></select><span class="form-hint" id="mClientHint" style="margin-top:5px;"></span></div>
                 <div class="field" style="grid-column:span 2"><label for="mRoute">Nereden / nereye? *</label><input id="mRoute" list="routeDataList" placeholder="Örn. Gaziantep — İstanbul" required oninput="onMatchRouteChange()" /><datalist id="routeDataList"></datalist><div id="mRefHint" class="ref-hint" style="display:none;"></div></div>
+                <div class="field"><label for="mLoadType">Yükleme şekli *</label><select id="mLoadType" onchange="togglePartialLoadFields('m')"><option value="full">Komple yük</option><option value="partial">Parsiyel yük</option></select></div>
+                <div class="field"><label for="mTonaj">Yaklaşık ağırlık (ton)</label><input type="number" id="mTonaj" min="0" step="0.1" /></div>
+                <div class="partial-load-fields" id="mPartialLoadFields" hidden>
+                  <div class="field"><label for="mPackageCount">Paket / palet adedi *</label><input type="number" id="mPackageCount" min="1" step="1" oninput="updatePartialVolume('m')" /></div>
+                  <div class="field"><label for="mPackageLength">Uzunluk (cm)</label><input type="number" id="mPackageLength" min="0" step="0.1" oninput="updatePartialVolume('m')" /></div>
+                  <div class="field"><label for="mPackageWidth">Genişlik (cm)</label><input type="number" id="mPackageWidth" min="0" step="0.1" oninput="updatePartialVolume('m')" /></div>
+                  <div class="field"><label for="mPackageHeight">Yükseklik (cm)</label><input type="number" id="mPackageHeight" min="0" step="0.1" oninput="updatePartialVolume('m')" /></div>
+                  <div class="field"><label for="mVolumeM3">Toplam hacim (m³) *</label><input type="number" id="mVolumeM3" min="0" step="0.001" oninput="this.dataset.manual=this.value?'true':''" /></div>
+                  <p class="form-hint partial-volume-hint">Üç ölçü ve adet girilirse hacim otomatik hesaplanır; farklı ölçülü yüklerde toplam hacmi elle girebilirsiniz.</p>
+                </div>
                 <div class="field"><label for="mPickupDate">Yükleme günü *</label><input type="date" id="mPickupDate" required /></div>
                 <div class="field"><label for="mCargoType">Yükün türü *</label><input id="mCargoType" placeholder="Örn. paletli ürün" required /></div>
                 <div class="field" style="grid-column:span 2"><label for="mPickupAddress">Yükleme yeri / adresi *</label><input id="mPickupAddress" placeholder="İl, ilçe, tesis veya adres" required /></div>
@@ -850,8 +884,8 @@
                   <summary>Diğer bilgiler (isteğe bağlı)</summary>
                   <div class="optional-fields-content form-grid-2">
                     <div class="field"><label for="mDeliveryDate">İstenen teslim tarihi</label><input type="date" id="mDeliveryDate" /></div>
-                    <div class="field"><label for="mKasa">İstenen araç tipi</label><select id="mKasa"><option>Tenteli 13.60</option><option>Kırkayak</option><option>Açık Kasa</option><option>Kapalı Kasa</option><option>Frigo</option></select></div>
-                    <div class="field"><label for="mTonaj">Yaklaşık ağırlık (ton)</label><input type="number" id="mTonaj" min="0" step="0.1" /></div>
+                    <div class="field"><label for="mVehicleClass">İstenen araç sınıfı</label><select id="mVehicleClass" onchange="onMatchRouteChange()"><option value="">Fark etmez</option><option>Kamyonet</option><option>Kamyon</option><option>Kırkayak</option><option>Çekici + dorse</option><option>Diğer</option></select></div>
+                    <div class="field"><label for="mKasa">İstenen kasa tipi</label><select id="mKasa" onchange="onMatchRouteChange()"><option value="">Fark etmez</option><option>Tenteli 13.60</option><option>Kapalı kasa</option><option>Frigo</option><option>Açık / platform</option><option>Lowbed</option><option>Tanker</option><option>Silo</option><option>Konteyner taşıyıcı</option><option>Diğer</option></select></div>
                     <div class="field"><label for="mQuantity">Adet / palet</label><input id="mQuantity" placeholder="Örn. 24 palet" /></div>
                     <div class="field"><label for="mCustomerRef">Müşteri sipariş numarası</label><input id="mCustomerRef" /></div>
                     <div class="field"><label for="mCargoHandling">Özel taşıma şartı</label><input id="mCargoHandling" placeholder="Örn. soğuk taşıma, rampa" /></div>
@@ -865,8 +899,12 @@
 
         <section class="tab-pane" id="tab-trips">
           <div class="card">
-            <div class="card-header"><div class="card-title"><span class="bar"></span> İş Emirleri, Operasyon ve Mutabakat</div></div>
+            <div class="card-header">
+              <div class="card-title"><span class="bar"></span> İş Emirleri, Operasyon ve Mutabakat</div>
+              <button type="button" class="btn btn-primary btn-sm partial-load-open-btn" onclick="openPartialLoadModal()">Parsiyel yükü birleştir</button>
+            </div>
             <p class="form-hint">Tüm taşıma kayıtları burada listelenir. Evrak durumu ve eklenen dosyalar sefer kaydında saklanır.</p>
+            <div id="partialLoadGroups" class="partial-load-groups"></div>
             <div class="table-wrap">
               <table>
                 <thead><tr><th>İş emri</th><th>Müşteri &amp; yük / hat</th><th>Taşıyıcı / araç</th><th>Satış / maliyet</th><th>Tahmini marj</th><th>Operasyon aşaması</th><th>Evrak / işlemler</th></tr></thead>
@@ -883,8 +921,10 @@
               <input type="hidden" id="vEditId" />
               <div class="field"><label for="vCekici">Çekici Plaka *</label><input id="vCekici" required style="text-transform:uppercase" /></div>
               <div class="field"><label for="vDorse">Dorse Plaka</label><input id="vDorse" style="text-transform:uppercase" /></div>
-              <div class="field"><label for="vKasa">Kasa</label><select id="vKasa"><option>Tenteli 13.60</option><option>Kırkayak</option><option>Açık Kasa</option><option>Kapalı Kasa</option><option>Frigo</option></select></div>
+              <div class="field"><label for="vClass">Araç sınıfı</label><select id="vClass"><option value="">Belirtilmedi</option><option>Kamyonet</option><option>Kamyon</option><option>Kırkayak</option><option>Çekici + dorse</option><option>Diğer</option></select></div>
+              <div class="field"><label for="vKasa">Kasa tipi</label><select id="vKasa"><option value="">Belirtilmedi</option><option>Tenteli 13.60</option><option>Kapalı kasa</option><option>Frigo</option><option>Açık / platform</option><option>Lowbed</option><option>Tanker</option><option>Silo</option><option>Konteyner taşıyıcı</option><option>Diğer</option></select></div>
               <div class="field"><label for="vTonaj">Tonaj *</label><input type="number" id="vTonaj" required value="24" /></div>
+              <div class="field"><label for="vVolumeM3">Hacim kapasitesi (m³)</label><input type="number" id="vVolumeM3" min="0" step="0.1" placeholder="Parsiyel yük eşleştirmesi için" /></div>
               <div class="field"><label for="vCarrierName">Taşıyıcı firma</label><input id="vCarrierName" /></div>
               <div class="field"><label for="vCarrierPhone">Taşıyıcı irtibat telefonu</label><input id="vCarrierPhone" /></div>
               <div class="field"><label for="vBelgeTuru">Yetki / taşıma belgesi türü</label><select id="vBelgeTuru"><option>K1</option><option>C2</option><option>L1</option><option>Diğer / uygulanamaz</option></select></div>
@@ -910,7 +950,8 @@
           <div class="card">
             <div class="filter-bar">
               <div class="field"><label for="vSearch" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">Araç Arama</label><input id="vSearch" placeholder="Ara..." oninput="renderVehicles()" /></div>
-              <div class="field"><label for="vFilterKasa" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">Kasa Filtresi</label><select id="vFilterKasa" onchange="renderVehicles()"><option value="">Tüm Kasalar</option><option>Tenteli 13.60</option><option>Kırkayak</option><option>Açık Kasa</option><option>Kapalı Kasa</option><option>Frigo</option></select></div>
+              <div class="field"><label for="vFilterKasa" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">Kasa Filtresi</label><select id="vFilterKasa" onchange="renderVehicles()"><option value="">Tüm Kasalar</option><option>Tenteli 13.60</option><option>Kapalı kasa</option><option>Frigo</option><option>Açık / platform</option><option>Lowbed</option><option>Tanker</option><option>Silo</option><option>Konteyner taşıyıcı</option><option>Diğer</option></select></div>
+              <div class="field"><label for="vFilterClass" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">Araç Sınıfı Filtresi</label><select id="vFilterClass" onchange="renderVehicles()"><option value="">Tüm Araç Sınıfları</option><option>Kamyonet</option><option>Kamyon</option><option>Kırkayak</option><option>Çekici + dorse</option><option>Diğer</option></select></div>
               <div class="field"><label for="vFilterDurum" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">Durum Filtresi</label><select id="vFilterDurum" onchange="renderVehicles()"><option value="">Tüm Durumlar</option><option>Aktif</option><option>Beklemede</option><option>Kara Liste</option></select></div>
               <div class="field"><label for="vFilterArchive">Kayıt Görünümü</label><select id="vFilterArchive" onchange="renderVehicles()"><option value="active">Aktif kayıtlar</option><option value="archived">Arşiv</option><option value="all">Tümü</option></select></div>
             </div>
@@ -943,17 +984,38 @@
               <form onsubmit="saveRefPrice(event)" class="form-grid-2" style="margin-bottom:12px;">
                 <input type="hidden" id="rEditId" />
                 <div class="field"><label for="rRoute">Hat *</label><input id="rRoute" required /></div>
-                <div class="field"><label for="rKasa">Kasa</label><select id="rKasa"><option>Tenteli 13.60</option><option>Kırkayak</option><option>Açık Kasa</option><option>Kapalı Kasa</option><option>Frigo</option></select></div>
+                <div class="field"><label for="rClass">Araç sınıfı</label><select id="rClass"><option value="">Tüm sınıflar</option><option>Kamyonet</option><option>Kamyon</option><option>Kırkayak</option><option>Çekici + dorse</option><option>Diğer</option></select></div>
+                <div class="field"><label for="rKasa">Kasa tipi</label><select id="rKasa"><option value="">Tüm kasalar</option><option>Tenteli 13.60</option><option>Kapalı kasa</option><option>Frigo</option><option>Açık / platform</option><option>Lowbed</option><option>Tanker</option><option>Silo</option><option>Konteyner taşıyıcı</option><option>Diğer</option></select></div>
                 <div class="field"><label for="rMin">Taban *</label><input type="number" id="rMin" required /></div>
                 <div class="field"><label for="rMax">Tavan *</label><input type="number" id="rMax" required /></div>
                 <div class="form-actions"><button class="btn btn-accent" type="submit">+ Fiyat</button></div>
               </form>
               <div class="field" style="margin-bottom:12px;"><label for="refArchiveFilter">Kayıt Görünümü</label><select id="refArchiveFilter" onchange="renderClients()"><option value="active">Aktif kayıtlar</option><option value="archived">Arşiv</option><option value="all">Tümü</option></select></div>
-              <div class="table-wrap"><table><thead><tr><th>Hat</th><th>Aralık</th><th></th></tr></thead><tbody id="refTableBody"></tbody></table></div>
+              <div class="table-wrap"><table><thead><tr><th>Hat</th><th>Araç sınıfı / kasa</th><th>Aralık</th><th></th></tr></thead><tbody id="refTableBody"></tbody></table></div>
             </div>
           </div>
         </section>
       </main>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="partialLoadModal">
+    <div class="modal-card partial-load-modal">
+      <div class="trip-edit-heading" style="justify-content:space-between;">
+        <strong>Parsiyel yükleri birleştir</strong>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closePartialLoadModal()">✕</button>
+      </div>
+      <p class="form-hint">Aynı yükleme günündeki, henüz araca atanmamış parsiyel işleri seçin. Her işin müşteri ve maliyet kaydı ayrı kalır.</p>
+      <div id="partialLoadCandidates" class="partial-load-candidates"></div>
+      <div class="field">
+        <label for="partialLoadVehicle">Ortak araç</label>
+        <select id="partialLoadVehicle" onchange="updatePartialLoadPreview()"></select>
+      </div>
+      <div id="partialLoadPreview" class="partial-load-preview" role="status" aria-live="polite"></div>
+      <div class="partial-load-modal-actions">
+        <button type="button" class="btn btn-outline" onclick="closePartialLoadModal()">İptal</button>
+        <button type="button" class="btn btn-primary" onclick="createPartialLoadGroup()">Sevkiyat oluştur</button>
+      </div>
     </div>
   </div>
 
@@ -1001,8 +1063,19 @@
             <div class="field"><label for="tEditDeliveryDate">İstenen teslim tarihi</label><input type="date" id="tEditDeliveryDate" /></div>
             <div class="field"><label for="tEditCargoType">Yük / ürün cinsi</label><input id="tEditCargoType" /></div>
             <div class="field"><label for="tEditQuantity">Adet / palet</label><input id="tEditQuantity" /></div>
+            <div class="field"><label for="tEditLoadType">Yükleme şekli</label><select id="tEditLoadType" onchange="togglePartialLoadFields('tEdit')"><option value="full">Komple yük</option><option value="partial">Parsiyel yük</option></select></div>
             <div class="field"><label for="tEditTonaj">Ağırlık (ton)</label><input type="number" id="tEditTonaj" min="0" step="0.1" /></div>
+            <div class="partial-load-fields" id="tEditPartialLoadFields" hidden>
+              <div class="field"><label for="tEditPackageCount">Paket / palet adedi *</label><input type="number" id="tEditPackageCount" min="1" step="1" oninput="updatePartialVolume('tEdit')" /></div>
+              <div class="field"><label for="tEditPackageLength">Uzunluk (cm)</label><input type="number" id="tEditPackageLength" min="0" step="0.1" oninput="updatePartialVolume('tEdit')" /></div>
+              <div class="field"><label for="tEditPackageWidth">Genişlik (cm)</label><input type="number" id="tEditPackageWidth" min="0" step="0.1" oninput="updatePartialVolume('tEdit')" /></div>
+              <div class="field"><label for="tEditPackageHeight">Yükseklik (cm)</label><input type="number" id="tEditPackageHeight" min="0" step="0.1" oninput="updatePartialVolume('tEdit')" /></div>
+              <div class="field"><label for="tEditVolumeM3">Toplam hacim (m³) *</label><input type="number" id="tEditVolumeM3" min="0" step="0.001" oninput="this.dataset.manual=this.value?'true':''" /></div>
+              <p class="form-hint partial-volume-hint">Ölçü ve adet girilirse hacim hesaplanır; farklı ölçülerde toplam hacmi elle girebilirsiniz.</p>
+            </div>
             <div class="field"><label for="tEditCustomerRef">Müşteri sipariş / referans no</label><input id="tEditCustomerRef" /></div>
+            <div class="field"><label for="tEditVehicleClass">İstenen araç sınıfı</label><select id="tEditVehicleClass" onchange="refreshTripVehicleOptions()"><option value="">Fark etmez</option><option>Kamyonet</option><option>Kamyon</option><option>Kırkayak</option><option>Çekici + dorse</option><option>Diğer</option></select></div>
+            <div class="field"><label for="tEditBodyType">İstenen kasa tipi</label><select id="tEditBodyType" onchange="refreshTripVehicleOptions()"><option value="">Fark etmez</option><option>Tenteli 13.60</option><option>Kapalı kasa</option><option>Frigo</option><option>Açık / platform</option><option>Lowbed</option><option>Tanker</option><option>Silo</option><option>Konteyner taşıyıcı</option><option>Diğer</option></select></div>
             <div class="field col-span-2"><label for="tEditPickupAddress">Yükleme adresi</label><input id="tEditPickupAddress" /></div>
             <div class="field col-span-2"><label for="tEditDeliveryAddress">Teslim adresi</label><input id="tEditDeliveryAddress" /></div>
             <div class="field col-span-2"><label for="tEditCargoHandling">Elleçleme / özel koşul</label><input id="tEditCargoHandling" /></div>
@@ -1157,6 +1230,118 @@
         '"': '&quot;',
         "'": '&#039;'
       })[char]);
+    }
+    function getVehicleClass(vehicle) {
+      if (vehicle.vehicleClass) return vehicle.vehicleClass;
+      if (vehicle.kasaTipi === 'Kırkayak') return 'Kırkayak';
+      if (vehicle.kasaTipi === 'Tenteli 13.60') return 'Çekici + dorse';
+      return '';
+    }
+    function normalizeBodyType(value) {
+      return ({
+        'Açık Kasa': 'Açık / platform',
+        'Kapalı Kasa': 'Kapalı kasa',
+        'Kırkayak': ''
+      })[value] ?? value ?? '';
+    }
+    function getVehicleBodyType(vehicle) {
+      return normalizeBodyType(vehicle.kasaTipi);
+    }
+    function getTripVolumeM3(trip) {
+      const stored = Number(trip.volumeM3);
+      if (Number.isFinite(stored) && stored > 0) return stored;
+      const count = Number(trip.packageCount);
+      const length = Number(trip.packageLengthCm);
+      const width = Number(trip.packageWidthCm);
+      const height = Number(trip.packageHeightCm);
+      if ([count, length, width, height].every(value => Number.isFinite(value) && value > 0)) {
+        return count * length * width * height / 1000000;
+      }
+      return 0;
+    }
+    function getTripRequestedBodyType(trip) {
+      if (trip.requestedBodyType) return normalizeBodyType(trip.requestedBodyType);
+      return trip.vehicleId ? '' : normalizeBodyType(trip.kasa);
+    }
+    function getTripRequestedVehicleClass(trip) {
+      if (trip.requestedVehicleClass) return trip.requestedVehicleClass;
+      return !trip.vehicleId && trip.kasa === 'Kırkayak' ? 'Kırkayak' : '';
+    }
+    function isVehicleCompatibleWithTrip(vehicle, trip) {
+      const requestedClass = getTripRequestedVehicleClass(trip);
+      const requestedBody = getTripRequestedBodyType(trip);
+      return (!requestedClass || getVehicleClass(vehicle) === requestedClass) &&
+        (!requestedBody || getVehicleBodyType(vehicle) === requestedBody);
+    }
+    function updatePartialVolume(prefix) {
+      const count = Number(document.getElementById(`${prefix}PackageCount`).value);
+      const length = Number(document.getElementById(`${prefix}PackageLength`).value);
+      const width = Number(document.getElementById(`${prefix}PackageWidth`).value);
+      const height = Number(document.getElementById(`${prefix}PackageHeight`).value);
+      const volume = document.getElementById(`${prefix}VolumeM3`);
+      if (volume.dataset.manual === 'true') return;
+      if ([count, length, width, height].every(value => Number.isFinite(value) && value > 0)) {
+        volume.value = (count * length * width * height / 1000000).toFixed(3);
+      } else {
+        volume.value = '';
+      }
+    }
+    function togglePartialLoadFields(prefix) {
+      const isPartial = document.getElementById(`${prefix}LoadType`).value === 'partial';
+      document.getElementById(`${prefix}PartialLoadFields`).hidden = !isPartial;
+      for (const id of [`${prefix}Tonaj`, `${prefix}PackageCount`, `${prefix}VolumeM3`]) {
+        document.getElementById(id).required = isPartial;
+      }
+      if (isPartial) updatePartialVolume(prefix);
+    }
+    function partialLoadDetailsError(trip) {
+      if (trip.loadType !== 'partial') return '';
+      if (!Number.isInteger(Number(trip.packageCount)) || Number(trip.packageCount) < 1) {
+        return `"${trip.no || 'İş'}" parsiyel yükü için paket/palet adedi girin.`;
+      }
+      if (!(Number(trip.tonaj) > 0)) return `"${trip.no || 'İş'}" parsiyel yükü için ağırlık girin.`;
+      if (!(getTripVolumeM3(trip) > 0)) return `"${trip.no || 'İş'}" parsiyel yükü için toplam hacim girin.`;
+      return '';
+    }
+    function partialLoadFitError(trips, vehicle) {
+      if (!vehicle) return 'Ortak araç seçin.';
+      if (!(Number(vehicle.tonaj) > 0) || !(Number(vehicle.volumeM3) > 0)) {
+        return 'Seçilen araçta tonaj ve hacim kapasitesi (m³) tanımlanmalı.';
+      }
+      const bodyType = getVehicleBodyType(vehicle);
+      if (!bodyType) return 'Parsiyel sevkiyat için aracın kasa tipini araç kaydında belirtin.';
+      for (const trip of trips) {
+        if (trip.loadType !== 'partial') return 'Ortak sevkiyata yalnızca parsiyel işler eklenebilir.';
+        const detailsError = partialLoadDetailsError(trip);
+        if (detailsError) return detailsError;
+        if (!isVehicleCompatibleWithTrip(vehicle, trip)) {
+          return `"${trip.no}" için seçilen araç sınıfı veya kasa tipi uygun değil.`;
+        }
+      }
+      const totalWeight = trips.reduce((sum, trip) => sum + Number(trip.tonaj || 0), 0);
+      const totalVolume = trips.reduce((sum, trip) => sum + getTripVolumeM3(trip), 0);
+      if (totalWeight > Number(vehicle.tonaj)) {
+        return `Toplam yük ${totalWeight.toFixed(1)} ton; araç kapasitesi ${Number(vehicle.tonaj).toFixed(1)} ton.`;
+      }
+      if (totalVolume > Number(vehicle.volumeM3)) {
+        return `Toplam hacim ${totalVolume.toFixed(3)} m³; araç kapasitesi ${Number(vehicle.volumeM3).toFixed(3)} m³.`;
+      }
+      return '';
+    }
+    function vehicleScheduleConflictError(trips, vehicle) {
+      if (!vehicle || !trips.length) return '';
+      const selectedIds = new Set(trips.map(trip => trip.id));
+      const pickupDate = trips[0].pickupDate;
+      const conflict = state.trips.find(trip =>
+        !selectedIds.has(trip.id) &&
+        !trip.cancelledAt &&
+        getTripStatus(trip) !== 'closed' &&
+        trip.pickupDate === pickupDate &&
+        (trip.vehicleId === vehicle.id || trip.candidateVehicleId === vehicle.id)
+      );
+      return conflict
+        ? `${vehicle.cekiciPlaka} aracı ${conflict.pickupDate} tarihinde ${conflict.no} işine de ayrılmış.`
+        : '';
     }
 
     function showToast(msg) {
@@ -1747,8 +1932,13 @@
     function onMatchRouteChange() {
       if (!sbSession || !sbClient) return;
       const val = document.getElementById('mRoute').value.trim().toLowerCase();
+      const vehicleClass = document.getElementById('mVehicleClass').value;
+      const bodyType = document.getElementById('mKasa').value;
       const hint = document.getElementById('mRefHint');
-      const ref = state.refPrices.find(r => !r.archivedAt && String(r.route || '').toLowerCase() === val);
+      const ref = state.refPrices.find(r => !r.archivedAt && String(r.route || '').toLowerCase() === val &&
+        (!(r.vehicleClass || (r.kasa === 'Kırkayak' ? 'Kırkayak' : '')) || !vehicleClass ||
+          (r.vehicleClass || (r.kasa === 'Kırkayak' ? 'Kırkayak' : '')) === vehicleClass) &&
+        (!r.kasa || !bodyType || normalizeBodyType(r.kasa) === normalizeBodyType(bodyType)));
       if (ref) { hint.style.display = 'block'; hint.textContent = `Referans: ${money(ref.min)} – ${money(ref.max)}`; }
       else hint.style.display = 'none';
     }
@@ -1766,13 +1956,10 @@
       if (!client) return showToast('Önce müşteri seçin. Listede yoksa “Müşteri kaydet” düğmesine basın.');
       const missing = requiredFields.find(([id]) => !document.getElementById(id).value.trim());
       if (missing) return showToast(`${missing[1]} bilgisini girin.`);
-      const year = new Date().getFullYear();
-      updateTripSequence();
-      const previousSeq = state.seq;
-      const no = `SFR-${year}-${String(state.seq++).padStart(3, '0')}`;
-      const createdAt = new Date().toISOString();
-      state.trips.unshift({
-        id: 't_' + Date.now(), no, date: todayStr(),
+      const trip = {
+        id: 't_' + Date.now(),
+        no: '',
+        date: todayStr(),
         clientName: client.name,
         route,
         pickupDate: document.getElementById('mPickupDate').value,
@@ -1784,7 +1971,15 @@
         customerRef: document.getElementById('mCustomerRef').value.trim(),
         cargoHandling: document.getElementById('mCargoHandling').value.trim(),
         opsNote: document.getElementById('mCargoNote').value.trim(),
-        kasa: document.getElementById('mKasa').value,
+        kasa: '',
+        requestedBodyType: document.getElementById('mKasa').value,
+        requestedVehicleClass: document.getElementById('mVehicleClass').value,
+        loadType: document.getElementById('mLoadType').value,
+        packageCount: Number(document.getElementById('mPackageCount').value) || 0,
+        packageLengthCm: Number(document.getElementById('mPackageLength').value) || 0,
+        packageWidthCm: Number(document.getElementById('mPackageWidth').value) || 0,
+        packageHeightCm: Number(document.getElementById('mPackageHeight').value) || 0,
+        volumeM3: Number(document.getElementById('mVolumeM3').value) || 0,
         tonaj: Number(document.getElementById('mTonaj').value) || 0,
         vehicleId: null,
         plate: 'Atama bekliyor',
@@ -1800,9 +1995,18 @@
         carrierPaidAmount: 0,
         status: 'request_received',
         documents: { dispatch: 'pending', delivery: 'pending', customerInvoice: 'pending', carrierInvoice: 'pending', expenses: 'not_applicable' },
-        statusHistory: [{ status: 'request_received', at: createdAt, userId: sbSession.user.id }],
+        statusHistory: [],
         assignmentHistory: []
-      });
+      };
+      const loadDetailsError = partialLoadDetailsError(trip);
+      if (loadDetailsError) return showToast(loadDetailsError);
+      const year = new Date().getFullYear();
+      updateTripSequence();
+      const previousSeq = state.seq;
+      trip.no = `SFR-${year}-${String(state.seq++).padStart(3, '0')}`;
+      const createdAt = new Date().toISOString();
+      trip.statusHistory.push({ status: 'request_received', at: createdAt, userId: sbSession.user.id });
+      state.trips.unshift(trip);
       const result = await saveAndSync();
       if (result === 'local-failed') {
         state.trips.shift();
@@ -1810,8 +2014,13 @@
         return;
       }
       document.getElementById('mClient').value = '';
-      ['mRoute', 'mPickupDate', 'mDeliveryDate', 'mCargoType', 'mPickupAddress', 'mDeliveryAddress', 'mTonaj', 'mQuantity', 'mCustomerRef', 'mCargoHandling', 'mCargoNote']
+      ['mRoute', 'mPickupDate', 'mDeliveryDate', 'mCargoType', 'mPickupAddress', 'mDeliveryAddress', 'mTonaj', 'mQuantity', 'mCustomerRef', 'mCargoHandling', 'mCargoNote', 'mPackageCount', 'mPackageLength', 'mPackageWidth', 'mPackageHeight', 'mVolumeM3']
         .forEach(id => { document.getElementById(id).value = ''; });
+      document.getElementById('mLoadType').value = 'full';
+      document.getElementById('mVehicleClass').value = '';
+      document.getElementById('mKasa').value = '';
+      document.getElementById('mVolumeM3').dataset.manual = '';
+      togglePartialLoadFields('m');
       showToast('Talep kaydedildi. İş Akışım ekranında araç bulma adımıyla devam edin.');
       switchTab('flow');
     }
@@ -1882,6 +2091,60 @@
       if (NEXT_TRIP_STATUS[currentStatus] !== status) {
         return showToast('İş akışında sıradaki adımdan ilerleyin. Geriye dönmeniz gerekiyorsa operasyon sorumlusuna danışın.');
       }
+      if (status === 'carrier_assigned' && trip.loadGroupId) {
+        const groupTrips = getPartialLoadGroupTrips(trip.loadGroupId);
+        const vehicleId = trip.candidateVehicleId;
+        const vehicle = state.vehicles.find(item => item.id === vehicleId);
+        if (groupTrips.length < 2 || groupTrips.some(member => getTripStatus(member) !== 'customer_approved')) {
+          return showToast('Aynı aracı kesinleştirmek için önce tüm grup işlerindeki müşteri onayını tamamlayın.');
+        }
+        if (!vehicleId || groupTrips.some(member => member.candidateVehicleId !== vehicleId)) {
+          return showToast('Grup işlerinde ortak araç adayı tutarlı değil. Parsiyel sevkiyat grubunu kontrol edin.');
+        }
+        const fitError = partialLoadFitError(groupTrips, vehicle);
+        if (fitError) return showToast(fitError);
+        const scheduleError = vehicleScheduleConflictError(groupTrips, vehicle);
+        if (scheduleError) return showToast(scheduleError);
+        const snapshots = groupTrips.map(member => ({ member, snapshot: JSON.parse(JSON.stringify(member)) }));
+        const at = new Date().toISOString();
+        for (const member of groupTrips) {
+          member.vehicleId = vehicle.id;
+          member.carrierName = vehicle.carrierName || '';
+          member.plate = vehicle.cekiciPlaka;
+          member.driverName = vehicle.soforAdi;
+          member.driverPhone = vehicle.telefon;
+          member.kasa = vehicle.kasaTipi;
+          member.vehicleClass = getVehicleClass(vehicle);
+          delete member.candidateVehicleId;
+          delete member.loadPreviousCandidateVehicleId;
+          const error = tripStatusError(member, status);
+          if (error) {
+            snapshots.forEach(({ member: original, snapshot }) => {
+              Object.keys(original).forEach(key => delete original[key]);
+              Object.assign(original, snapshot);
+            });
+            return showToast(`${member.no}: ${error}`);
+          }
+          member.status = status;
+          member.statusHistory = [...(Array.isArray(member.statusHistory) ? member.statusHistory : []), {
+            status, at, userId: sbSession.user.id, detail: `Ortak parsiyel sevkiyat · ${vehicle.cekiciPlaka}`
+          }];
+          member.assignmentHistory = [...(Array.isArray(member.assignmentHistory) ? member.assignmentHistory : []), {
+            at, vehicleId: vehicle.id, plate: vehicle.cekiciPlaka, driverName: vehicle.soforAdi, userId: sbSession.user.id
+          }];
+        }
+        const result = await saveAndSync();
+        if (result === 'local-failed') {
+          snapshots.forEach(({ member, snapshot }) => {
+            Object.keys(member).forEach(key => delete member[key]);
+            Object.assign(member, snapshot);
+          });
+        }
+        renderAll();
+        if (result === 'synced') showToast(`${groupTrips.length} parsiyel iş ortak araçla kesinleştirildi.`);
+        else if (result === 'queued') showToast('Ortak araç ataması yerelde kaydedildi; senkronizasyon bekliyor.');
+        return;
+      }
       const previous = JSON.parse(JSON.stringify(trip));
       const at = new Date().toISOString();
       if (status === 'carrier_assigned') {
@@ -1891,12 +2154,15 @@
           openTripEditModal(trip.id);
           return;
         }
+        const scheduleError = vehicleScheduleConflictError([trip], vehicle);
+        if (scheduleError) return showToast(scheduleError);
         trip.vehicleId = vehicle.id;
         trip.carrierName = vehicle.carrierName || '';
         trip.plate = vehicle.cekiciPlaka;
         trip.driverName = vehicle.soforAdi;
         trip.driverPhone = vehicle.telefon;
         trip.kasa = vehicle.kasaTipi;
+        trip.vehicleClass = getVehicleClass(vehicle);
         trip.assignmentHistory = [...(Array.isArray(trip.assignmentHistory) ? trip.assignmentHistory : []), {
           at, vehicleId: vehicle.id, plate: vehicle.cekiciPlaka, driverName: vehicle.soforAdi, userId: sbSession.user.id
         }];
@@ -2244,7 +2510,8 @@
       if (!ref) return;
       document.getElementById('rEditId').value = ref.id;
       document.getElementById('rRoute').value = ref.route || '';
-      document.getElementById('rKasa').value = ref.kasa || 'Tenteli 13.60';
+      document.getElementById('rClass').value = ref.vehicleClass || (ref.kasa === 'Kırkayak' ? 'Kırkayak' : '');
+      document.getElementById('rKasa').value = normalizeBodyType(ref.kasa);
       document.getElementById('rMin').value = ref.min || 0;
       document.getElementById('rMax').value = ref.max || 0;
       document.getElementById('refFormTitle').innerHTML = '<span class="bar"></span> Referans Fiyat Düzenle';
@@ -2341,6 +2608,168 @@
       else if (result === 'queued') showToast('Yeniden açma yerelde kaydedildi; Supabase senkronizasyonu bekliyor.');
     }
 
+    function partialLoadCandidates() {
+      return state.trips.filter(trip =>
+        trip.loadType === 'partial' &&
+        !trip.cancelledAt &&
+        !trip.vehicleId &&
+        !trip.loadGroupId &&
+        ['request_received', 'carrier_search'].includes(getTripStatus(trip))
+      );
+    }
+
+    function getPartialLoadGroupTrips(groupId) {
+      return state.trips.filter(trip =>
+        trip.loadGroupId === groupId &&
+        !trip.cancelledAt &&
+        getTripStatus(trip) !== 'closed'
+      );
+    }
+
+    function validatePartialLoadSelection(trips, vehicle) {
+      if (trips.length < 2) return 'Bir sevkiyat oluşturmak için en az iki parsiyel iş seçin.';
+      const pickupDates = new Set(trips.map(trip => trip.pickupDate));
+      if (pickupDates.size !== 1 || !trips[0].pickupDate) return 'Birleştirilecek işlerin yükleme günü aynı olmalı.';
+      if (trips.some(trip => trip.loadType !== 'partial' || trip.vehicleId || trip.loadGroupId ||
+          !['request_received', 'carrier_search'].includes(getTripStatus(trip)))) {
+        return 'Yalnızca henüz araca atanmamış, açık parsiyel işler birleştirilebilir.';
+      }
+      return partialLoadFitError(trips, vehicle) || vehicleScheduleConflictError(trips, vehicle);
+    }
+
+    function renderPartialLoadCandidates() {
+      const host = document.getElementById('partialLoadCandidates');
+      const candidates = partialLoadCandidates();
+      host.innerHTML = candidates.length
+        ? candidates.map(trip => `<label class="partial-load-option">
+            <input type="checkbox" name="partialLoadTrip" value="${escapeHtml(trip.id)}" onchange="updatePartialLoadPreview()" />
+            <span><strong>${escapeHtml(trip.no)} · ${escapeHtml(trip.clientName)}</strong>
+              <small>${escapeHtml(trip.route)} · ${escapeHtml(trip.pickupDate)} · ${Number(trip.tonaj || 0).toFixed(1)} ton · ${getTripVolumeM3(trip).toFixed(3)} m³</small>
+            </span>
+          </label>`).join('')
+        : '<p class="form-hint">Birleştirilebilir açık parsiyel iş bulunamadı. Önce parsiyel türünde en az iki iş kaydedin.</p>';
+      const vehicleSelect = document.getElementById('partialLoadVehicle');
+      vehicleSelect.innerHTML = '<option value="">Araç seçin</option>' +
+        state.vehicles.filter(vehicle => !vehicle.archivedAt && vehicle.durum === 'Aktif').map(vehicle =>
+          `<option value="${escapeHtml(vehicle.id)}">${escapeHtml(vehicle.cekiciPlaka)} — ${escapeHtml([getVehicleClass(vehicle), getVehicleBodyType(vehicle)].filter(Boolean).join(' / ') || 'Sınıf/kasa belirtilmedi')} · ${Number(vehicle.tonaj) || 0} t / ${Number(vehicle.volumeM3) || 0} m³</option>`
+        ).join('');
+      updatePartialLoadPreview();
+    }
+
+    function selectedPartialLoadTrips() {
+      const selectedIds = new Set(Array.from(document.querySelectorAll('input[name="partialLoadTrip"]:checked'), input => input.value));
+      return state.trips.filter(trip => selectedIds.has(trip.id));
+    }
+
+    function updatePartialLoadPreview() {
+      const preview = document.getElementById('partialLoadPreview');
+      if (!preview) return;
+      const trips = selectedPartialLoadTrips();
+      const vehicle = state.vehicles.find(item => item.id === document.getElementById('partialLoadVehicle').value);
+      const error = validatePartialLoadSelection(trips, vehicle);
+      if (error) {
+        preview.className = 'partial-load-preview error';
+        preview.textContent = error;
+        return;
+      }
+      const totalWeight = trips.reduce((sum, trip) => sum + Number(trip.tonaj || 0), 0);
+      const totalVolume = trips.reduce((sum, trip) => sum + getTripVolumeM3(trip), 0);
+      preview.className = 'partial-load-preview ok';
+      preview.textContent = `${trips.length} iş · ${totalWeight.toFixed(1)} / ${Number(vehicle.tonaj).toFixed(1)} ton · ${totalVolume.toFixed(3)} / ${Number(vehicle.volumeM3).toFixed(3)} m³. Taşıyıcı maliyetini her işte ayrı gireceksiniz.`;
+    }
+
+    function openPartialLoadModal() {
+      renderPartialLoadCandidates();
+      document.getElementById('partialLoadModal').classList.add('open');
+    }
+
+    function closePartialLoadModal() {
+      document.getElementById('partialLoadModal').classList.remove('open');
+    }
+
+    async function createPartialLoadGroup() {
+      const trips = selectedPartialLoadTrips();
+      const vehicle = state.vehicles.find(item => item.id === document.getElementById('partialLoadVehicle').value);
+      const error = validatePartialLoadSelection(trips, vehicle);
+      if (error) return showToast(error);
+      const groupId = `pl_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+      const snapshots = trips.map(trip => ({ trip, snapshot: JSON.parse(JSON.stringify(trip)) }));
+      trips.forEach(trip => {
+        trip.loadPreviousCandidateVehicleId = trip.candidateVehicleId || '';
+        trip.loadGroupId = groupId;
+        trip.candidateVehicleId = vehicle.id;
+      });
+      const result = await saveAndSync();
+      if (result === 'local-failed') {
+        snapshots.forEach(({ trip, snapshot }) => {
+          Object.keys(trip).forEach(key => delete trip[key]);
+          Object.assign(trip, snapshot);
+        });
+        renderAll();
+        return;
+      }
+      closePartialLoadModal();
+      renderAll();
+      showToast(result === 'synced'
+        ? `${trips.length} parsiyel iş aynı araç sevkiyatında birleştirildi.`
+        : 'Parsiyel sevkiyat yerelde kaydedildi; senkronizasyon bekliyor.');
+    }
+
+    async function removePartialLoadGroup(groupId) {
+      const trips = state.trips.filter(trip => trip.loadGroupId === groupId);
+      if (!trips.length || !confirm('Bu parsiyel sevkiyat grubunu çözmek istiyor musunuz? İş kayıtları silinmez.')) return;
+      const assignmentStartsAt = TRIP_STATUSES.findIndex(item => item.id === 'carrier_assigned');
+      if (trips.some(trip => trip.vehicleId ||
+          TRIP_STATUSES.findIndex(item => item.id === getTripStatus(trip)) >= assignmentStartsAt)) {
+        return showToast('Araç kesinleştikten sonra sevkiyat grubu çözülemez.');
+      }
+      const snapshots = trips.map(trip => ({ trip, snapshot: JSON.parse(JSON.stringify(trip)) }));
+      trips.forEach(trip => {
+        delete trip.loadGroupId;
+        if (trip.loadPreviousCandidateVehicleId) trip.candidateVehicleId = trip.loadPreviousCandidateVehicleId;
+        else delete trip.candidateVehicleId;
+        delete trip.loadPreviousCandidateVehicleId;
+      });
+      const result = await saveAndSync();
+      if (result === 'local-failed') {
+        snapshots.forEach(({ trip, snapshot }) => {
+          Object.keys(trip).forEach(key => delete trip[key]);
+          Object.assign(trip, snapshot);
+        });
+      }
+      renderAll();
+      if (result === 'synced') showToast('Parsiyel sevkiyat grubu çözüldü.');
+      else if (result === 'queued') showToast('Grup çözme işlemi yerelde kaydedildi; senkronizasyon bekliyor.');
+    }
+
+    function renderPartialLoadGroups() {
+      const host = document.getElementById('partialLoadGroups');
+      const groups = new Map();
+      state.trips.forEach(trip => {
+        if (!trip.loadGroupId) return;
+        const members = groups.get(trip.loadGroupId) || [];
+        if (!trip.cancelledAt && getTripStatus(trip) !== 'closed') members.push(trip);
+        groups.set(trip.loadGroupId, members);
+      });
+      const activeGroups = Array.from(groups.entries()).filter(([, trips]) => trips.length);
+      host.innerHTML = activeGroups.map(([groupId, trips], index) => {
+        const vehicleId = trips.find(trip => trip.vehicleId || trip.candidateVehicleId)?.vehicleId ||
+          trips.find(trip => trip.candidateVehicleId)?.candidateVehicleId || '';
+        const vehicle = state.vehicles.find(item => item.id === vehicleId);
+        const totalWeight = trips.reduce((sum, trip) => sum + Number(trip.tonaj || 0), 0);
+        const totalVolume = trips.reduce((sum, trip) => sum + getTripVolumeM3(trip), 0);
+        const assignmentStartsAt = TRIP_STATUSES.findIndex(item => item.id === 'carrier_assigned');
+        const canUngroup = trips.every(trip => !trip.vehicleId &&
+          TRIP_STATUSES.findIndex(item => item.id === getTripStatus(trip)) < assignmentStartsAt);
+        return `<div class="partial-load-group-card">
+          <strong>Parsiyel sevkiyat ${index + 1} · ${trips.length} iş</strong>
+          <p>${escapeHtml(trips.map(trip => `${trip.no} ${trip.clientName}`).join(' · '))}</p>
+          <p>Araç: ${escapeHtml(vehicle ? `${vehicle.cekiciPlaka} — ${getVehicleClass(vehicle)} / ${getVehicleBodyType(vehicle)}` : 'Atama bekliyor')} · ${totalWeight.toFixed(1)} ton · ${totalVolume.toFixed(3)} m³</p>
+          ${canUngroup ? `<button type="button" class="btn btn-outline btn-sm" onclick="removePartialLoadGroup(${escapeHtml(JSON.stringify(groupId))})">Grubu çöz</button>` : ''}
+        </div>`;
+      }).join('');
+    }
+
     function renderTrips() {
       document.getElementById('tripsTableBody').innerHTML = state.trips.map(t => {
         const finance = getTripFinancials(t);
@@ -2353,8 +2782,8 @@
           ? `<span class="badge b-danger">İptal</span>${t.cancelReason ? `<br/><span style="font-size:11px;color:var(--muted)">${escapeHtml(t.cancelReason)}</span>` : ''}`
           : `<span class="operation-stage-badge ${operationStageClass(statusId)}">${escapeHtml(status ? status.label : 'İşlem')}</span>`;
         return `<tr>
-          <td data-label="İş emri"><strong>${escapeHtml(t.no)}</strong>${cancelled ? '<br/><span class="badge b-danger">İptal</span>' : ''}<br/><span style="font-size:11px;color:var(--muted)">${escapeHtml(t.date || '')}</span></td>
-          <td data-label="Müşteri ve yük">${escapeHtml(t.clientName)}<br/><span style="font-size:11px;color:var(--muted)">${escapeHtml(t.cargoType || t.kasa || 'Yük bilgisi girilmedi')} • ${escapeHtml(t.route)}</span></td>
+          <td data-label="İş emri"><strong>${escapeHtml(t.no)}</strong>${cancelled ? '<br/><span class="badge b-danger">İptal</span>' : ''}${t.loadType === 'partial' ? '<br/><span class="badge b-primary">Parsiyel</span>' : ''}${t.loadGroupId ? '<br/><span class="badge b-primary">Ortak sevkiyat</span>' : ''}<br/><span style="font-size:11px;color:var(--muted)">${escapeHtml(t.date || '')}</span></td>
+          <td data-label="Müşteri ve yük">${escapeHtml(t.clientName)}<br/><span style="font-size:11px;color:var(--muted)">${escapeHtml(t.cargoType || t.kasa || 'Yük bilgisi girilmedi')} • ${escapeHtml(t.route)}</span>${t.loadType === 'partial' ? `<br/><span style="font-size:11px;color:var(--muted)">${Number(t.tonaj || 0).toFixed(1)} ton · ${getTripVolumeM3(t).toFixed(3)} m³ · ${Number(t.packageCount) || 0} paket/palet</span>` : ''}</td>
           <td data-label="Taşıyıcı ve araç">${t.vehicleId ? `${escapeHtml(t.carrierName || '')}<br/>` : ''}${escapeHtml(t.plate || 'Atama bekliyor')}<br/><span style="font-size:11px;color:var(--muted)">${escapeHtml(t.driverName || (candidate ? `Aday: ${candidate.carrierName || candidate.cekiciPlaka}` : ''))}</span></td>
           <td data-label="Satış ve taşıyıcı maliyeti">Satış: ${money(t.custFreight)}<br/>Taşıyıcı: ${money(t.drvFreight)}</td>
           <td data-label="Tahmini marj"><strong>${money(finance.grossMargin)}</strong><br/><span style="font-size:11px;color:var(--muted)">Alacak ${money(finance.receivable)}<br/>Taşıyıcı ${money(finance.carrierPayable)}</span></td>
@@ -2365,6 +2794,7 @@
           } <button class="btn btn-primary btn-sm" aria-label="İş emri yazdır" onclick="openPrintModal(${escapeHtml(JSON.stringify(t.id))})">🖨️</button></td>
         </tr>`;
       }).join('');
+      renderPartialLoadGroups();
     }
 
     function openPrintModal(id) {
@@ -2379,8 +2809,8 @@
         <div class="print-sheet">
           <div class="print-header"><div><h2>TAŞIMA İŞ EMRİ</h2>${t.cancelledAt ? '<strong style="color:var(--danger)">İPTAL EDİLDİ</strong><br/>' : ''}<div>${escapeHtml(t.clientName)} — ${escapeHtml(t.route)}</div><div>Aşama: ${stageMarkup}</div>${t.cancelReason ? `<div>İptal nedeni: ${escapeHtml(t.cancelReason)}</div>` : ''}</div><div><strong>${escapeHtml(t.no)}</strong><br/>Talep: ${escapeHtml(t.date || '')}</div></div>
           <div class="print-grid">
-            <div class="print-box"><strong>Taşıyıcı / plaka:</strong> ${escapeHtml(t.plate || 'Atama bekliyor')}<br/><strong>Sürücü:</strong> ${escapeHtml(t.driverName || '-')}<br/><strong>Telefon:</strong> ${escapeHtml(t.driverPhone || '-')}</div>
-            <div class="print-box"><strong>Yük:</strong> ${escapeHtml(t.cargoType || '-')}<br/><strong>Miktar:</strong> ${escapeHtml(t.quantity || '-')}<br/><strong>Ağırlık:</strong> ${escapeHtml(t.tonaj || 0)} ton<br/><strong>Yükleme / teslim:</strong> ${escapeHtml(t.pickupDate || '-')} / ${escapeHtml(t.deliveryDate || '-')}<br/><strong>Yükleme adresi:</strong> ${escapeHtml(t.pickupAddress || '-')}<br/><strong>Teslim adresi:</strong> ${escapeHtml(t.deliveryAddress || '-')}<br/><strong>Müşteri referansı:</strong> ${escapeHtml(t.customerRef || '-')}<br/><strong>Özel koşul:</strong> ${escapeHtml(t.cargoHandling || '-')}</div>
+            <div class="print-box"><strong>Taşıyıcı / plaka:</strong> ${escapeHtml(t.plate || 'Atama bekliyor')}<br/><strong>Araç sınıfı / kasa:</strong> ${escapeHtml(t.vehicleClass || getTripRequestedVehicleClass(t) || '-')} / ${escapeHtml(t.kasa || getTripRequestedBodyType(t) || '-')}<br/><strong>Sürücü:</strong> ${escapeHtml(t.driverName || '-')}<br/><strong>Telefon:</strong> ${escapeHtml(t.driverPhone || '-')}</div>
+            <div class="print-box"><strong>Yük:</strong> ${escapeHtml(t.cargoType || '-')}<br/><strong>Yükleme şekli:</strong> ${t.loadType === 'partial' ? 'Parsiyel' : 'Komple'}<br/><strong>Miktar:</strong> ${escapeHtml(t.quantity || '-')}<br/><strong>Paket / palet:</strong> ${escapeHtml(t.packageCount || '-')}<br/><strong>Toplam hacim:</strong> ${getTripVolumeM3(t).toFixed(3)} m³<br/><strong>Ağırlık:</strong> ${escapeHtml(t.tonaj || 0)} ton<br/><strong>Yükleme / teslim:</strong> ${escapeHtml(t.pickupDate || '-')} / ${escapeHtml(t.deliveryDate || '-')}<br/><strong>Yükleme adresi:</strong> ${escapeHtml(t.pickupAddress || '-')}<br/><strong>Teslim adresi:</strong> ${escapeHtml(t.deliveryAddress || '-')}<br/><strong>Müşteri referansı:</strong> ${escapeHtml(t.customerRef || '-')}<br/><strong>Özel koşul:</strong> ${escapeHtml(t.cargoHandling || '-')}</div>
             <div class="print-box"><strong>Müşteri satış bedeli:</strong> ${escapeHtml(money(t.custFreight))}<br/><strong>Taşıyıcı maliyeti:</strong> ${escapeHtml(money(t.drvFreight))}<br/><strong>Ek masraf:</strong> ${escapeHtml(money(t.extraCost))}<br/><strong>Tahmini brüt marj:</strong> ${escapeHtml(money(f.grossMargin))}</div>
             <div class="print-box"><strong>Müşteri alacağı:</strong> ${escapeHtml(money(f.receivable))}<br/><strong>Taşıyıcı bakiyesi:</strong> ${escapeHtml(money(f.carrierPayable))}<br/><strong>Operasyon notu:</strong> ${escapeHtml(t.opsNote || '-')}</div>
           </div>
@@ -2412,11 +2842,14 @@
       document.getElementById('tEditTransportGroup').open = ['carrier_search', 'customer_approved'].includes(currentStatus);
       document.getElementById('tEditDocsGroup').open = ['carrier_assigned', 'documents_checked', 'loading', 'loaded', 'in_transit', 'delivered_pending_docs', 'delivered'].includes(currentStatus);
       document.getElementById('tEditFinanceGroup').open = ['delivered', 'invoiced', 'settlement'].includes(currentStatus);
+      const currentVehicleId = trip.vehicleId || trip.candidateVehicleId || '';
       vehicleSelect.innerHTML = `<option value="">Atama yok / taşıyıcı aranıyor</option>` +
-        state.vehicles.filter(v => !v.archivedAt || v.id === trip.vehicleId || v.id === trip.candidateVehicleId).map(v =>
-          `<option value="${escapeHtml(v.id)}">${escapeHtml(v.cekiciPlaka)} — ${escapeHtml(v.soforAdi)}</option>`
+        state.vehicles.filter(v => (!v.archivedAt || v.id === currentVehicleId) &&
+          (v.id === currentVehicleId || isVehicleCompatibleWithTrip(v, trip))).map(v =>
+          `<option value="${escapeHtml(v.id)}">${escapeHtml(v.cekiciPlaka)} — ${escapeHtml([getVehicleClass(v), getVehicleBodyType(v)].filter(Boolean).join(' / ') || 'Sınıf/kasa belirtilmedi')} · ${Number(v.tonaj) || 0} t / ${Number(v.volumeM3) || 0} m³</option>`
         ).join('');
-      vehicleSelect.value = trip.vehicleId || trip.candidateVehicleId || (state.vehicles.find(v => v.cekiciPlaka === trip.plate)?.id || '');
+      vehicleSelect.value = currentVehicleId || (state.vehicles.find(v => v.cekiciPlaka === trip.plate)?.id || '');
+      vehicleSelect.disabled = Boolean(trip.loadGroupId);
       document.getElementById('tEditStatus').value = currentStatus;
       document.getElementById('tEditStatusLabel').textContent = TRIP_STATUSES.find(item => item.id === currentStatus)?.label || 'İptal edildi';
       document.getElementById('tEditDispatchDoc').innerHTML = tripDocOptions(docs.dispatch);
@@ -2432,9 +2865,18 @@
       document.getElementById('tEditDeliveryDate').value = trip.deliveryDate || '';
       document.getElementById('tEditCargoType').value = trip.cargoType || '';
       document.getElementById('tEditQuantity').value = trip.quantity || '';
+      document.getElementById('tEditLoadType').value = trip.loadType || 'full';
+      document.getElementById('tEditPackageCount').value = trip.packageCount || '';
+      document.getElementById('tEditPackageLength').value = trip.packageLengthCm || '';
+      document.getElementById('tEditPackageWidth').value = trip.packageWidthCm || '';
+      document.getElementById('tEditPackageHeight').value = trip.packageHeightCm || '';
+      document.getElementById('tEditVolumeM3').value = trip.volumeM3 || '';
+      document.getElementById('tEditVolumeM3').dataset.manual = trip.volumeM3 ? 'true' : '';
       document.getElementById('tEditPickupAddress').value = trip.pickupAddress || '';
       document.getElementById('tEditDeliveryAddress').value = trip.deliveryAddress || '';
       document.getElementById('tEditCustomerRef').value = trip.customerRef || '';
+      document.getElementById('tEditVehicleClass').value = getTripRequestedVehicleClass(trip);
+      document.getElementById('tEditBodyType').value = getTripRequestedBodyType(trip);
       document.getElementById('tEditCargoHandling').value = trip.cargoHandling || '';
       document.getElementById('tEditTonaj').value = trip.tonaj || 0;
       document.getElementById('tEditCustFreight').value = trip.custFreight || 0;
@@ -2446,6 +2888,10 @@
       document.getElementById('tEditDrvInvoiceTotal').value = trip.carrierInvoiceTotal ?? '';
       document.getElementById('tEditDrvPaidAmount').value = getTripFinancials(trip).carrierPaid;
       document.getElementById('tEditOpsNote').value = trip.opsNote || '';
+      togglePartialLoadFields('tEdit');
+      document.getElementById('tEditLoadType').disabled = Boolean(trip.loadGroupId);
+      document.getElementById('tEditVehicleClass').disabled = Boolean(trip.loadGroupId);
+      document.getElementById('tEditBodyType').disabled = Boolean(trip.loadGroupId);
       const history = [
         ...(Array.isArray(trip.statusHistory) ? trip.statusHistory : []),
         ...(Array.isArray(trip.assignmentHistory) ? trip.assignmentHistory.map(item => ({
@@ -2457,7 +2903,29 @@
       document.getElementById('tEditHistory').innerHTML = history.length
         ? history.map(item => `<div>${escapeHtml(item.at && Number.isFinite(Date.parse(item.at)) ? new Date(item.at).toLocaleString('tr-TR') : '-')} · ${tripHistoryStatusBadge(item.status)}${item.detail ? ` — ${escapeHtml(item.detail)}` : ''}${item.reason ? ` — ${escapeHtml(item.reason)}` : ''}</div>`).join('')
         : 'Henüz durum geçmişi yok.';
+      refreshTripVehicleOptions();
       document.getElementById('tripEditModal').classList.add('open');
+    }
+
+    function refreshTripVehicleOptions() {
+      const trip = state.trips.find(item => item.id === document.getElementById('tEditId').value);
+      if (!trip) return;
+      const select = document.getElementById('tEditVehicle');
+      const selectedId = select.value || trip.vehicleId || trip.candidateVehicleId || '';
+      const requirements = {
+        ...trip,
+        requestedVehicleClass: document.getElementById('tEditVehicleClass').value,
+        requestedBodyType: document.getElementById('tEditBodyType').value
+      };
+      const vehicles = state.vehicles.filter(vehicle =>
+        (!vehicle.archivedAt || vehicle.id === selectedId) &&
+        isVehicleCompatibleWithTrip(vehicle, requirements));
+      select.innerHTML = '<option value="">Atama yok / taşıyıcı aranıyor</option>' +
+        vehicles.map(vehicle =>
+          `<option value="${escapeHtml(vehicle.id)}">${escapeHtml(vehicle.cekiciPlaka)} — ${escapeHtml([getVehicleClass(vehicle), getVehicleBodyType(vehicle)].filter(Boolean).join(' / ') || 'Sınıf/kasa belirtilmedi')} · ${Number(vehicle.tonaj) || 0} t / ${Number(vehicle.volumeM3) || 0} m³</option>`
+        ).join('');
+      select.value = vehicles.some(vehicle => vehicle.id === selectedId) ? selectedId : '';
+      select.disabled = Boolean(trip.loadGroupId);
     }
 
     function closeTripEditModal() { document.getElementById('tripEditModal').classList.remove('open'); }
@@ -2476,6 +2944,14 @@
       trip.deliveryDate = document.getElementById('tEditDeliveryDate').value;
       trip.cargoType = document.getElementById('tEditCargoType').value.trim();
       trip.quantity = document.getElementById('tEditQuantity').value.trim();
+      trip.loadType = document.getElementById('tEditLoadType').value || 'full';
+      trip.packageCount = Number(document.getElementById('tEditPackageCount').value) || 0;
+      trip.packageLengthCm = Number(document.getElementById('tEditPackageLength').value) || 0;
+      trip.packageWidthCm = Number(document.getElementById('tEditPackageWidth').value) || 0;
+      trip.packageHeightCm = Number(document.getElementById('tEditPackageHeight').value) || 0;
+      trip.volumeM3 = Number(document.getElementById('tEditVolumeM3').value) || 0;
+      trip.requestedVehicleClass = document.getElementById('tEditVehicleClass').value;
+      trip.requestedBodyType = document.getElementById('tEditBodyType').value;
       trip.pickupAddress = document.getElementById('tEditPickupAddress').value.trim();
       trip.deliveryAddress = document.getElementById('tEditDeliveryAddress').value.trim();
       trip.customerRef = document.getElementById('tEditCustomerRef').value.trim();
@@ -2508,6 +2984,7 @@
         trip.driverName = vehicle.soforAdi;
         trip.driverPhone = vehicle.telefon;
         trip.kasa = vehicle.kasaTipi;
+        trip.vehicleClass = getVehicleClass(vehicle);
       } else {
         trip.vehicleId = null;
         trip.candidateVehicleId = vehicle ? vehicle.id : null;
@@ -2515,6 +2992,37 @@
         trip.plate = 'Atama bekliyor';
         trip.driverName = 'Atama bekliyor';
         trip.driverPhone = '';
+      }
+      if (vehicle && !isVehicleCompatibleWithTrip(vehicle, trip)) {
+        Object.keys(trip).forEach(key => delete trip[key]);
+        Object.assign(trip, previous);
+        return showToast('Seçilen aracın sınıfı veya kasa tipi bu işin talebiyle uyuşmuyor.');
+      }
+      const partialDetailsError = partialLoadDetailsError(trip);
+      if (partialDetailsError) {
+        Object.keys(trip).forEach(key => delete trip[key]);
+        Object.assign(trip, previous);
+        return showToast(partialDetailsError);
+      }
+      if (trip.loadGroupId) {
+        const groupTrips = getPartialLoadGroupTrips(trip.loadGroupId);
+        const groupVehicle = vehicle || state.vehicles.find(item =>
+          groupTrips.some(member => member.vehicleId === item.id || member.candidateVehicleId === item.id));
+        const fitError = partialLoadFitError(groupTrips, groupVehicle);
+        if (fitError) {
+          Object.keys(trip).forEach(key => delete trip[key]);
+          Object.assign(trip, previous);
+          return showToast(fitError);
+        }
+      }
+      if (vehicle) {
+        const scheduledTrips = trip.loadGroupId ? getPartialLoadGroupTrips(trip.loadGroupId) : [trip];
+        const scheduleError = vehicleScheduleConflictError(scheduledTrips, vehicle);
+        if (scheduleError) {
+          Object.keys(trip).forEach(key => delete trip[key]);
+          Object.assign(trip, previous);
+          return showToast(scheduleError);
+        }
       }
       if ([trip.custFreight, trip.drvFreight, trip.advance, trip.extraCost, trip.customerPaidAmount, trip.carrierPaidAmount, trip.tonaj].some(value => !Number.isFinite(value) || value < 0) ||
           (trip.customerInvoiceTotal !== null && (!Number.isFinite(trip.customerInvoiceTotal) || trip.customerInvoiceTotal < 0)) ||
@@ -2585,8 +3093,10 @@
         id: editId || 'v_' + Date.now(),
         cekiciPlaka: document.getElementById('vCekici').value.trim().toUpperCase(),
         dorsePlaka: document.getElementById('vDorse').value.trim().toUpperCase(),
+        vehicleClass: document.getElementById('vClass').value,
         kasaTipi: document.getElementById('vKasa').value,
         tonaj: Number(document.getElementById('vTonaj').value) || 0,
+        volumeM3: Number(document.getElementById('vVolumeM3').value) || 0,
         carrierName: document.getElementById('vCarrierName').value.trim(),
         carrierPhone: document.getElementById('vCarrierPhone').value.trim(),
         belgeTuru: document.getElementById('vBelgeTuru').value,
@@ -2614,6 +3124,16 @@
         return showToast('Bu çekici plakası zaten kayıtlı.');
       }
       if (obj.tonaj < 0) return showToast('Tonaj 0 veya daha büyük olmalıdır.');
+      if (!Number.isFinite(obj.volumeM3) || obj.volumeM3 < 0) return showToast('Hacim kapasitesi sıfır veya daha büyük olmalıdır.');
+      if (editId) {
+        const groupIds = new Set(state.trips.filter(trip =>
+          trip.loadGroupId && (trip.vehicleId === editId || trip.candidateVehicleId === editId)
+        ).map(trip => trip.loadGroupId));
+        for (const groupId of groupIds) {
+          const fitError = partialLoadFitError(getPartialLoadGroupTrips(groupId), obj);
+          if (fitError) return showToast(`Araç değişikliği parsiyel sevkiyatla uyumsuz: ${fitError}`);
+        }
+      }
       if (editId) {
         const i = state.vehicles.findIndex(v => v.id === editId);
         if (i !== -1) state.vehicles[i] = obj;
@@ -2629,8 +3149,10 @@
       document.getElementById('vEditId').value = v.id;
       document.getElementById('vCekici').value = v.cekiciPlaka;
       document.getElementById('vDorse').value = v.dorsePlaka || '';
-      document.getElementById('vKasa').value = v.kasaTipi || 'Tenteli 13.60';
+      document.getElementById('vClass').value = getVehicleClass(v);
+      document.getElementById('vKasa').value = getVehicleBodyType(v);
       document.getElementById('vTonaj').value = v.tonaj || 24;
+      document.getElementById('vVolumeM3').value = v.volumeM3 || '';
       document.getElementById('vCarrierName').value = v.carrierName || '';
       document.getElementById('vCarrierPhone').value = v.carrierPhone || '';
       document.getElementById('vBelgeTuru').value = v.belgeTuru || 'K1';
@@ -2658,6 +3180,9 @@
     function resetVehForm() {
       document.getElementById('vehForm').reset();
       document.getElementById('vEditId').value = '';
+      document.getElementById('vClass').value = '';
+      document.getElementById('vKasa').value = '';
+      document.getElementById('vVolumeM3').value = '';
       document.getElementById('vehFormTitle').innerHTML = '<span class="bar"></span> Yeni Araç Oluştur';
       document.getElementById('vehSaveBtn').textContent = 'Araç Oluştur';
       document.getElementById('vehCancelEdit').style.display = 'none';
@@ -2701,11 +3226,16 @@
     function renderVehicles() {
       const q = document.getElementById('vSearch').value.toLowerCase();
       const fk = document.getElementById('vFilterKasa').value;
+      const fc = document.getElementById('vFilterClass').value;
       const fd = document.getElementById('vFilterDurum').value;
       const archiveView = document.getElementById('vFilterArchive').value;
-      const rows = state.vehicles.filter(v => recordMatchesView(v, archiveView) && (!fk || v.kasaTipi === fk) && (!fd || v.durum === fd) && (!q || `${v.cekiciPlaka} ${v.soforAdi}`.toLowerCase().includes(q)));
+      const rows = state.vehicles.filter(v => recordMatchesView(v, archiveView) &&
+        (!fk || getVehicleBodyType(v) === fk) &&
+        (!fc || getVehicleClass(v) === fc) &&
+        (!fd || v.durum === fd) &&
+        (!q || `${v.cekiciPlaka} ${v.soforAdi} ${v.carrierName || ''}`.toLowerCase().includes(q)));
       document.getElementById('vehiclesTableBody').innerHTML = rows.map(v => `<tr>
-        <td><strong>${escapeHtml(v.cekiciPlaka)}</strong><br/><span style="font-size:11px">${escapeHtml(v.carrierName || v.kasaTipi)}</span></td>
+        <td><strong>${escapeHtml(v.cekiciPlaka)}</strong><br/><span style="font-size:11px">${escapeHtml([v.carrierName, getVehicleClass(v), getVehicleBodyType(v)].filter(Boolean).join(' · ') || 'Araç tipi belirtilmedi')}</span></td>
         <td>${escapeHtml(v.soforAdi)}<br/><span style="font-size:11px">${escapeHtml(v.telefon)}</span></td>
         <td><span class="badge ${getDocStatus(v).level === 'expired' ? 'b-danger' : getDocStatus(v).level === 'soon' ? 'b-warn' : 'b-ok'}">${escapeHtml(getDocStatus(v).label)}</span></td>
         <td>${escapeHtml(v.anaHatlar || '-')}</td>
@@ -2744,7 +3274,7 @@
     async function saveRefPrice(e) {
       e.preventDefault();
       const editId = document.getElementById('rEditId').value;
-      const obj = { id: editId || 'r_' + Date.now(), route: document.getElementById('rRoute').value.trim(), kasa: document.getElementById('rKasa').value, min: Number(document.getElementById('rMin').value) || 0, max: Number(document.getElementById('rMax').value) || 0, updated: todayStr() };
+      const obj = { id: editId || 'r_' + Date.now(), route: document.getElementById('rRoute').value.trim(), vehicleClass: document.getElementById('rClass').value, kasa: document.getElementById('rKasa').value, min: Number(document.getElementById('rMin').value) || 0, max: Number(document.getElementById('rMax').value) || 0, updated: todayStr() };
       if (obj.min < 0 || obj.max < obj.min) return showToast('Fiyat aralığı geçersiz.');
       if (editId) {
         const index = state.refPrices.findIndex(r => r.id === editId);
@@ -2761,7 +3291,7 @@
       const clientView = document.getElementById('clientArchiveFilter').value;
       const refView = document.getElementById('refArchiveFilter').value;
       document.getElementById('clientsTableBody').innerHTML = state.clients.filter(c => recordMatchesView(c, clientView)).map(c => `<tr><td><strong>${escapeHtml(c.name)}</strong></td><td>${escapeHtml(c.term)}g</td><td>${c.archivedAt ? '' : `<button class="btn btn-outline btn-sm" onclick="editClient(${escapeHtml(JSON.stringify(c.id))})">Düzenle</button>`} <button class="btn ${c.archivedAt ? 'btn-primary' : 'btn-danger'} btn-sm" onclick="setRecordArchived('clients',${escapeHtml(JSON.stringify(c.id))},${!c.archivedAt})">${c.archivedAt ? 'Arşivden Çıkar' : 'Arşivle'}</button></td></tr>`).join('');
-      document.getElementById('refTableBody').innerHTML = state.refPrices.filter(r => recordMatchesView(r, refView)).map(r => `<tr><td><strong>${escapeHtml(r.route)}</strong></td><td>${escapeHtml(money(r.min))} – ${escapeHtml(money(r.max))}</td><td>${r.archivedAt ? '' : `<button class="btn btn-outline btn-sm" onclick="editRefPrice(${escapeHtml(JSON.stringify(r.id))})">Düzenle</button>`} <button class="btn ${r.archivedAt ? 'btn-primary' : 'btn-danger'} btn-sm" onclick="setRecordArchived('refPrices',${escapeHtml(JSON.stringify(r.id))},${!r.archivedAt})">${r.archivedAt ? 'Arşivden Çıkar' : 'Arşivle'}</button></td></tr>`).join('');
+      document.getElementById('refTableBody').innerHTML = state.refPrices.filter(r => recordMatchesView(r, refView)).map(r => `<tr><td><strong>${escapeHtml(r.route)}</strong></td><td>${escapeHtml([r.vehicleClass || (r.kasa === 'Kırkayak' ? 'Kırkayak' : ''), normalizeBodyType(r.kasa)].filter(Boolean).join(' · ') || 'Tüm araçlar')}</td><td>${escapeHtml(money(r.min))} – ${escapeHtml(money(r.max))}</td><td>${r.archivedAt ? '' : `<button class="btn btn-outline btn-sm" onclick="editRefPrice(${escapeHtml(JSON.stringify(r.id))})">Düzenle</button>`} <button class="btn ${r.archivedAt ? 'btn-primary' : 'btn-danger'} btn-sm" onclick="setRecordArchived('refPrices',${escapeHtml(JSON.stringify(r.id))},${!r.archivedAt})">${r.archivedAt ? 'Arşivden Çıkar' : 'Arşivle'}</button></td></tr>`).join('');
     }
 
     function exportJSON() {
@@ -2832,7 +3362,15 @@
 
       const vehicles = validateRecords('Araç', data.vehicles, ['cekiciPlaka', 'soforAdi', 'telefon'], {
         tonaj: { min: 0, defaultValue: 0 },
+        volumeM3: { min: 0, defaultValue: 0 },
         guvenPuani: { min: 1, max: 5, defaultValue: 4 }
+      });
+      vehicles.forEach(vehicle => {
+        for (const field of ['vehicleClass', 'kasaTipi']) {
+          if (vehicle[field] !== undefined && typeof vehicle[field] !== 'string') {
+            throw new Error(`"${vehicle.cekiciPlaka}" aracındaki "${field}" alanı geçersiz.`);
+          }
+        }
       });
       const clients = validateRecords('Müşteri', data.clients, ['name', 'contact', 'phone'], {
         term: { min: 0, defaultValue: 0 }
@@ -2842,13 +3380,33 @@
         max: { min: 0, defaultValue: 0 }
       });
       refPrices.forEach(ref => {
+        if ((ref.vehicleClass !== undefined && typeof ref.vehicleClass !== 'string') ||
+            (ref.kasa !== undefined && typeof ref.kasa !== 'string')) {
+          throw new Error(`"${ref.route}" referans fiyatındaki araç sınıfı veya kasa tipi geçersiz.`);
+        }
         if (ref.max < ref.min) throw new Error(`"${ref.route}" fiyat aralığında tavan tabandan düşük.`);
       });
       const trips = validateRecords('Sefer', data.trips, ['no', 'route', 'clientName', 'plate', 'driverName'], {
         custFreight: { min: 0, defaultValue: 0 },
         drvFreight: { min: 0, defaultValue: 0 },
-        advance: { min: 0, defaultValue: 0 }
+        advance: { min: 0, defaultValue: 0 },
+        tonaj: { min: 0, defaultValue: 0 },
+        packageCount: { min: 0, defaultValue: 0 },
+        packageLengthCm: { min: 0, defaultValue: 0 },
+        packageWidthCm: { min: 0, defaultValue: 0 },
+        packageHeightCm: { min: 0, defaultValue: 0 },
+        volumeM3: { min: 0, defaultValue: 0 }
       }).map(trip => {
+        if (trip.loadType !== undefined && !['full', 'partial'].includes(trip.loadType)) {
+          throw new Error(`"${trip.no}" seferindeki yükleme şekli geçersiz.`);
+        }
+        for (const field of ['loadGroupId', 'loadPreviousCandidateVehicleId', 'requestedVehicleClass', 'requestedBodyType', 'vehicleClass']) {
+          if (trip[field] !== undefined && typeof trip[field] !== 'string') {
+            throw new Error(`"${trip.no}" seferindeki "${field}" alanı geçersiz.`);
+          }
+        }
+        const partialError = partialLoadDetailsError(trip);
+        if (partialError) throw new Error(partialError);
         for (const flag of ['uEtds', 'eIrsaliye', 'teslimTutanagi', 'custPaid', 'drvPaid', 'tevkifat']) {
           if (trip[flag] !== undefined && typeof trip[flag] !== 'boolean') {
             throw new Error(`"${trip.no}" seferindeki "${flag}" işareti geçersiz.`);
@@ -2957,11 +3515,14 @@
         if (/^[=+\-@]/.test(text)) text = "'" + text;
         return `"${text.replace(/"/g, '""')}"`;
       };
-      const rows = ['IsEmri;TalepTarihi;YuklemeTarihi;TeslimTarihi;Musteri;MusteriReferansi;Yuk;Hat;YuklemeAdresi;TeslimAdresi;Tasiyici;Plaka;Sofor;OperasyonAsamasi;MusteriSatis;TasiyiciMaliyeti;EkMasraf;TahminiBrutMarj;MusteriAlacagi;TasiyiciBakiyesi;IptalNedeni', ...state.trips.map(t => {
+      const rows = ['IsEmri;TalepTarihi;YuklemeTarihi;TeslimTarihi;Musteri;MusteriReferansi;Yuk;YuklemeSekli;PaketPaletAdedi;HacimM3;AracSinifiTalebi;KasaTipiTalebi;ParsiyelSevkiyat;Hat;YuklemeAdresi;TeslimAdresi;Tasiyici;Plaka;Sofor;OperasyonAsamasi;MusteriSatis;TasiyiciMaliyeti;EkMasraf;TahminiBrutMarj;MusteriAlacagi;TasiyiciBakiyesi;IptalNedeni', ...state.trips.map(t => {
         const finance = getTripFinancials(t);
         const status = TRIP_STATUSES.find(item => item.id === getTripStatus(t));
         return [
-          t.no, t.date, t.pickupDate, t.deliveryDate, t.clientName, t.customerRef, t.cargoType, t.route, t.pickupAddress, t.deliveryAddress,
+          t.no, t.date, t.pickupDate, t.deliveryDate, t.clientName, t.customerRef, t.cargoType,
+          t.loadType === 'partial' ? 'Parsiyel' : 'Komple', t.packageCount, getTripVolumeM3(t),
+          getTripRequestedVehicleClass(t), getTripRequestedBodyType(t), t.loadGroupId || '',
+          t.route, t.pickupAddress, t.deliveryAddress,
           t.carrierName, t.plate, t.driverName, t.cancelledAt ? 'İptal' : status ? status.label : '',
           t.custFreight, t.drvFreight, t.extraCost, finance.grossMargin, finance.receivable, finance.carrierPayable, t.cancelReason || ''
         ].map(csvCell).join(';');
