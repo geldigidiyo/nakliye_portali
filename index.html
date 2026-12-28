@@ -373,6 +373,8 @@
     .field input, .field select, .field textarea {
       width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; font-family: inherit; color: var(--text); background: #fff;
     }
+    .form-hint { margin: -4px 0 12px; color: var(--muted); font-size: 12px; line-height: 1.55; }
+    .workflow-select { min-width: 180px; max-width: 220px; padding: 7px 8px; border: 1px solid var(--border); border-radius: 8px; background: #fff; color: var(--text); font: inherit; font-size: 11.5px; }
 
     .checkbox-line { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 600; color: var(--text); cursor: pointer; padding: 6px 0; }
     .checkbox-line input { width: 16px; height: 16px; accent-color: var(--primary); }
@@ -405,6 +407,25 @@
     .veh-card.selected { border-color: var(--primary); background: var(--primary-soft); }
     .veh-card.locked { border-color: #fca5a5; background: #fff5f5; }
     .stars { color: var(--accent); font-size: 12.5px; }
+
+    .workflow-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .workflow-step { min-width: 0; padding: 12px; border: 1px solid var(--border); border-radius: 11px; background: #fff; }
+    .workflow-step strong { display: block; color: var(--primary); font-size: 12px; }
+    .workflow-step span { display: block; margin-top: 4px; color: var(--muted); font-size: 11px; line-height: 1.4; }
+    .workflow-list { display: grid; gap: 12px; }
+    .workflow-card { padding: 15px; border: 1px solid var(--border); border-radius: 12px; background: #fff; box-shadow: var(--shadow); }
+    .workflow-card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .workflow-card h3 { margin: 0; color: var(--dark); font-size: 14px; }
+    .workflow-card p { margin: 5px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .workflow-progress { height: 6px; margin: 12px 0; overflow: hidden; border-radius: 99px; background: #eef0f5; }
+    .workflow-progress > span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--primary), #8a28e4); }
+    .workflow-card-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .workflow-empty { padding: 22px; border: 1px dashed var(--border); border-radius: 12px; color: var(--muted); text-align: center; font-size: 13px; }
+    .edit-group { margin: 12px 0; border: 1px solid var(--border); border-radius: 10px; background: #fff; }
+    .edit-group > summary { padding: 11px 13px; color: var(--primary); font-size: 13px; font-weight: 800; cursor: pointer; }
+    .edit-group-content { padding: 0 13px 13px; }
+    @media (max-width: 900px) { .workflow-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 560px) { .workflow-card-head { flex-direction: column; } .workflow-card-actions > button { flex: 1; } }
 
     .alert-item { padding: 10px 12px; border-radius: 9px; border: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12.5px; margin-bottom: 8px; }
     .alert-item.expired { background: var(--danger-soft); border-color: #fecaca; }
@@ -578,11 +599,12 @@
       </div>
 
       <nav class="nav">
-        <button class="nav-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">📊 Dashboard <span class="nav-badge" id="navAlertBadge" style="display:none">0</span></button>
-        <button class="nav-btn" data-tab="match" onclick="switchTab('match')">⚡ Akıllı Eşleştirme</button>
-        <button class="nav-btn" data-tab="trips" onclick="switchTab('trips')">🧾 Seferler <span class="nav-badge" id="navTripBadge" style="background:#4d148c;border:1px solid #8b5cf6">0</span></button>
-        <button class="nav-btn" data-tab="vehicles" onclick="switchTab('vehicles')">🚛 Araç Havuzu</button>
-        <button class="nav-btn" data-tab="clients" onclick="switchTab('clients')">🏢 Müşteriler &amp; Fiyatlar</button>
+        <button class="nav-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">📊 Operasyon Özeti <span class="nav-badge" id="navAlertBadge" style="display:none">0</span></button>
+        <button class="nav-btn" data-tab="flow" onclick="switchTab('flow')">🧭 İş Akışım <span class="nav-badge" id="navFlowBadge" style="display:none">0</span></button>
+        <button class="nav-btn" data-tab="match" onclick="switchTab('match')">➕ Yeni Talep</button>
+        <button class="nav-btn" data-tab="trips" onclick="switchTab('trips')">🧾 İş Emirleri <span class="nav-badge" id="navTripBadge" style="background:#4d148c;border:1px solid #8b5cf6">0</span></button>
+        <button class="nav-btn" data-tab="vehicles" onclick="switchTab('vehicles')">🚛 Taşıyıcı &amp; Araç Havuzu</button>
+        <button class="nav-btn" data-tab="clients" onclick="switchTab('clients')">🏢 Müşteriler &amp; Hat Fiyatları</button>
         <details class="nav-backup-menu">
           <summary class="nav-btn">💾 Yedekleme</summary>
           <div class="nav-backup-panel">
@@ -605,7 +627,7 @@
           <button class="mobile-menu-btn" onclick="toggleSidebar()">☰</button>
           <button type="button" class="mobile-home-btn btn btn-outline" id="mobileHomeBtn" aria-label="Ana menüye dön" title="Ana menüye dön" onclick="showMobileHome()">⌂</button>
           <img class="mobile-brand-logo" id="mobileBrandLogo" src="kolay_yatay_logo.png" alt="Kolay Grup Lojistik" />
-          <h1 class="page-title" id="topbarTitle">Dashboard (Özet)</h1>
+          <h1 class="page-title" id="topbarTitle">Operasyon Özeti</h1>
         </div>
         <div class="topbar-actions">
           <button type="button" class="sync-pill" id="syncPill" title="Senkronizasyonu yeniden dene" onclick="retrySync()">🔒 Kilitli</button>
@@ -622,24 +644,24 @@
           </div>
             <button type="button" class="btn btn-accent launcher-new-trip" onclick="switchTab('match')">
               <svg class="launcher-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
-              Yeni Sefer
+              Yeni Taşıma Talebi
             </button>
           <div class="launcher-grid">
-            <button type="button" class="launcher-card tile-match" onclick="switchTab('match')">
+            <button type="button" class="launcher-card tile-match" onclick="switchTab('flow')">
                 <span class="launcher-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m13 2-3 8h7l-6 12 1-9H5l8-11Z" /></svg></span>
-              <strong>Akıllı Eşleştirme</strong>
+              <strong>İş Akışım</strong>
             </button>
             <button type="button" class="launcher-card tile-trips" onclick="switchTab('trips')">
                 <span class="launcher-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2" /><path d="M9 4V3h6v1M9 9h6M9 13h6M9 17h4" /></svg></span>
-              <strong>Seferler</strong>
+              <strong>İş Emirleri</strong>
             </button>
             <button type="button" class="launcher-card tile-vehicles" onclick="switchTab('vehicles')">
                 <span class="launcher-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h11v12H3zM14 10h4l3 3v5h-7z" /><circle cx="7.5" cy="18" r="2" /><circle cx="17.5" cy="18" r="2" /></svg></span>
-              <strong>Araç Havuzu</strong>
+              <strong>Taşıyıcı &amp; Araçlar</strong>
             </button>
             <button type="button" class="launcher-card tile-clients" onclick="switchTab('clients')">
                 <span class="launcher-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v16M2 21h20M8 7h2M13 7h1M8 11h2M13 11h1M10 21v-5h4v5" /></svg></span>
-              <strong>Müşteriler &amp; Fiyatlar</strong>
+              <strong>Müşteri &amp; Hat Fiyatları</strong>
             </button>
           </div>
             <button type="button" class="launcher-dashboard-btn" onclick="switchTab('dashboard')">
@@ -659,72 +681,77 @@
         </section>
 
         <section class="tab-pane active" id="tab-dashboard">
+          <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:linear-gradient(120deg,#fff,#f8f5ff);">
+            <div><strong style="color:var(--primary);font-size:14px;">Yeni bir taşıma mı geliyor?</strong><p class="form-hint" style="margin:4px 0 0;">Müşteriyi kaydedin → talebi oluşturun → İş Akışım size sıradaki işi söylesin.</p></div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;"><button class="btn btn-outline btn-sm" onclick="switchTab('clients')">1. Müşteri kaydet</button><button class="btn btn-accent btn-sm" onclick="switchTab('match')">2. Talep oluştur</button><button class="btn btn-primary btn-sm" onclick="switchTab('flow')">İş Akışım →</button></div>
+          </div>
           <div class="kpi-grid">
-            <div class="kpi-card"><span class="kpi-label">Aktif Araç</span><span class="kpi-value" id="kpiActiveVeh">—</span><span class="kpi-sub" id="kpiTotalVehSub">Giriş bekleniyor</span></div>
-            <div class="kpi-card danger"><span class="kpi-label">Evrak Uyarısı</span><span class="kpi-value" id="kpiDocWarn" style="color:var(--danger)">—</span><span class="kpi-sub">30 gün içi / süresi dolan</span></div>
-            <div class="kpi-card accent"><span class="kpi-label">Açık Sefer</span><span class="kpi-value" id="kpiOpenTrips">—</span><span class="kpi-sub">Evrak veya ödeme bekleyen</span></div>
-            <div class="kpi-card warn"><span class="kpi-label">Bekleyen Tahsilat</span><span class="kpi-value" id="kpiPendingCollect">—</span><span class="kpi-sub">KDV dahil, tevkifat sonrası</span></div>
-            <div class="kpi-card ok"><span class="kpi-label">Ofis Net Kârı</span><span class="kpi-value" id="kpiOfficeProfit" style="color:#047857">—</span><span class="kpi-sub">TİO ortak payı düşülmüş</span></div>
+            <div class="kpi-card"><span class="kpi-label">Teklif / Atama Bekleyen</span><span class="kpi-value" id="kpiNeedsAssignment">—</span><span class="kpi-sub">Onay veya taşıyıcı bekliyor</span></div>
+            <div class="kpi-card danger"><span class="kpi-label">Aktif Taşıma</span><span class="kpi-value" id="kpiInTransit">—</span><span class="kpi-sub">Yükleme ve yoldaki işler</span></div>
+            <div class="kpi-card accent"><span class="kpi-label">Teslim / Evrak Bekliyor</span><span class="kpi-value" id="kpiDeliveryDocs">—</span><span class="kpi-sub">Teslim kanıtı tamamlanacak</span></div>
+            <div class="kpi-card warn"><span class="kpi-label">Müşteri Alacağı</span><span class="kpi-value" id="kpiReceivable">—</span><span class="kpi-sub">Faturası kesilen ve ödenmeyen bakiye</span></div>
+            <div class="kpi-card ok"><span class="kpi-label">Taşıyıcı Bakiyesi</span><span class="kpi-value" id="kpiCarrierPayable">—</span><span class="kpi-sub">Fatura, avans ve ödemeye göre</span></div>
           </div>
 
           <div class="grid-2">
             <div class="card">
-              <div class="card-header"><div class="card-title"><span class="bar"></span> Otomatik Evrak Uyarıları</div></div>
+              <div class="card-header"><div class="card-title"><span class="bar"></span> Taşıyıcı / Araç Belge Uyarıları</div></div>
               <div id="dashDocAlerts"></div>
             </div>
             <div class="card">
-              <div class="card-header"><div class="card-title"><span class="bar"></span> Eksik Evraklı Açık Seferler</div></div>
+              <div class="card-header"><div class="card-title"><span class="bar"></span> Operasyonda Aksiyon Bekleyenler</div></div>
               <div id="dashTripAlerts"></div>
             </div>
           </div>
         </section>
 
-        <section class="tab-pane" id="tab-match">
-          <div class="grid-match">
-            <div class="card">
-              <div class="card-header"><div class="card-title"><span class="bar"></span> Yük &amp; Finans Hesaplayıcı</div></div>
-              <div class="form-grid-2">
-                <div class="field" style="grid-column:span 2"><label for="mClient">Müşteri</label><select id="mClient" onchange="onMatchInput()"></select></div>
-                <div class="field" style="grid-column:span 2"><label for="mRoute">Hat</label><input id="mRoute" list="routeDataList" value="Gaziantep - İstanbul" oninput="onMatchRouteChange()" /><datalist id="routeDataList"></datalist><div id="mRefHint" class="ref-hint" style="display:none;"></div></div>
-                <div class="field"><label for="mKasa">Kasa</label><select id="mKasa" onchange="onMatchInput()"><option>Tenteli 13.60</option><option>Kırkayak</option><option>Açık Kasa</option><option>Kapalı Kasa</option><option>Frigo</option></select></div>
-                <div class="field"><label for="mTonaj">Tonaj</label><input type="number" id="mTonaj" value="22" min="0" oninput="onMatchInput()" /></div>
-                <div class="field"><label for="mCustFreight">Müşteri Navlun</label><input type="number" id="mCustFreight" value="44000" min="0" step="500" oninput="onMatchInput()" /></div>
-                <div class="field"><label for="mDrvFreight">Şoför Navlun</label><input type="number" id="mDrvFreight" value="38000" min="0" step="500" oninput="onMatchInput()" /></div>
-                <div class="field"><label for="mAdvance">Avans</label><input type="number" id="mAdvance" value="10000" min="0" step="500" oninput="onMatchInput()" /></div>
-                <div class="field"><label for="mTioPct">TİO Payı (%)</label><input type="number" id="mTioPct" value="40" min="0" max="100" oninput="onMatchInput()" /></div>
-                <div class="field" style="grid-column:span 2"><label for="mCargoNote">Yükleme Notu</label><input id="mCargoNote" value="Yarın 09:00 | Paletli Halı" oninput="updateWaBoxes()" /></div>
-              </div>
-              <label class="checkbox-line" for="mTevkifat" style="margin-top:6px;"><input type="checkbox" id="mTevkifat" checked onchange="onMatchInput()" /> 2/10 KDV Tevkifatı</label>
-              <div class="fin-box" id="finSummary"></div>
+        <section class="tab-pane" id="tab-flow">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><span class="bar"></span> İşleri Sırayla Tamamla</div>
+              <button class="btn btn-accent btn-sm" onclick="switchTab('match')">+ Yeni Talep</button>
             </div>
+            <p class="form-hint">Her iş kartı, sıradaki tek görevi söyler. Bilgileri düzenleyin; hazır olduğunuzda “Bu adım tamam” düğmesine basın. Eksik bilgi varsa sistem neyin eksik olduğunu söyler.</p>
+            <div class="workflow-steps" aria-label="Taşıma operasyonunun adımları">
+              <div class="workflow-step"><strong>1. Müşteri ve talep</strong><span>Müşteriyi seçin, yük ve adres bilgilerini kaydedin.</span></div>
+              <div class="workflow-step"><strong>2. Araç ve fiyat</strong><span>Uygun taşıyıcıyı bulun, maliyet ve müşteri teklifini girin.</span></div>
+              <div class="workflow-step"><strong>3. Onay ve taşıma</strong><span>Müşteri onayını kaydedin, taşıyıcıyı kesinleştirin.</span></div>
+              <div class="workflow-step"><strong>4. Teslim ve ödeme</strong><span>Yükü takip edin, teslim kanıtı ve faturaları tamamlayın.</span></div>
+            </div>
+            <div class="workflow-list" id="workflowList"></div>
+          </div>
+        </section>
 
-            <div style="display:flex;flex-direction:column;gap:16px;">
-              <div class="card">
-                <div class="card-header"><div class="card-title"><span class="bar"></span> Araç Önerileri</div><span class="badge b-ok" id="matchCountBadge">0 Araç</span></div>
-                <div class="veh-list" id="matchVehicleList"></div>
+        <section class="tab-pane" id="tab-match">
+          <div class="card">
+              <div class="card-header"><div class="card-title"><span class="bar"></span> Yeni Taşıma Talebi</div><button class="btn btn-outline btn-sm" type="button" onclick="switchTab('clients')">+ Müşteri kaydet</button></div>
+              <p class="form-hint">Önce müşteriden gelen yük talebini kaydedin. Araç arama, teklif ve müşteri onayı sonraki adımlarda İş Akışım ekranında ilerler.</p>
+              <div class="form-grid-2">
+                <div class="field" style="grid-column:span 2"><label for="mClient">Müşteri</label><select id="mClient" required></select><span class="form-hint" id="mClientHint" style="margin-top:5px;"></span></div>
+                <div class="field" style="grid-column:span 2"><label for="mRoute">Nereden — nereye *</label><input id="mRoute" list="routeDataList" placeholder="Örn. Gaziantep — İstanbul" required oninput="onMatchRouteChange()" /><datalist id="routeDataList"></datalist><div id="mRefHint" class="ref-hint" style="display:none;"></div></div>
+                <div class="field"><label for="mPickupDate">Yükleme tarihi *</label><input type="date" id="mPickupDate" required /></div>
+                <div class="field"><label for="mDeliveryDate">İstenen teslim tarihi</label><input type="date" id="mDeliveryDate" /></div>
+                <div class="field"><label for="mCargoType">Yük / ürün cinsi *</label><input id="mCargoType" placeholder="Örn. paletli ürün" required /></div>
+                <div class="field"><label for="mKasa">İstenen araç tipi</label><select id="mKasa"><option>Tenteli 13.60</option><option>Kırkayak</option><option>Açık Kasa</option><option>Kapalı Kasa</option><option>Frigo</option></select></div>
+                <div class="field" style="grid-column:span 2"><label for="mPickupAddress">Yükleme adresi *</label><input id="mPickupAddress" placeholder="İl, ilçe, tesis / adres" required /></div>
+                <div class="field" style="grid-column:span 2"><label for="mDeliveryAddress">Teslim adresi *</label><input id="mDeliveryAddress" placeholder="İl, ilçe, tesis / adres" required /></div>
+                <div class="field"><label for="mTonaj">Yaklaşık ağırlık (ton)</label><input type="number" id="mTonaj" min="0" step="0.1" /></div>
+                <div class="field"><label for="mQuantity">Adet / palet</label><input id="mQuantity" placeholder="Örn. 24 palet" /></div>
+                <div class="field"><label for="mCustomerRef">Müşteri sipariş / referans no</label><input id="mCustomerRef" /></div>
+                <div class="field"><label for="mCargoHandling">Elleçleme / özel koşul</label><input id="mCargoHandling" placeholder="İstif, rampa, sıcaklık vb." /></div>
+                <div class="field" style="grid-column:span 2"><label for="mCargoNote">Müşteriden alınan ek not</label><input id="mCargoNote" placeholder="İrtibat kişisi, saat, bekleme şartı vb." /></div>
               </div>
-              <div class="card">
-                <div class="card-header"><div class="card-title"><span class="bar"></span> Aksiyonlar</div><span id="selectedVehTag" class="badge b-primary">Seçilmedi</span></div>
-                <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
-                  <button class="btn btn-accent" onclick="startTripFromMatch()">🚀 Sefer Başlat</button>
-                  <button class="btn btn-outline" onclick="copyText('waClientMsg')">📋 Teklif Kopyala</button>
-                  <button class="btn btn-ok" onclick="openWa('waClientMsg', false)">WA Teklif</button>
-                  <button class="btn btn-outline" onclick="copyText('waDriverMsg')">📋 Talimat Kopyala</button>
-                  <button class="btn btn-ok" onclick="openWa('waDriverMsg', true)">WA Şoför</button>
-                </div>
-                <div class="wa-box"><label for="waClientMsg" class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">Müşteri WhatsApp Teklif Mesajı</label><textarea id="waClientMsg" rows="5"></textarea></div>
-                <div class="wa-box"><label for="waDriverMsg" class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">Şoför WhatsApp Talimat Mesajı</label><textarea id="waDriverMsg" rows="5"></textarea></div>
-              </div>
-            </div>
+              <div style="display:flex;justify-content:flex-end;margin-top:14px;"><button class="btn btn-accent" type="button" onclick="startTripFromMatch()">Talebi Kaydet ve İş Akışına Geç →</button></div>
           </div>
         </section>
 
         <section class="tab-pane" id="tab-trips">
           <div class="card">
-            <div class="card-header"><div class="card-title"><span class="bar"></span> Seferler &amp; Mutabakat</div></div>
+            <div class="card-header"><div class="card-title"><span class="bar"></span> İş Emirleri, Operasyon ve Mutabakat</div></div>
+            <p class="form-hint">Durum operasyon aşamasını; evrak kontrolü, fatura ve ödemeler ise ayrı takip eder. Koşullu belgeler “Uygulanamaz” seçilebilir. Bu sürüm evrak durumunu kaydeder; dosya yükleme/depolama içermez.</p>
             <div class="table-wrap">
               <table>
-                <thead><tr><th>Sefer</th><th>Müşteri &amp; Hat</th><th>Plaka / Şoför</th><th>Navlun</th><th>TİO / Net</th><th>Durum</th><th>İşlem</th></tr></thead>
+                <thead><tr><th>İş emri</th><th>Müşteri &amp; yük / hat</th><th>Taşıyıcı / araç</th><th>Satış / maliyet</th><th>Tahmini marj</th><th>Operasyon aşaması</th><th>Evrak / işlemler</th></tr></thead>
                 <tbody id="tripsTableBody"></tbody>
               </table>
             </div>
@@ -740,19 +767,25 @@
               <div class="field"><label for="vDorse">Dorse Plaka</label><input id="vDorse" style="text-transform:uppercase" /></div>
               <div class="field"><label for="vKasa">Kasa</label><select id="vKasa"><option>Tenteli 13.60</option><option>Kırkayak</option><option>Açık Kasa</option><option>Kapalı Kasa</option><option>Frigo</option></select></div>
               <div class="field"><label for="vTonaj">Tonaj *</label><input type="number" id="vTonaj" required value="24" /></div>
-              <div class="field"><label for="vBelgeTuru">Belge</label><select id="vBelgeTuru"><option>K1</option><option>C2</option><option>L1</option></select></div>
-              <div class="field"><label for="vBelgeBitis">Belge Bitiş</label><input type="date" id="vBelgeBitis" /></div>
+              <div class="field"><label for="vCarrierName">Taşıyıcı firma</label><input id="vCarrierName" /></div>
+              <div class="field"><label for="vCarrierPhone">Taşıyıcı irtibat telefonu</label><input id="vCarrierPhone" /></div>
+              <div class="field"><label for="vBelgeTuru">Yetki / taşıma belgesi türü</label><select id="vBelgeTuru"><option>K1</option><option>C2</option><option>L1</option><option>Diğer / uygulanamaz</option></select></div>
+              <div class="field"><label for="vBelgeBitis">Yetki belgesi geçerlilik tarihi</label><input type="date" id="vBelgeBitis" /></div>
               <div class="field"><label for="vMuayeneBitis">Muayene Bitiş</label><input type="date" id="vMuayeneBitis" /></div>
-              <div class="field"><label for="vSigortaBitis">Sigorta Bitiş</label><input type="date" id="vSigortaBitis" /></div>
+              <div class="field"><label for="vSigortaBitis">Trafik sigortası bitişi</label><input type="date" id="vSigortaBitis" /></div>
+              <div class="field"><label for="vCargoInsuranceExpiry">Yük taşıma sigortası bitişi</label><input type="date" id="vCargoInsuranceExpiry" /></div>
               <div class="field"><label for="vSofor">Şoför *</label><input id="vSofor" required /></div>
-              <div class="field"><label for="vTelefon">Telefon *</label><input id="vTelefon" required /></div>
+              <div class="field"><label for="vTelefon">Şoför telefonu *</label><input id="vTelefon" required /></div>
+              <div class="field"><label for="vLicenseExpiry">Sürücü belgesi bitişi</label><input type="date" id="vLicenseExpiry" /></div>
+              <div class="field"><label for="vSrcExpiry">SRC geçerlilik tarihi</label><input type="date" id="vSrcExpiry" /></div>
+              <div class="field"><label for="vPsychotechExpiry">Psikoteknik geçerlilik tarihi</label><input type="date" id="vPsychotechExpiry" /></div>
               <div class="field"><label for="vPuan">Puan</label><select id="vPuan"><option value="5">5</option><option value="4" selected>4</option><option value="3">3</option><option value="2">2</option><option value="1">1</option></select></div>
               <div class="field"><label for="vDurum">Durum</label><select id="vDurum"><option>Aktif</option><option>Beklemede</option><option>Kara Liste</option></select></div>
               <div class="field col-span-2"><label for="vHatlar">Ana Hatlar</label><input id="vHatlar" /></div>
               <div class="field"><label for="vBosalmaYeri">Boşalma Yeri</label><input id="vBosalmaYeri" /></div>
               <div class="field"><label for="vBosalmaTarihi">Boşalma Tarihi</label><input type="date" id="vBosalmaTarihi" /></div>
               <div class="field col-span-3"><label for="vNotlar">Notlar</label><input id="vNotlar" /></div>
-              <div class="field" style="display:flex;align-items:flex-end;"><label class="checkbox-line" for="vSrc"><input type="checkbox" id="vSrc" checked /> SRC</label></div>
+              <div class="field" style="display:flex;align-items:flex-end;"><label class="checkbox-line" for="vSrc"><input type="checkbox" id="vSrc" /> SRC belgesi kontrol edildi</label></div>
               <div style="grid-column:1/-1;display:flex;justify-content:flex-end;"><button type="submit" class="btn btn-primary" id="vehSaveBtn">Kaydet</button></div>
             </form>
           </div>
@@ -776,7 +809,11 @@
                 <div class="field"><label for="cName">Firma *</label><input id="cName" required /></div>
                 <div class="field"><label for="cContact">Yetkili *</label><input id="cContact" required /></div>
                 <div class="field"><label for="cPhone">Telefon *</label><input id="cPhone" required /></div>
-                <div class="field"><label for="cTerm">Vade</label><input type="number" id="cTerm" value="30" /></div>
+                <div class="field"><label for="cTaxNo">Vergi no / TCKN</label><input id="cTaxNo" inputmode="numeric" /></div>
+                <div class="field"><label for="cTaxOffice">Vergi dairesi</label><input id="cTaxOffice" /></div>
+                <div class="field"><label for="cInvoiceEmail">Fatura e-postası</label><input id="cInvoiceEmail" type="email" /></div>
+                <div class="field"><label for="cTerm">Ödeme vadesi (gün)</label><input type="number" id="cTerm" value="30" min="0" /></div>
+                <div class="field" style="grid-column:span 2"><label for="cBillingAddress">Fatura adresi</label><input id="cBillingAddress" /></div>
                 <div class="field" style="grid-column:span 2"><label for="cRoutes">Hatlar</label><input id="cRoutes" /></div>
                 <div style="grid-column:span 2"><button class="btn btn-primary" type="submit">+ Müşteri</button></div>
               </form>
@@ -825,23 +862,69 @@
 
   <!-- SEFER DÜZENLEME MODALI -->
   <div class="modal-backdrop" id="tripEditModal">
-    <div class="modal-card" style="max-width:620px;">
+    <div class="modal-card" style="max-width:820px;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-        <strong style="color:var(--primary)">Sefer Düzenle</strong>
+        <strong style="color:var(--primary)">İş Emri / Operasyon Düzenle</strong>
         <button class="btn btn-outline btn-sm" onclick="closeTripEditModal()">✕</button>
       </div>
       <form id="tripEditForm" onsubmit="saveTripEdit(event)" class="form-grid">
         <input type="hidden" id="tEditId" />
-        <div class="field col-span-2"><label for="tEditRoute">Hat</label><input id="tEditRoute" required /></div>
-        <div class="field col-span-2"><label for="tEditClient">Müşteri</label><input id="tEditClient" required /></div>
-        <div class="field"><label for="tEditCustFreight">Müşteri Navlun</label><input type="number" id="tEditCustFreight" min="0" /></div>
-        <div class="field"><label for="tEditDrvFreight">Şoför Navlun</label><input type="number" id="tEditDrvFreight" min="0" /></div>
-        <div class="field"><label for="tEditAdvance">Avans</label><input type="number" id="tEditAdvance" min="0" /></div>
-        <div class="field"><label for="tEditTioPct">TİO Payı (%)</label><input type="number" id="tEditTioPct" min="0" max="100" /></div>
-        <label class="checkbox-line col-span-2" for="tEditTevkifat"><input type="checkbox" id="tEditTevkifat" /> 2/10 KDV Tevkifatı</label>
+        <p id="tEditGuidance" class="form-hint" style="grid-column:1/-1;margin:0;"></p>
+        <div class="field"><label>Şu anki adım</label><input id="tEditStatusLabel" readonly /><input type="hidden" id="tEditStatus" /></div>
+        <details class="edit-group" id="tEditRequestGroup" style="grid-column:1/-1;">
+          <summary>1. Müşteri talebi ve yük bilgileri</summary>
+          <div class="edit-group-content form-grid">
+            <div class="field"><label for="tEditClient">Müşteri</label><input id="tEditClient" required /></div>
+            <div class="field col-span-2"><label for="tEditRoute">Hat</label><input id="tEditRoute" required /></div>
+            <div class="field"><label for="tEditPickupDate">Yükleme tarihi</label><input type="date" id="tEditPickupDate" /></div>
+            <div class="field"><label for="tEditDeliveryDate">İstenen teslim tarihi</label><input type="date" id="tEditDeliveryDate" /></div>
+            <div class="field"><label for="tEditCargoType">Yük / ürün cinsi</label><input id="tEditCargoType" /></div>
+            <div class="field"><label for="tEditQuantity">Adet / palet</label><input id="tEditQuantity" /></div>
+            <div class="field"><label for="tEditTonaj">Ağırlık (ton)</label><input type="number" id="tEditTonaj" min="0" step="0.1" /></div>
+            <div class="field"><label for="tEditCustomerRef">Müşteri sipariş / referans no</label><input id="tEditCustomerRef" /></div>
+            <div class="field col-span-2"><label for="tEditPickupAddress">Yükleme adresi</label><input id="tEditPickupAddress" /></div>
+            <div class="field col-span-2"><label for="tEditDeliveryAddress">Teslim adresi</label><input id="tEditDeliveryAddress" /></div>
+            <div class="field col-span-2"><label for="tEditCargoHandling">Elleçleme / özel koşul</label><input id="tEditCargoHandling" /></div>
+          </div>
+        </details>
+        <details class="edit-group" id="tEditTransportGroup" style="grid-column:1/-1;">
+          <summary>2. Taşıyıcı, araç ve teklif fiyatları</summary>
+          <div class="edit-group-content form-grid">
+            <div class="field col-span-2"><label for="tEditVehicle">Araç adayı / atanmış araç</label><select id="tEditVehicle"></select></div>
+            <div class="field"><label for="tEditCustFreight">Müşteri teklif fiyatı</label><input type="number" id="tEditCustFreight" min="0" /></div>
+            <div class="field"><label for="tEditDrvFreight">Taşıyıcı maliyeti</label><input type="number" id="tEditDrvFreight" min="0" /></div>
+            <div class="field"><label for="tEditAdvance">Taşıyıcı avansı</label><input type="number" id="tEditAdvance" min="0" /></div>
+            <div class="field"><label for="tEditExtraCost">Tahmini / gerçekleşen ek masraf</label><input type="number" id="tEditExtraCost" min="0" /></div>
+          </div>
+        </details>
+        <details class="edit-group" id="tEditDocsGroup" style="grid-column:1/-1;">
+          <summary>3. Evrak, yükleme ve teslim takibi</summary>
+          <div class="edit-group-content form-grid">
+            <div class="field"><label for="tEditDispatchDoc">Sevk belgesi</label><select id="tEditDispatchDoc"></select></div>
+            <div class="field"><label for="tEditDeliveryProof">Teslim kanıtı</label><select id="tEditDeliveryProof"></select></div>
+            <div class="field"><label for="tEditCustomerInvoiceDoc">Müşteri faturası</label><select id="tEditCustomerInvoiceDoc"></select></div>
+            <div class="field"><label for="tEditCarrierInvoiceDoc">Taşıyıcı faturası</label><select id="tEditCarrierInvoiceDoc"></select></div>
+            <div class="field"><label for="tEditExpenseDocs">Masraf belgeleri</label><select id="tEditExpenseDocs"></select></div>
+            <div class="field col-span-3"><label>Bu sefere ait dosyalar (PDF, JPG veya PNG; dosya başına en fazla 10 MB)</label><div id="tEditDocumentUploads"></div></div>
+            <div class="field col-span-3"><label for="tEditOpsNote">Operasyon / gecikme / hasar notu</label><textarea id="tEditOpsNote" rows="2"></textarea></div>
+          </div>
+        </details>
+        <details class="edit-group" id="tEditFinanceGroup" style="grid-column:1/-1;">
+          <summary>4. Fatura, tahsilat ve taşıyıcı ödemesi</summary>
+          <div class="edit-group-content form-grid">
+            <div class="field"><label for="tEditCustInvoiceTotal">Müşteri fatura toplamı</label><input type="number" id="tEditCustInvoiceTotal" min="0" /></div>
+            <div class="field"><label for="tEditCustPaidAmount">Müşteriden tahsil edilen</label><input type="number" id="tEditCustPaidAmount" min="0" /></div>
+            <div class="field"><label for="tEditDrvInvoiceTotal">Taşıyıcı fatura toplamı</label><input type="number" id="tEditDrvInvoiceTotal" min="0" /></div>
+            <div class="field"><label for="tEditDrvPaidAmount">Taşıyıcıya ödenen (avans hariç)</label><input type="number" id="tEditDrvPaidAmount" min="0" /></div>
+          </div>
+        </details>
+        <details class="edit-group" style="grid-column:1/-1;">
+          <summary>İşlem geçmişini gör</summary>
+          <div id="tEditHistory" class="edit-group-content form-hint" style="margin:0;"></div>
+        </details>
         <div style="grid-column:1/-1;display:flex;justify-content:flex-end;gap:8px;">
           <button type="button" class="btn btn-outline" onclick="closeTripEditModal()">İptal</button>
-          <button type="submit" class="btn btn-primary">Kaydet</button>
+          <button type="submit" class="btn btn-primary">Bilgileri kaydet</button>
         </div>
       </form>
     </div>
@@ -867,12 +950,14 @@
   <script>
     const KEY = 'tio_operasyon_v2';
     const SB_CFG_KEY = 'tio_supabase_cfg_v1';
+    const TRIP_FILE_BUCKET = 'trip-documents';
+    const MAX_TRIP_FILE_BYTES = 10 * 1024 * 1024;
+    const ALLOWED_TRIP_FILE_TYPES = ['application/pdf', 'image/jpeg', 'image/png'];
     const DEFAULT_SB_URL = 'https://guafaehrsodexdlfolvf.supabase.co';
     // Buraya Supabase -> Project Settings -> API kısmındaki publishable/anon key'i yazın:
     const DEFAULT_SB_KEY = 'sb_publishable_fbEkdeBgU33xfebsCKd3GQ_vhAty6Jz';
 
     let state = { vehicles: [], clients: [], refPrices: [], trips: [], seq: 3 };
-    let selectedVehId = null;
     let sbClient = null;
     let sbClientConfig = null;
     let sbSession = null;
@@ -882,12 +967,61 @@
     let syncAgain = false;
 
     const TITLES = {
-      dashboard: 'Dashboard (Özet)',
-      match: 'Akıllı Eşleştirme',
-      trips: 'Seferler & Mutabakat',
-      vehicles: 'Araç Havuzu',
-      clients: 'Müşteriler & Fiyatlar'
+      dashboard: 'Operasyon Özeti',
+      flow: 'İş Akışım',
+      match: 'Yeni Talep / Eşleştirme',
+      trips: 'İş Emirleri ve Operasyon',
+      vehicles: 'Taşıyıcı & Araç Havuzu',
+      clients: 'Müşteriler & Hat Fiyatları'
     };
+    const TRIP_STATUSES = [
+      { id: 'request_received', label: 'Talep Alındı' },
+      { id: 'carrier_search', label: 'Araç / Taşıyıcı Aranıyor' },
+      { id: 'quote_sent', label: 'Teklif Paylaşıldı' },
+      { id: 'customer_approved', label: 'Müşteri Onayladı' },
+      { id: 'carrier_assigned', label: 'Taşıyıcı Atandı' },
+      { id: 'documents_checked', label: 'Evrak Kontrolü' },
+      { id: 'loading', label: 'Yükleme Bekliyor' },
+      { id: 'loaded', label: 'Yüklendi' },
+      { id: 'in_transit', label: 'Yolda' },
+      { id: 'delivered_pending_docs', label: 'Teslim — Kanıt Bekliyor' },
+      { id: 'delivered', label: 'Teslim Edildi' },
+      { id: 'invoiced', label: 'Faturalandı' },
+      { id: 'settlement', label: 'Ödeme / Mutabakat' },
+      { id: 'closed', label: 'Kapandı' }
+    ];
+    const NEXT_TRIP_STATUS = {
+      request_received: 'carrier_search',
+      carrier_search: 'quote_sent',
+      quote_sent: 'customer_approved',
+      customer_approved: 'carrier_assigned',
+      carrier_assigned: 'documents_checked',
+      documents_checked: 'loading',
+      loading: 'loaded',
+      loaded: 'in_transit',
+      in_transit: 'delivered_pending_docs',
+      delivered_pending_docs: 'delivered',
+      delivered: 'invoiced',
+      invoiced: 'settlement',
+      settlement: 'closed'
+    };
+    const FLOW_STAGES = [
+      { label: 'Talep', statuses: ['request_received'] },
+      { label: 'Araç bul', statuses: ['carrier_search'] },
+      { label: 'Teklif', statuses: ['quote_sent'] },
+      { label: 'Müşteri onayı', statuses: ['customer_approved'] },
+      { label: 'Taşıyıcı ata', statuses: ['carrier_assigned'] },
+      { label: 'Yükle ve takip et', statuses: ['documents_checked', 'loading', 'loaded', 'in_transit'] },
+      { label: 'Teslim kanıtı', statuses: ['delivered_pending_docs', 'delivered'] },
+      { label: 'Fatura ve tahsilat', statuses: ['invoiced', 'settlement', 'closed'] }
+    ];
+    const TRIP_DOCS = [
+      { id: 'dispatch', label: 'Sevk belgesi', legacy: 'eIrsaliye' },
+      { id: 'delivery', label: 'Teslim kanıtı', legacy: 'teslimTutanagi' },
+      { id: 'customerInvoice', label: 'Müşteri faturası' },
+      { id: 'carrierInvoice', label: 'Taşıyıcı faturası' },
+      { id: 'expenses', label: 'Masraf belgeleri' }
+    ];
 
     function todayStr() { return new Date().toISOString().split('T')[0]; }
     function money(n) { return (Number(n) || 0).toLocaleString('tr-TR', { maximumFractionDigits: 0 }) + ' ₺'; }
@@ -972,13 +1106,11 @@
     }
 
     function clearSensitiveView() {
-      ['kpiActiveVeh', 'kpiDocWarn', 'kpiOpenTrips', 'kpiPendingCollect', 'kpiOfficeProfit'].forEach(id => {
+      ['kpiNeedsAssignment', 'kpiInTransit', 'kpiDeliveryDocs', 'kpiReceivable', 'kpiCarrierPayable'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.textContent = '—';
       });
-      const sub = document.getElementById('kpiTotalVehSub');
-      if (sub) sub.textContent = 'Giriş bekleniyor';
-      ['dashDocAlerts', 'dashTripAlerts', 'tripsTableBody', 'vehiclesTableBody', 'clientsTableBody', 'refTableBody', 'matchVehicleList', 'finSummary'].forEach(id => {
+      ['dashDocAlerts', 'dashTripAlerts', 'workflowList', 'tripsTableBody', 'vehiclesTableBody', 'clientsTableBody', 'refTableBody'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.innerHTML = '';
       });
@@ -1217,17 +1349,96 @@
       }
     }
 
-    function calcFin(cust, drv, adv, tioPct, useTev) {
-      const gross = cust - drv;
-      const safePct = Math.min(100, Math.max(0, tioPct));
-      const tioShare = gross > 0 ? gross * (safePct / 100) : 0;
-      const officeNet = gross - tioShare;
-      const kdv = cust * 0.20;
-      const tev = useTev ? kdv * 0.20 : 0;
-      const invoiceTotal = cust + kdv;
-      const custTotal = invoiceTotal - tev;
-      const drvRemain = drv - adv;
-      return { gross, tioShare, officeNet, kdv, tev, invoiceTotal, custTotal, drvRemain };
+    function calcFin(cust, drv, adv, extra) {
+      const sales = Number(cust) || 0;
+      const carrierCost = Number(drv) || 0;
+      const advance = Number(adv) || 0;
+      const otherCosts = Number(extra) || 0;
+      return {
+        grossMargin: sales - carrierCost - otherCosts,
+        carrierBalance: Math.max(0, carrierCost - advance),
+        otherCosts
+      };
+    }
+
+    function getTripStatus(trip) {
+      if (trip.cancelledAt) return 'cancelled';
+      if (TRIP_STATUSES.some(status => status.id === trip.status)) return trip.status;
+      if (trip.teslimTutanagi && trip.custPaid && trip.drvPaid) return 'closed';
+      if (trip.teslimTutanagi) return 'delivered';
+      if (trip.eIrsaliye) return 'in_transit';
+      if (trip.plate && trip.plate !== 'Atama bekliyor' && trip.plate !== '-') return 'carrier_assigned';
+      return 'request_received';
+    }
+
+    function getTripDocuments(trip) {
+      const saved = trip.documents && typeof trip.documents === 'object' ? trip.documents : {};
+      const documents = {};
+      for (const doc of TRIP_DOCS) {
+        const legacyReceived = doc.legacy && trip[doc.legacy] === true;
+        const value = saved[doc.id];
+        documents[doc.id] = ['pending', 'received', 'not_applicable'].includes(value)
+          ? value
+          : legacyReceived ? 'received' : doc.id === 'expenses' ? 'not_applicable' : 'pending';
+      }
+      return documents;
+    }
+
+    function getRelevantTripDocs(trip) {
+      const status = getTripStatus(trip);
+      const stageDocs = {
+        documents_checked: ['dispatch'],
+        loading: ['dispatch'],
+        loaded: ['dispatch'],
+        in_transit: ['dispatch'],
+        delivered_pending_docs: ['delivery'],
+        delivered: ['delivery', 'customerInvoice', 'carrierInvoice', 'expenses'],
+        invoiced: ['customerInvoice', 'carrierInvoice', 'expenses'],
+        settlement: ['customerInvoice', 'carrierInvoice', 'expenses']
+      };
+      return (stageDocs[status] || []).map(id => ({
+        ...TRIP_DOCS.find(doc => doc.id === id),
+        status: getTripDocuments(trip)[id]
+      }));
+    }
+
+    function tripHistoryLabel(status) {
+      const knownStatus = TRIP_STATUSES.find(item => item.id === status);
+      if (knownStatus) return knownStatus.label;
+      return ({
+        cancelled: 'İptal edildi',
+        reopened: 'Yeniden açıldı',
+        vehicle_assigned: 'Taşıyıcı/araç atandı',
+        vehicle_unassigned: 'Taşıyıcı/araç kaldırıldı',
+        documents_updated: 'Evrak durumları güncellendi'
+      })[status] || status || 'Durum güncellendi';
+    }
+
+    function getTripFinancials(trip) {
+      const isCurrentRecord = TRIP_STATUSES.some(status => status.id === trip.status);
+      const customerDue = trip.customerInvoiceTotal !== undefined && trip.customerInvoiceTotal !== null && trip.customerInvoiceTotal !== '' && Number.isFinite(Number(trip.customerInvoiceTotal))
+        ? Number(trip.customerInvoiceTotal)
+        : isCurrentRecord ? 0 : Number(trip.custFreight) || 0;
+      const carrierDue = trip.carrierInvoiceTotal !== undefined && trip.carrierInvoiceTotal !== null && trip.carrierInvoiceTotal !== '' && Number.isFinite(Number(trip.carrierInvoiceTotal))
+        ? Number(trip.carrierInvoiceTotal)
+        : isCurrentRecord ? 0 : Number(trip.drvFreight) || 0;
+      const customerPaid = trip.customerPaidAmount !== undefined
+        ? Number(trip.customerPaidAmount) || 0
+        : trip.custPaid ? customerDue : 0;
+      const carrierPaid = trip.carrierPaidAmount !== undefined
+        ? Number(trip.carrierPaidAmount) || 0
+        : trip.drvPaid ? Math.max(0, carrierDue - (Number(trip.advance) || 0)) : 0;
+      const advance = Number(trip.advance) || 0;
+      const extraCosts = Number(trip.extraCost) || 0;
+      return {
+        customerDue,
+        carrierDue,
+        customerPaid,
+        carrierPaid,
+        receivable: Math.max(0, customerDue - customerPaid),
+        carrierPayable: Math.max(0, carrierDue - advance - carrierPaid),
+        grossMargin: (Number(trip.custFreight) || 0) - (Number(trip.drvFreight) || 0) - extraCosts
+      };
     }
 
     function daysLeft(dateStr) {
@@ -1239,14 +1450,19 @@
 
     function getDocStatus(v) {
       const arr = [
-        { k: 'Belge', d: daysLeft(v.belgeBitis) },
+        { k: 'Yetki belgesi', d: daysLeft(v.belgeBitis) },
         { k: 'Muayene', d: daysLeft(v.muayeneBitis) },
-        { k: 'Sigorta', d: daysLeft(v.sigortaBitis) }
+        { k: 'Trafik sigortası', d: daysLeft(v.sigortaBitis) },
+        { k: 'Yük taşıma sigortası', d: daysLeft(v.cargoInsuranceExpiry) },
+        { k: 'Sürücü belgesi', d: daysLeft(v.licenseExpiry) },
+        { k: 'SRC', d: daysLeft(v.srcExpiry) },
+        { k: 'Psikoteknik', d: daysLeft(v.psychotechExpiry) }
       ].filter(x => x.d !== null);
       const exp = arr.filter(x => x.d < 0);
       if (exp.length) return { level: 'expired', label: `${exp[0].k} Süresi Doldu` };
       const soon = arr.filter(x => x.d <= 30);
       if (soon.length) return { level: 'soon', label: `${soon[0].k}: ${soon[0].d}g` };
+      if (!arr.length) return { level: 'soon', label: 'Belge tarihleri kontrol edilmedi' };
       return { level: 'ok', label: 'Güncel' };
     }
 
@@ -1301,48 +1517,68 @@
       if (!sbSession || !sbClient) { applyAuthLockUI(); return; }
       renderDashboard();
       populateMatchSelectors();
-      onMatchInput();
       renderTrips();
       renderVehicles();
       renderClients();
+      renderWorkflow();
     }
 
     function renderDashboard() {
-      const activeVehs = state.vehicles.filter(v => !v.archivedAt && v.durum === 'Aktif');
       const docAlerts = state.vehicles.filter(v => !v.archivedAt).map(v => ({ v, st: getDocStatus(v) })).filter(x => x.st.level !== 'ok');
       const activeTrips = state.trips.filter(t => !t.cancelledAt);
-      const openTrips = activeTrips.filter(t => !(t.uEtds && t.eIrsaliye && t.teslimTutanagi && t.custPaid && t.drvPaid));
-      const pendingCollect = activeTrips.filter(t => !t.custPaid).reduce((s, t) => s + calcFin(t.custFreight, t.drvFreight, t.advance, t.tioPct, t.tevkifat).custTotal, 0);
-      const officeProfit = activeTrips.reduce((s, t) => s + calcFin(t.custFreight, t.drvFreight, t.advance, t.tioPct, t.tevkifat).officeNet, 0);
+      const needsAssignment = activeTrips.filter(t => ['request_received', 'quote_sent', 'customer_approved', 'carrier_search'].includes(getTripStatus(t)));
+      const inTransit = activeTrips.filter(t => ['loading', 'loaded', 'in_transit'].includes(getTripStatus(t)));
+      const deliveryDocs = activeTrips.filter(t => {
+        const status = getTripStatus(t);
+        return status === 'delivered_pending_docs' || (status === 'delivered' && getTripDocuments(t).delivery === 'pending');
+      });
+      const receivable = activeTrips.reduce((sum, trip) => sum + getTripFinancials(trip).receivable, 0);
+      const carrierPayable = activeTrips.reduce((sum, trip) => sum + getTripFinancials(trip).carrierPayable, 0);
 
-      document.getElementById('kpiActiveVeh').textContent = activeVehs.length;
-      document.getElementById('kpiTotalVehSub').textContent = `Toplam ${state.vehicles.filter(v => !v.archivedAt).length} araç`;
-      document.getElementById('kpiDocWarn').textContent = docAlerts.length;
-      document.getElementById('kpiOpenTrips').textContent = openTrips.length;
-      document.getElementById('kpiPendingCollect').textContent = money(pendingCollect);
-      document.getElementById('kpiOfficeProfit').textContent = money(officeProfit);
+      document.getElementById('kpiNeedsAssignment').textContent = needsAssignment.length;
+      document.getElementById('kpiInTransit').textContent = inTransit.length;
+      document.getElementById('kpiDeliveryDocs').textContent = deliveryDocs.length;
+      document.getElementById('kpiReceivable').textContent = money(receivable);
+      document.getElementById('kpiCarrierPayable').textContent = money(carrierPayable);
 
       const ab = document.getElementById('navAlertBadge');
-      ab.textContent = docAlerts.length;
-      ab.style.display = docAlerts.length ? 'inline-block' : 'none';
+      const tripAlerts = activeTrips.filter(t => {
+        const status = getTripStatus(t);
+        const docs = getTripDocuments(t);
+        const needsDispatchDoc = ['carrier_assigned', 'documents_checked', 'loading', 'loaded', 'in_transit'].includes(status) && docs.dispatch === 'pending';
+        const needsDeliveryProof = ['delivered_pending_docs', 'delivered'].includes(status) && docs.delivery === 'pending';
+        return needsDispatchDoc || needsDeliveryProof;
+      });
+      ab.textContent = docAlerts.length + tripAlerts.length;
+      ab.style.display = docAlerts.length || tripAlerts.length ? 'inline-block' : 'none';
       document.getElementById('navTripBadge').textContent = activeTrips.length;
+      const flowBadge = document.getElementById('navFlowBadge');
+      const pendingActions = activeTrips.filter(trip => getTripStatus(trip) !== 'closed').length;
+      flowBadge.textContent = pendingActions;
+      flowBadge.style.display = pendingActions ? 'inline-block' : 'none';
 
       document.getElementById('dashDocAlerts').innerHTML = docAlerts.length
         ? docAlerts.map(({ v, st }) => `<div class="alert-item ${escapeHtml(st.level)}"><div><strong>${escapeHtml(v.cekiciPlaka)}</strong> — ${escapeHtml(v.soforAdi)} (${escapeHtml(st.label)})</div><span class="badge ${st.level === 'expired' ? 'b-danger' : 'b-warn'}">${escapeHtml(st.label)}</span></div>`).join('')
         : '<div style="font-size:12.5px;color:var(--muted);">Evrak uyarısı yok.</div>';
 
-      const missTrips = activeTrips.filter(t => !(t.uEtds && t.eIrsaliye && t.teslimTutanagi));
-      document.getElementById('dashTripAlerts').innerHTML = missTrips.length
-        ? missTrips.map(t => `<div class="alert-item soon"><div><strong>${escapeHtml(t.no)}</strong> • ${escapeHtml(t.clientName)} (${escapeHtml(t.plate)})</div><span class="badge b-danger">Eksik Evrak</span></div>`).join('')
-        : '<div style="font-size:12.5px;color:var(--muted);">Eksik evraklı sefer yok.</div>';
+      const actionableTrips = activeTrips.filter(t => getTripStatus(t) !== 'closed');
+      document.getElementById('dashTripAlerts').innerHTML = actionableTrips.length
+        ? actionableTrips.slice(0, 6).map(t => {
+          const [title] = workflowInstruction(getTripStatus(t));
+          return `<button type="button" class="alert-item soon" style="width:100%;text-align:left;cursor:pointer;font:inherit" onclick="switchTab('flow')"><span><strong>${escapeHtml(t.no)}</strong> • ${escapeHtml(t.clientName)}<br/><span style="font-size:11px;color:var(--muted)">${escapeHtml(t.route)}</span></span><span class="badge b-warn">Şimdi: ${escapeHtml(title)}</span></button>`;
+        }).join('')
+        : '<div style="font-size:12.5px;color:var(--muted);">Açık iş yok. Yeni bir talep oluşturarak başlayın.</div>';
     }
 
     function populateMatchSelectors() {
       const sel = document.getElementById('mClient');
       const cur = sel.value;
       const clients = state.clients.filter(c => !c.archivedAt);
-      sel.innerHTML = clients.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`).join('');
+      sel.innerHTML = '<option value="">Müşteri seçin</option>' + clients.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`).join('');
       if (cur && clients.some(c => c.id === cur)) sel.value = cur;
+      document.getElementById('mClientHint').textContent = clients.length
+        ? 'Listede yoksa önce “Müşteri kaydet” düğmesine basın.'
+        : 'Önce “Müşteri kaydet” düğmesine basıp müşteri kaydı oluşturun.';
       document.getElementById('routeDataList').innerHTML = state.refPrices.filter(r => !r.archivedAt).map(r => `<option value="${escapeHtml(r.route)}">`).join('');
     }
 
@@ -1353,101 +1589,475 @@
       const ref = state.refPrices.find(r => !r.archivedAt && String(r.route || '').toLowerCase() === val);
       if (ref) { hint.style.display = 'block'; hint.textContent = `Referans: ${money(ref.min)} – ${money(ref.max)}`; }
       else hint.style.display = 'none';
-      onMatchInput();
-    }
-
-    function onMatchInput() {
-      if (!sbSession || !sbClient) return;
-      const cust = Number(document.getElementById('mCustFreight').value) || 0;
-      const drv = Number(document.getElementById('mDrvFreight').value) || 0;
-      const adv = Number(document.getElementById('mAdvance').value) || 0;
-      const pct = Number(document.getElementById('mTioPct').value) || 0;
-      const tev = document.getElementById('mTevkifat').checked;
-      const f = calcFin(cust, drv, adv, pct, tev);
-      document.getElementById('finSummary').innerHTML = `
-        <div class="fin-row"><span>Brüt Kâr</span><strong>${money(f.gross)}</strong></div>
-        <div class="fin-row"><span>TİO Payı (%${pct})</span><strong>${money(f.tioShare)}</strong></div>
-        <div class="fin-row"><span>Fatura toplamı (KDV dahil)</span><strong>${money(f.invoiceTotal)}</strong></div>
-        <div class="fin-row"><span>Tevkif edilen KDV</span><strong>− ${money(f.tev)}</strong></div>
-        <div class="fin-row"><span>Müşteriden tahsil edilecek</span><strong>${money(f.custTotal)}</strong></div>
-        <div class="fin-row"><span>Şoföre Kalan</span><strong style="color:var(--accent)">${money(f.drvRemain)}</strong></div>
-        <div class="fin-row total"><span>OFİS NET KÂRI</span><span>${money(f.officeNet)}</span></div>
-      `;
-      renderMatchVehicles();
-      updateWaBoxes();
-    }
-
-    function renderMatchVehicles() {
-      const list = state.vehicles.filter(v => !v.archivedAt && v.durum === 'Aktif');
-      document.getElementById('matchCountBadge').textContent = `${list.length} Aktif Araç`;
-      if (!list.some(v => v.id === selectedVehId)) selectedVehId = list.length ? list[0].id : null;
-      document.getElementById('matchVehicleList').innerHTML = list.map(v => `
-        <div class="veh-card ${v.id === selectedVehId ? 'selected' : ''}" onclick="selectedVehId=${escapeHtml(JSON.stringify(v.id))};renderMatchVehicles();updateWaBoxes();">
-          <div><strong>${escapeHtml(v.cekiciPlaka)}</strong> — ${escapeHtml(v.soforAdi)}<br/><span style="font-size:11.5px;color:var(--muted)">${escapeHtml(v.kasaTipi)} • ${escapeHtml(v.tonaj)}T</span></div>
-          <div class="stars">${'★'.repeat(v.guvenPuani || 3)}</div>
-        </div>
-      `).join('');
-    }
-
-    function updateWaBoxes() {
-      const v = state.vehicles.find(x => x.id === selectedVehId);
-      const route = document.getElementById('mRoute').value;
-      const cust = Number(document.getElementById('mCustFreight').value) || 0;
-      const drv = Number(document.getElementById('mDrvFreight').value) || 0;
-      document.getElementById('selectedVehTag').textContent = v ? v.cekiciPlaka : 'Seçilmedi';
-      document.getElementById('waClientMsg').value = `${route} sevkiyat teklifi: ${money(cust)} + KDV.`;
-      document.getElementById('waDriverMsg').value = `${v ? v.cekiciPlaka : '[Plaka]'} — ${route} talimatı: ${money(drv)}.`;
-    }
-
-    function copyText(id) {
-      const el = document.getElementById(id);
-      if (navigator.clipboard && window.isSecureContext) {
-        navigator.clipboard.writeText(el.value).then(() => showToast('Kopyalandı.'));
-      } else {
-        el.select();
-        const copied = document.execCommand('copy');
-        showToast(copied ? 'Kopyalandı.' : 'Panoya kopyalanamadı.');
-      }
-    }
-
-    function openWa(id, toDriver) {
-      const text = encodeURIComponent(document.getElementById(id).value);
-      const v = state.vehicles.find(x => x.id === selectedVehId);
-      const phone = toDriver && v ? (v.telefon || '').replace(/\D/g, '') : '';
-      window.open(phone ? `https://wa.me/${phone}?text=${text}` : `https://wa.me/?text=${text}`, '_blank');
     }
 
     async function startTripFromMatch() {
-      const v = state.vehicles.find(x => x.id === selectedVehId);
-      if (!v) return showToast('Araç seçin.');
       const client = state.clients.find(c => c.id === document.getElementById('mClient').value);
+      const route = document.getElementById('mRoute').value.trim();
+      const requiredFields = [
+        ['mRoute', 'Taşıma hattı'],
+        ['mPickupDate', 'Yükleme tarihi'],
+        ['mCargoType', 'Yük / ürün cinsi'],
+        ['mPickupAddress', 'Yükleme adresi'],
+        ['mDeliveryAddress', 'Teslim adresi']
+      ];
+      if (!client) return showToast('Önce müşteri seçin. Listede yoksa “Müşteri kaydet” düğmesine basın.');
+      const missing = requiredFields.find(([id]) => !document.getElementById(id).value.trim());
+      if (missing) return showToast(`${missing[1]} bilgisini girin.`);
       const year = new Date().getFullYear();
       updateTripSequence();
+      const previousSeq = state.seq;
       const no = `SFR-${year}-${String(state.seq++).padStart(3, '0')}`;
+      const createdAt = new Date().toISOString();
       state.trips.unshift({
         id: 't_' + Date.now(), no, date: todayStr(),
-        clientName: client ? client.name : 'Müşteri',
-        route: document.getElementById('mRoute').value.trim(),
+        clientName: client.name,
+        route,
+        pickupDate: document.getElementById('mPickupDate').value,
+        deliveryDate: document.getElementById('mDeliveryDate').value,
+        pickupAddress: document.getElementById('mPickupAddress').value.trim(),
+        deliveryAddress: document.getElementById('mDeliveryAddress').value.trim(),
+        cargoType: document.getElementById('mCargoType').value.trim(),
+        quantity: document.getElementById('mQuantity').value.trim(),
+        customerRef: document.getElementById('mCustomerRef').value.trim(),
+        cargoHandling: document.getElementById('mCargoHandling').value.trim(),
+        opsNote: document.getElementById('mCargoNote').value.trim(),
         kasa: document.getElementById('mKasa').value,
         tonaj: Number(document.getElementById('mTonaj').value) || 0,
-        plate: v.cekiciPlaka, driverName: v.soforAdi, driverPhone: v.telefon,
-        custFreight: Number(document.getElementById('mCustFreight').value) || 0,
-        drvFreight: Number(document.getElementById('mDrvFreight').value) || 0,
-        advance: Number(document.getElementById('mAdvance').value) || 0,
-        tioPct: Number(document.getElementById('mTioPct').value) || 40,
-        tevkifat: document.getElementById('mTevkifat').checked,
-        uEtds: false, eIrsaliye: false, teslimTutanagi: false, custPaid: false, drvPaid: false
+        vehicleId: null,
+        plate: 'Atama bekliyor',
+        driverName: 'Atama bekliyor',
+        driverPhone: '',
+        custFreight: 0,
+        drvFreight: 0,
+        advance: 0,
+        extraCost: 0,
+        customerInvoiceTotal: null,
+        carrierInvoiceTotal: null,
+        customerPaidAmount: 0,
+        carrierPaidAmount: 0,
+        status: 'request_received',
+        documents: { dispatch: 'pending', delivery: 'pending', customerInvoice: 'pending', carrierInvoice: 'pending', expenses: 'not_applicable' },
+        statusHistory: [{ status: 'request_received', at: createdAt, userId: sbSession.user.id }],
+        assignmentHistory: []
       });
-      await saveAndSync();
-      switchTab('trips');
+      const result = await saveAndSync();
+      if (result === 'local-failed') {
+        state.trips.shift();
+        state.seq = previousSeq;
+        return;
+      }
+      document.getElementById('mClient').value = '';
+      ['mRoute', 'mPickupDate', 'mDeliveryDate', 'mCargoType', 'mPickupAddress', 'mDeliveryAddress', 'mTonaj', 'mQuantity', 'mCustomerRef', 'mCargoHandling', 'mCargoNote']
+        .forEach(id => { document.getElementById(id).value = ''; });
+      showToast('Talep kaydedildi. İş Akışım ekranında araç bulma adımıyla devam edin.');
+      switchTab('flow');
     }
 
-    async function toggleTripFlag(id, field) {
-      const t = state.trips.find(x => x.id === id);
-      if (!t || t.cancelledAt) return;
-      t[field] = !t[field];
-      await saveAndSync();
+    function tripStatusError(trip, status) {
+      const hasVehicle = Boolean(
+        trip.vehicleId ||
+        (trip.plate && trip.plate !== 'Atama bekliyor' && trip.plate !== '-')
+      );
+      const documents = getTripDocuments(trip);
+      const assignedVehicle = state.vehicles.find(vehicle => vehicle.id === trip.vehicleId) ||
+        state.vehicles.find(vehicle => vehicle.cekiciPlaka === trip.plate);
+      const currentStatus = getTripStatus(trip);
+      if (status === 'quote_sent' &&
+          (!trip.candidateVehicleId || !(Number(trip.drvFreight) > 0) || !(Number(trip.custFreight) > 0))) {
+        return 'Teklifi göndermeden önce taşıyıcı adayı, taşıyıcı maliyeti ve müşteri fiyatını kaydedin.';
+      }
+      if (['carrier_assigned', 'documents_checked', 'loading', 'loaded', 'in_transit', 'delivered_pending_docs', 'delivered'].includes(status) && !hasVehicle) {
+        return 'Bu aşama için önce taşıyıcı ve araç atayın.';
+      }
+      if (['documents_checked', 'loading', 'loaded', 'in_transit'].includes(status) &&
+          assignedVehicle && getDocStatus(assignedVehicle).level === 'expired') {
+        return 'Taşıyıcı/araç kaydında süresi dolmuş belge var; atama öncesi belge tarihlerini güncelleyin.';
+      }
+      if (['loaded', 'in_transit'].includes(status) && documents.dispatch === 'pending') {
+        return 'Yükleme/yola çıkış öncesi sevk belgesini “Alındı” veya “Uygulanamaz” olarak işaretleyin.';
+      }
+      if (['loaded', 'in_transit'].includes(status) && !['loading', 'loaded', 'in_transit'].includes(currentStatus)) {
+        return 'Önce yükleme aşamasını kaydedin.';
+      }
+      if (status === 'delivered_pending_docs' && !['loaded', 'in_transit', 'delivered_pending_docs'].includes(currentStatus)) {
+        return 'Teslimat aşamasından önce yükleme ve yola çıkış adımlarını kaydedin.';
+      }
+      if (status === 'delivered' && !['delivered_pending_docs', 'delivered'].includes(currentStatus)) {
+        return 'Teslimatı tamamlamadan önce seferi yolda veya teslimat kanıtı bekliyor aşamasına alın.';
+      }
+      if (status === 'delivered' && documents.delivery !== 'received') {
+        return 'Teslim kanıtı alınmadan tamamlandı seçilemez; önce teslim kanıtını kaydedin.';
+      }
+      if (status === 'invoiced' && ['customerInvoice', 'carrierInvoice'].some(id => documents[id] === 'pending')) {
+        return 'Faturalandı aşaması için müşteri ve taşıyıcı faturası durumlarını güncelleyin.';
+      }
+      if (status === 'invoiced' && (!Number(trip.customerInvoiceTotal) || !Number(trip.carrierInvoiceTotal))) {
+        return 'Faturalandı aşaması için iki faturanın gerçek toplam tutarlarını girin.';
+      }
+      if (status === 'invoiced' && !['delivered', 'invoiced', 'settlement'].includes(currentStatus)) {
+        return 'Faturalama aşamasına geçmeden önce teslimatı tamamlayın.';
+      }
+      if (status === 'settlement' && !['invoiced', 'settlement'].includes(currentStatus)) {
+        return 'Ödeme mutabakatına geçmeden önce faturaları tamamlayın.';
+      }
+      if (status === 'closed') {
+        const finance = getTripFinancials(trip);
+        const invoicesComplete = ['customerInvoice', 'carrierInvoice'].every(id => documents[id] !== 'pending');
+        if (currentStatus !== 'settlement' || documents.delivery !== 'received' || !invoicesComplete ||
+            (Number(trip.extraCost) > 0 && documents.expenses === 'pending') || finance.receivable > 0 || finance.carrierPayable > 0) {
+          return 'Kapatmak için teslim kanıtı, iki fatura durumu ve müşteri/taşıyıcı bakiyeleri tamamlanmalıdır.';
+        }
+      }
+      return '';
+    }
+
+    async function updateTripStatus(id, status) {
+      const trip = state.trips.find(item => item.id === id);
+      if (!trip || trip.cancelledAt || !TRIP_STATUSES.some(item => item.id === status)) return;
+      if (getTripStatus(trip) === status) return;
+      const currentStatus = getTripStatus(trip);
+      if (NEXT_TRIP_STATUS[currentStatus] !== status) {
+        return showToast('İş akışında sıradaki adımdan ilerleyin. Geriye dönmeniz gerekiyorsa operasyon sorumlusuna danışın.');
+      }
+      const previous = JSON.parse(JSON.stringify(trip));
+      const at = new Date().toISOString();
+      if (status === 'carrier_assigned') {
+        const vehicle = state.vehicles.find(item => item.id === trip.candidateVehicleId);
+        if (!vehicle) {
+          showToast('Önce araç havuzundan taşıyıcı seçin.');
+          openTripEditModal(trip.id);
+          return;
+        }
+        trip.vehicleId = vehicle.id;
+        trip.carrierName = vehicle.carrierName || '';
+        trip.plate = vehicle.cekiciPlaka;
+        trip.driverName = vehicle.soforAdi;
+        trip.driverPhone = vehicle.telefon;
+        trip.kasa = vehicle.kasaTipi;
+        trip.assignmentHistory = [...(Array.isArray(trip.assignmentHistory) ? trip.assignmentHistory : []), {
+          at, vehicleId: vehicle.id, plate: vehicle.cekiciPlaka, driverName: vehicle.soforAdi, userId: sbSession.user.id
+        }];
+      }
+      let approvalNote = '';
+      if (status === 'customer_approved') {
+        approvalNote = prompt('Müşteri onayı nasıl ve ne zaman alındı? (Örn. 28 Aralık telefon onayı)') || '';
+        if (!approvalNote.trim()) {
+          Object.keys(trip).forEach(key => delete trip[key]);
+          Object.assign(trip, previous);
+          return showToast('Müşteri onayı açıklamasını girin; boş bırakılamaz.');
+        }
+        trip.customerApprovalNote = approvalNote.trim();
+        trip.customerApprovedAt = at;
+      }
+      const error = tripStatusError(trip, status);
+      if (error) {
+        Object.keys(trip).forEach(key => delete trip[key]);
+        Object.assign(trip, previous);
+        showToast(error);
+        renderAll();
+        return;
+      }
+      trip.status = status;
+      trip.statusHistory = [...(Array.isArray(trip.statusHistory) ? trip.statusHistory : []), {
+        status, at, userId: sbSession.user.id, ...(approvalNote ? { reason: approvalNote.trim() } : {})
+      }];
+      const result = await saveAndSync();
+      if (result === 'local-failed') {
+        Object.keys(trip).forEach(key => delete trip[key]);
+        Object.assign(trip, previous);
+      }
       renderAll();
+      if (result === 'synced') showToast('Adım tamamlandı. Sıradaki iş listelendi.');
+      else if (result === 'queued') showToast('Adım yerelde kaydedildi; senkronizasyon bekliyor.');
+    }
+
+    async function advanceTripWorkflow(id) {
+      const trip = state.trips.find(item => item.id === id);
+      if (!trip || trip.cancelledAt) return;
+      const nextStatus = NEXT_TRIP_STATUS[getTripStatus(trip)];
+      if (!nextStatus) return showToast('Bu iş akışı tamamlanmış.');
+      if (nextStatus === 'quote_sent') {
+        const candidate = state.vehicles.find(item => item.id === trip.candidateVehicleId);
+        if (!candidate || !(Number(trip.drvFreight) > 0) || !(Number(trip.custFreight) > 0)) {
+          showToast('Tekliften önce taşıyıcı adayı seçin ve taşıyıcı maliyeti ile müşteriye verilecek fiyatı kaydedin.');
+          openTripEditModal(trip.id);
+          return;
+        }
+      }
+      if (nextStatus === 'delivered_pending_docs' &&
+          !confirm('Yükün teslim noktasına ulaştığını doğruladınız mı?')) return;
+      await updateTripStatus(id, nextStatus);
+    }
+
+    function workflowInstruction(status) {
+      const instructions = {
+        request_received: ['Talep kaydedildi', 'Talep bilgilerini son kez kontrol edin. Hazırsa “Bu adım tamam” düğmesiyle araç arama aşamasına geçin.'],
+        carrier_search: ['Araç ve fiyatı belirleyin', 'Aday aracı seçin; taşıyıcı maliyetini ve müşteriye teklif edeceğiniz fiyatı girip kaydedin.'],
+        quote_sent: ['Teklif müşteriye iletildi', 'Müşterinin cevabını bekleyin. Onay gelince “Bu adım tamam” düğmesine basıp onay kaynağını kaydedin.'],
+        customer_approved: ['Müşteri onayladı', 'Aday taşıyıcıyı kesinleştirip taşıma talimatını paylaşın. Sistem aracı bu adımda sefer üzerine atar.'],
+        carrier_assigned: ['Taşıyıcı kesinleşti', 'Araç ve sürücü bilgilerini, bu taşıma için gereken belgeleri kontrol edin.'],
+        documents_checked: ['Yükleme hazırlığı', 'Yükleme saatini ve son hazırlıkları taşıyıcıyla teyit edin.'],
+        loading: ['Yükleme yapılıyor', 'Yükün yüklendiğini ve sevk belgesinin durumunu kaydedin.'],
+        loaded: ['Yük araca alındı', 'Araç yola çıktığında adımı tamamlayın.'],
+        in_transit: ['Taşıma devam ediyor', 'Teslimat teyidi geldiğinde sonraki adıma geçin. Gecikme/olayları notlara yazın.'],
+        delivered_pending_docs: ['Teslim kanıtı bekleniyor', 'Teslim alan kişinin imzalı belgesini veya onayını alın ve evrak durumunu “Alındı” yapın.'],
+        delivered: ['Teslim tamamlandı', 'Müşteri ve taşıyıcı faturalarını kaydedin; belge durumlarını güncelleyin.'],
+        invoiced: ['Faturalar kaydedildi', 'Müşteriden tahsilatı ve taşıyıcıya yapılan ödemeyi girin. Avansı ayrıca kaydedin.'],
+        settlement: ['Ödeme mutabakatı', 'Kalan müşteri alacağı ve taşıyıcı bakiyesi sıfırlandığında işi kapatın.']
+      };
+      return instructions[status] || ['İşlem tamamlandı', 'Bu iş için açık adım kalmadı.'];
+    }
+
+    function renderWorkflow() {
+      const active = state.trips.filter(trip => !trip.cancelledAt && getTripStatus(trip) !== 'closed');
+      const list = document.getElementById('workflowList');
+      if (!active.length) {
+        list.innerHTML = `<div class="workflow-empty">Açık iş bulunmuyor. Önce müşteriyi kaydedin, ardından “Yeni Talep” ile başlayın.<div style="display:flex;justify-content:center;gap:8px;margin-top:12px;"><button class="btn btn-outline btn-sm" onclick="switchTab('clients')">Müşteri kaydet</button><button class="btn btn-accent btn-sm" onclick="switchTab('match')">Yeni talep oluştur</button></div></div>`;
+        return;
+      }
+      list.innerHTML = active.map(trip => {
+        const status = getTripStatus(trip);
+        const currentIndex = FLOW_STAGES.findIndex(stage => stage.statuses.includes(status));
+        const currentStage = TRIP_STATUSES.find(item => item.id === status);
+        const nextId = NEXT_TRIP_STATUS[status];
+        const nextStage = TRIP_STATUSES.find(item => item.id === nextId);
+        const [title, instruction] = workflowInstruction(status);
+        const completedSteps = Math.max(0, currentIndex);
+        const progress = Math.round((completedSteps / FLOW_STAGES.length) * 100);
+        return `<article class="workflow-card">
+          <div class="workflow-card-head">
+            <div><h3>${escapeHtml(trip.no)} · ${escapeHtml(trip.clientName)}</h3><p>${escapeHtml(trip.route)}${trip.cargoType ? ` · ${escapeHtml(trip.cargoType)}` : ''}</p></div>
+            <span class="badge b-primary">${escapeHtml(currentStage ? currentStage.label : 'İşlem')}</span>
+          </div>
+          <div class="workflow-progress" role="progressbar" aria-valuenow="${progress}" aria-valuemin="0" aria-valuemax="100" aria-label="İş akışı ilerlemesi"><span style="width:${progress}%"></span></div>
+          <p><strong style="color:var(--dark)">Şimdi yap:</strong> ${escapeHtml(title)} — ${escapeHtml(instruction)}</p>
+          <div class="workflow-card-actions" style="margin-top:12px;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="openTripEditModal(${escapeHtml(JSON.stringify(trip.id))})">Bilgileri aç</button>
+            ${nextStage ? `<button type="button" class="btn btn-primary btn-sm" onclick="advanceTripWorkflow(${escapeHtml(JSON.stringify(trip.id))})">Bu adım tamam · ${escapeHtml(nextStage.label)} →</button>` : '<span class="badge b-ok">Tamamlandı</span>'}
+          </div>
+        </article>`;
+      }).join('');
+    }
+
+    async function updateTripDocument(id, docId, value) {
+      const trip = state.trips.find(item => item.id === id);
+      if (!trip || trip.cancelledAt || !TRIP_DOCS.some(doc => doc.id === docId) ||
+          !['pending', 'received', 'not_applicable'].includes(value)) return;
+      const previousDocuments = trip.documents;
+      const previousDispatchFlag = trip.eIrsaliye;
+      const previousDeliveryFlag = trip.teslimTutanagi;
+      trip.documents = { ...getTripDocuments(trip), [docId]: value };
+      if (docId === 'dispatch') trip.eIrsaliye = value === 'received';
+      if (docId === 'delivery') trip.teslimTutanagi = value === 'received';
+      const result = await saveAndSync();
+      if (result === 'local-failed') {
+        if (previousDocuments === undefined) delete trip.documents;
+        else trip.documents = previousDocuments;
+        if (docId === 'dispatch') {
+          if (previousDispatchFlag === undefined) delete trip.eIrsaliye;
+          else trip.eIrsaliye = previousDispatchFlag;
+        }
+        if (docId === 'delivery') {
+          if (previousDeliveryFlag === undefined) delete trip.teslimTutanagi;
+          else trip.teslimTutanagi = previousDeliveryFlag;
+        }
+      }
+      renderAll();
+      if (result === 'synced') showToast('Evrak durumu güncellendi.');
+      else if (result === 'queued') showToast('Evrak durumu yerelde kaydedildi; senkronizasyon bekliyor.');
+    }
+
+    function tripDocumentPrefix(trip, docId) {
+      const tripKey = String(trip.id).replace(/[^a-zA-Z0-9_-]/g, '_');
+      return `${tripKey}/${docId}/`;
+    }
+
+    function getTripDocumentFiles(trip, docId) {
+      const files = trip.documentFiles && typeof trip.documentFiles === 'object'
+        ? trip.documentFiles[docId]
+        : [];
+      return Array.isArray(files)
+        ? files.filter(file => file && typeof file.path === 'string' && typeof file.name === 'string')
+        : [];
+    }
+
+    function renderTripDocumentFiles(trip) {
+      const container = document.getElementById('tEditDocumentUploads');
+      if (!container) return;
+      container.innerHTML = TRIP_DOCS.map(doc => {
+        const files = getTripDocumentFiles(trip, doc.id);
+        const fileRows = files.length
+          ? files.map((file, index) => `
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px 0;border-top:1px solid var(--border);">
+              <span style="font-size:12px;overflow-wrap:anywhere;">${escapeHtml(file.name)} <span class="muted">(${(Number(file.size) / 1024 / 1024).toFixed(2)} MB)</span></span>
+              <span style="display:flex;gap:6px;">
+                <button type="button" class="btn btn-outline btn-sm" onclick="openTripDocument(${escapeHtml(JSON.stringify(trip.id))}, '${doc.id}', ${index})">Aç</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="removeTripDocument(${escapeHtml(JSON.stringify(trip.id))}, '${doc.id}', ${index})">Sil</button>
+              </span>
+            </div>`).join('')
+          : '<div class="muted" style="font-size:12px;padding:5px 0;">Henüz dosya eklenmedi.</div>';
+        return `<div style="padding:8px 0;border-bottom:1px solid var(--border);">
+          <label for="tEditUpload-${doc.id}" style="display:block;margin-bottom:5px;">${escapeHtml(doc.label)}</label>
+          <input id="tEditUpload-${doc.id}" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" multiple onchange="uploadTripDocuments(${escapeHtml(JSON.stringify(trip.id))}, '${doc.id}', this)" />
+          ${fileRows}
+        </div>`;
+      }).join('');
+    }
+
+    async function uploadTripDocuments(tripId, docId, input) {
+      const trip = state.trips.find(item => item.id === tripId);
+      const files = Array.from(input.files || []);
+      if (!trip || !sbClient || !sbSession || !TRIP_DOCS.some(doc => doc.id === docId)) {
+        input.value = '';
+        return showToast('Dosya eklemek için yetkili Supabase oturumu gerekir.');
+      }
+      if (!files.length) return;
+      if (files.length > 10) {
+        input.value = '';
+        return showToast('Bir seferde en fazla 10 dosya seçin.');
+      }
+      if (!navigator.onLine || syncPending || isSyncing) {
+        input.value = '';
+        return showToast('Dosya eklemeden önce internet bağlantısını ve Supabase senkronizasyonunu kontrol edin.');
+      }
+      const invalid = files.find(file => !ALLOWED_TRIP_FILE_TYPES.includes(file.type) || file.size <= 0 || file.size > MAX_TRIP_FILE_BYTES);
+      if (invalid) {
+        input.value = '';
+        return showToast(`${invalid.name}: yalnızca PDF/JPG/PNG ve en fazla 10 MB dosya eklenebilir.`);
+      }
+      if (!window.crypto || typeof window.crypto.randomUUID !== 'function') {
+        input.value = '';
+        return showToast('Güvenli dosya adı üretilemedi. Sayfayı HTTPS üzerinden açıp yeniden deneyin.');
+      }
+
+      const previousGroups = trip.documentFiles;
+      const uploadedPaths = [];
+      input.disabled = true;
+      try {
+        const uploads = [];
+        for (const file of files) {
+          const path = `${tripDocumentPrefix(trip, docId)}${window.crypto.randomUUID()}`;
+          const { error } = await sbClient.storage.from(TRIP_FILE_BUCKET).upload(path, file, {
+            cacheControl: '3600',
+            contentType: file.type,
+            upsert: false
+          });
+          if (error) throw error;
+          uploadedPaths.push(path);
+          uploads.push({
+            path,
+            name: file.name,
+            size: file.size,
+            contentType: file.type,
+            uploadedAt: new Date().toISOString(),
+            uploadedBy: sbSession.user.id
+          });
+        }
+
+        trip.documentFiles = {
+          ...(trip.documentFiles && typeof trip.documentFiles === 'object' ? trip.documentFiles : {}),
+          [docId]: [...getTripDocumentFiles(trip, docId), ...uploads]
+        };
+        const result = await saveAndSync();
+        if (result !== 'synced') {
+          if (previousGroups === undefined) delete trip.documentFiles;
+          else trip.documentFiles = previousGroups;
+          localStorage.setItem(KEY, JSON.stringify(state));
+          const { error: cleanupError } = await sbClient.storage.from(TRIP_FILE_BUCKET).remove(uploadedPaths);
+          if (cleanupError) {
+            console.error('Senkronizasyon sonrası yüklenen dosyaların temizliği başarısız:', cleanupError);
+            showToast(`Kayıt senkronize olmadı ve yüklenen dosyalar temizlenemedi: ${cleanupError.message}`);
+          } else {
+            showToast('Dosyalar kaydedilemedi; yüklenen dosyalar kaldırıldı. Önce Supabase bağlantısını/senkronizasyonunu düzeltin.');
+          }
+          renderTripDocumentFiles(trip);
+          return;
+        }
+        uploadedPaths.length = 0;
+        renderTripDocumentFiles(trip);
+        showToast(`${uploads.length} dosya güvenli şekilde eklendi.`);
+      } catch (error) {
+        if (uploadedPaths.length) {
+          const { error: cleanupError } = await sbClient.storage.from(TRIP_FILE_BUCKET).remove(uploadedPaths);
+          if (cleanupError) {
+            console.error('Yükleme sonrası dosya temizliği başarısız:', cleanupError);
+            showToast(`Dosya işlemi başarısız: ${error.message || 'Bilinmeyen hata'}. Temizlenemeyen dosya yolları için Supabase Storage kontrol edilmeli.`);
+          } else {
+            showToast(`Dosya eklenemedi: ${error.message || 'Bilinmeyen hata'}`);
+          }
+        } else {
+          showToast(`Dosya eklenemedi: ${error.message || 'Bilinmeyen hata'}. Bucket ve Storage politikalarını kontrol edin.`);
+        }
+      } finally {
+        input.disabled = false;
+        input.value = '';
+      }
+    }
+
+    async function openTripDocument(tripId, docId, index) {
+      if (!sbClient || !sbSession) return showToast('Dosyayı açmak için yetkili Supabase oturumu gerekir.');
+      const trip = state.trips.find(item => item.id === tripId);
+      const file = trip && getTripDocumentFiles(trip, docId)[index];
+      if (!file || !file.path.startsWith(tripDocumentPrefix(trip, docId))) {
+        return showToast('Dosya kaydı geçersiz veya bulunamadı.');
+      }
+      const newWindow = window.open('about:blank', '_blank');
+      try {
+        const { data, error } = await sbClient.storage.from(TRIP_FILE_BUCKET).createSignedUrl(file.path, 60, { download: file.name });
+        if (error) throw error;
+        if (newWindow) {
+          newWindow.opener = null;
+          newWindow.location = data.signedUrl;
+        } else {
+          const link = document.createElement('a');
+          link.href = data.signedUrl;
+          link.download = file.name;
+          link.rel = 'noopener';
+          link.click();
+        }
+      } catch (error) {
+        if (newWindow) newWindow.close();
+        showToast(`Dosya açılamadı: ${error.message || 'Bilinmeyen hata'}`);
+      }
+    }
+
+    async function removeTripDocument(tripId, docId, index) {
+      if (!sbClient || !sbSession) return showToast('Dosya silmek için yetkili Supabase oturumu gerekir.');
+      const trip = state.trips.find(item => item.id === tripId);
+      const files = trip && getTripDocumentFiles(trip, docId);
+      const file = files && files[index];
+      if (!trip || !file || !file.path.startsWith(tripDocumentPrefix(trip, docId))) {
+        return showToast('Dosya kaydı geçersiz veya bulunamadı.');
+      }
+      if (!confirm(`“${file.name}” dosyasını kalıcı olarak silmek istiyor musunuz?`)) return;
+      if (!navigator.onLine || syncPending || isSyncing) {
+        return showToast('Dosya silmeden önce internet bağlantısını ve Supabase senkronizasyonunu kontrol edin.');
+      }
+
+      const previousGroups = trip.documentFiles;
+      const nextFiles = files.filter((_, fileIndex) => fileIndex !== index);
+      trip.documentFiles = { ...trip.documentFiles, [docId]: nextFiles };
+      if (!nextFiles.length) delete trip.documentFiles[docId];
+      const result = await saveAndSync();
+      if (result !== 'synced') {
+        trip.documentFiles = previousGroups;
+        localStorage.setItem(KEY, JSON.stringify(state));
+        renderTripDocumentFiles(trip);
+        return showToast('Dosya silinemedi; kaydın tutarlı kalması için dosya ve bağlantısı korundu. Senkronizasyonu düzeltip yeniden deneyin.');
+      }
+
+      const { error } = await sbClient.storage.from(TRIP_FILE_BUCKET).remove([file.path]);
+      if (error) {
+        trip.documentFiles = previousGroups;
+        const restoreResult = await saveAndSync();
+        renderTripDocumentFiles(trip);
+        return showToast(restoreResult === 'synced'
+          ? `Dosya silinemedi; bağlantısı geri yüklendi: ${error.message}`
+          : `Dosya silinemedi (${error.message}) ve bağlantı geri yüklemesi bekliyor; senkronizasyonu yeniden deneyin.`);
+      }
+      renderTripDocumentFiles(trip);
+      showToast('Dosya silindi.');
     }
 
     function editRefPrice(id) {
@@ -1476,6 +2086,10 @@
       document.getElementById('cName').value = client.name || '';
       document.getElementById('cContact').value = client.contact || '';
       document.getElementById('cPhone').value = client.phone || '';
+      document.getElementById('cTaxNo').value = client.taxNo || '';
+      document.getElementById('cTaxOffice').value = client.taxOffice || '';
+      document.getElementById('cInvoiceEmail').value = client.invoiceEmail || '';
+      document.getElementById('cBillingAddress').value = client.billingAddress || '';
       document.getElementById('cTerm').value = client.term || 0;
       document.getElementById('cRoutes').value = client.routes || '';
       document.getElementById('clientFormTitle').innerHTML = '<span class="bar"></span> Müşteri Düzenle';
@@ -1548,28 +2162,26 @@
 
     function renderTrips() {
       document.getElementById('tripsTableBody').innerHTML = state.trips.map(t => {
-        const f = calcFin(t.custFreight, t.drvFreight, t.advance, t.tioPct, t.tevkifat);
+        const finance = getTripFinancials(t);
+        const statusId = getTripStatus(t);
+        const status = TRIP_STATUSES.find(item => item.id === statusId);
+        const pendingDocs = getRelevantTripDocs(t).filter(doc => doc.status === 'pending').length;
+        const candidate = t.candidateVehicleId ? state.vehicles.find(v => v.id === t.candidateVehicleId) : null;
         const cancelled = Boolean(t.cancelledAt);
         const statusContent = cancelled
           ? `<span class="badge b-danger">İptal</span>${t.cancelReason ? `<br/><span style="font-size:11px;color:var(--muted)">${escapeHtml(t.cancelReason)}</span>` : ''}`
-          : `
-            <span class="toggle-pill ${t.uEtds ? 'on' : 'off'}" onclick="toggleTripFlag(${escapeHtml(JSON.stringify(t.id))},'uEtds')">U-ETDS</span>
-            <span class="toggle-pill ${t.eIrsaliye ? 'on' : 'off'}" onclick="toggleTripFlag(${escapeHtml(JSON.stringify(t.id))},'eIrsaliye')">İrsaliye</span>
-            <span class="toggle-pill ${t.teslimTutanagi ? 'on' : 'off'}" onclick="toggleTripFlag(${escapeHtml(JSON.stringify(t.id))},'teslimTutanagi')">Tutanak</span>
-            <span class="toggle-pill ${t.custPaid ? 'on' : 'off'}" onclick="toggleTripFlag(${escapeHtml(JSON.stringify(t.id))},'custPaid')">Müşteri Ödemesi</span>
-            <span class="toggle-pill ${t.drvPaid ? 'on' : 'off'}" onclick="toggleTripFlag(${escapeHtml(JSON.stringify(t.id))},'drvPaid')">Şoför</span>
-          `;
+          : `<span class="badge b-primary">${escapeHtml(status ? status.label : 'İşlem')}</span>`;
         return `<tr>
-          <td data-label="Sefer"><strong>${escapeHtml(t.no)}</strong>${cancelled ? '<br/><span class="badge b-danger">İptal</span>' : ''}<br/><span style="font-size:11px;color:var(--muted)">${escapeHtml(t.date)}</span></td>
-          <td data-label="Müşteri ve hat">${escapeHtml(t.clientName)}<br/><span style="font-size:11px;color:var(--muted)">${escapeHtml(t.route)}</span></td>
-          <td data-label="Araç ve şoför">${escapeHtml(t.plate)}<br/><span style="font-size:11px;color:var(--muted)">${escapeHtml(t.driverName)}</span></td>
-          <td data-label="Navlunlar">M: ${money(t.custFreight)}<br/>Ş: ${money(t.drvFreight)}</td>
-          <td data-label="TİO ve net">TİO: ${money(f.tioShare)}<br/><strong>Net: ${money(f.officeNet)}</strong></td>
-          <td data-label="Durum ve kontroller">${statusContent}</td>
-          <td data-label="İşlemler">${cancelled
+          <td data-label="İş emri"><strong>${escapeHtml(t.no)}</strong>${cancelled ? '<br/><span class="badge b-danger">İptal</span>' : ''}<br/><span style="font-size:11px;color:var(--muted)">${escapeHtml(t.date || '')}</span></td>
+          <td data-label="Müşteri ve yük">${escapeHtml(t.clientName)}<br/><span style="font-size:11px;color:var(--muted)">${escapeHtml(t.cargoType || t.kasa || 'Yük bilgisi girilmedi')} • ${escapeHtml(t.route)}</span></td>
+          <td data-label="Taşıyıcı ve araç">${t.vehicleId ? `${escapeHtml(t.carrierName || '')}<br/>` : ''}${escapeHtml(t.plate || 'Atama bekliyor')}<br/><span style="font-size:11px;color:var(--muted)">${escapeHtml(t.driverName || (candidate ? `Aday: ${candidate.carrierName || candidate.cekiciPlaka}` : ''))}</span></td>
+          <td data-label="Satış ve taşıyıcı maliyeti">Satış: ${money(t.custFreight)}<br/>Taşıyıcı: ${money(t.drvFreight)}</td>
+          <td data-label="Tahmini marj"><strong>${money(finance.grossMargin)}</strong><br/><span style="font-size:11px;color:var(--muted)">Alacak ${money(finance.receivable)}<br/>Taşıyıcı ${money(finance.carrierPayable)}</span></td>
+          <td data-label="Operasyon aşaması">${statusContent}${!cancelled && pendingDocs ? `<br/><span class="badge b-warn">${pendingDocs} evrak bekliyor</span>` : ''}${!cancelled ? `<br/><button type="button" class="btn btn-primary btn-sm" style="margin-top:5px" onclick="switchTab('flow')">Sıradaki işlem →</button>` : ''}</td>
+          <td data-label="Evrak ve işlemler">${cancelled
             ? `<button class="btn btn-outline btn-sm" onclick="reopenTrip(${escapeHtml(JSON.stringify(t.id))})">Yeniden Aç</button>`
             : `<button class="btn btn-outline btn-sm" onclick="openTripEditModal(${escapeHtml(JSON.stringify(t.id))})">Düzenle</button> <button class="btn btn-danger btn-sm" onclick="cancelTrip(${escapeHtml(JSON.stringify(t.id))})">İptal</button>`
-          } <button class="btn btn-primary btn-sm" onclick="openPrintModal(${escapeHtml(JSON.stringify(t.id))})">🖨️</button></td>
+          } <button class="btn btn-primary btn-sm" aria-label="İş emri yazdır" onclick="openPrintModal(${escapeHtml(JSON.stringify(t.id))})">🖨️</button></td>
         </tr>`;
       }).join('');
     }
@@ -1577,32 +2189,87 @@
     function openPrintModal(id) {
       const t = state.trips.find(x => x.id === id);
       if (!t) return;
-      const f = calcFin(t.custFreight, t.drvFreight, t.advance, t.tioPct, t.tevkifat);
+      const f = getTripFinancials(t);
+      const status = TRIP_STATUSES.find(item => item.id === getTripStatus(t));
       document.getElementById('printContent').innerHTML = `
         <div class="print-sheet">
-          <div class="print-header"><div><h2>SEFER FİŞİ</h2>${t.cancelledAt ? '<strong style="color:var(--danger)">İPTAL EDİLDİ</strong><br/>' : ''}<div>${escapeHtml(t.clientName)} — ${escapeHtml(t.route)}</div>${t.cancelReason ? `<div>İptal nedeni: ${escapeHtml(t.cancelReason)}</div>` : ''}</div><div><strong>${escapeHtml(t.no)}</strong><br/>${escapeHtml(t.date)}</div></div>
+          <div class="print-header"><div><h2>TAŞIMA İŞ EMRİ</h2>${t.cancelledAt ? '<strong style="color:var(--danger)">İPTAL EDİLDİ</strong><br/>' : ''}<div>${escapeHtml(t.clientName)} — ${escapeHtml(t.route)}</div><div>Aşama: ${escapeHtml(status ? status.label : 'İptal')}</div>${t.cancelReason ? `<div>İptal nedeni: ${escapeHtml(t.cancelReason)}</div>` : ''}</div><div><strong>${escapeHtml(t.no)}</strong><br/>Talep: ${escapeHtml(t.date || '')}</div></div>
           <div class="print-grid">
-            <div class="print-box"><strong>Plaka:</strong> ${escapeHtml(t.plate)}<br/><strong>Şoför:</strong> ${escapeHtml(t.driverName)}<br/><strong>Telefon:</strong> ${escapeHtml(t.driverPhone || '-')}</div>
-            <div class="print-box"><strong>Kasa:</strong> ${escapeHtml(t.kasa || '-')}<br/><strong>Tonaj:</strong> ${escapeHtml(t.tonaj || 0)} ton<br/><strong>Avans:</strong> ${escapeHtml(money(t.advance))}</div>
-            <div class="print-box"><strong>Müşteri navlunu:</strong> ${escapeHtml(money(t.custFreight))}<br/><strong>Şoför navlunu:</strong> ${escapeHtml(money(t.drvFreight))}<br/><strong>Fatura toplamı (KDV dahil):</strong> ${escapeHtml(money(f.invoiceTotal))}<br/><strong>Tevkif edilen KDV:</strong> − ${escapeHtml(money(f.tev))}<br/><strong>Müşteriden tahsil edilecek:</strong> ${escapeHtml(money(f.custTotal))}</div>
-            <div class="print-box"><strong>TİO payı:</strong> ${escapeHtml(money(f.tioShare))}<br/><strong>Ofis net:</strong> ${escapeHtml(money(f.officeNet))}<br/><strong>Şoföre kalan:</strong> ${escapeHtml(money(f.drvRemain))}</div>
+            <div class="print-box"><strong>Taşıyıcı / plaka:</strong> ${escapeHtml(t.plate || 'Atama bekliyor')}<br/><strong>Sürücü:</strong> ${escapeHtml(t.driverName || '-')}<br/><strong>Telefon:</strong> ${escapeHtml(t.driverPhone || '-')}</div>
+            <div class="print-box"><strong>Yük:</strong> ${escapeHtml(t.cargoType || '-')}<br/><strong>Miktar:</strong> ${escapeHtml(t.quantity || '-')}<br/><strong>Ağırlık:</strong> ${escapeHtml(t.tonaj || 0)} ton<br/><strong>Yükleme / teslim:</strong> ${escapeHtml(t.pickupDate || '-')} / ${escapeHtml(t.deliveryDate || '-')}<br/><strong>Yükleme adresi:</strong> ${escapeHtml(t.pickupAddress || '-')}<br/><strong>Teslim adresi:</strong> ${escapeHtml(t.deliveryAddress || '-')}<br/><strong>Müşteri referansı:</strong> ${escapeHtml(t.customerRef || '-')}<br/><strong>Özel koşul:</strong> ${escapeHtml(t.cargoHandling || '-')}</div>
+            <div class="print-box"><strong>Müşteri satış bedeli:</strong> ${escapeHtml(money(t.custFreight))}<br/><strong>Taşıyıcı maliyeti:</strong> ${escapeHtml(money(t.drvFreight))}<br/><strong>Ek masraf:</strong> ${escapeHtml(money(t.extraCost))}<br/><strong>Tahmini brüt marj:</strong> ${escapeHtml(money(f.grossMargin))}</div>
+            <div class="print-box"><strong>Müşteri alacağı:</strong> ${escapeHtml(money(f.receivable))}<br/><strong>Taşıyıcı bakiyesi:</strong> ${escapeHtml(money(f.carrierPayable))}<br/><strong>Operasyon notu:</strong> ${escapeHtml(t.opsNote || '-')}</div>
           </div>
         </div>`;
       document.getElementById('printModal').classList.add('open');
     }
     function closePrintModal() { document.getElementById('printModal').classList.remove('open'); }
 
+    function tripDocOptions(selected) {
+      return [
+        ['pending', 'Bekliyor'],
+        ['received', 'Alındı / doğrulandı'],
+        ['not_applicable', 'Uygulanamaz']
+      ].map(([value, label]) => `<option value="${value}" ${selected === value ? 'selected' : ''}>${label}</option>`).join('');
+    }
+
     function openTripEditModal(id) {
       const trip = state.trips.find(t => t.id === id);
       if (!trip) return;
+      const docs = getTripDocuments(trip);
+      const vehicleSelect = document.getElementById('tEditVehicle');
+      const currentStatus = getTripStatus(trip);
+      const [stepTitle, stepInstruction] = workflowInstruction(currentStatus);
+      document.getElementById('tEditGuidance').textContent = `Şimdi: ${stepTitle}. ${stepInstruction} Bu pencerede yalnızca ilgili bölüm(ler)i açıp bilgileri kaydedin.`;
+      document.getElementById('tEditRequestGroup').open = currentStatus === 'request_received';
+      document.getElementById('tEditTransportGroup').open = ['carrier_search', 'customer_approved'].includes(currentStatus);
+      document.getElementById('tEditDocsGroup').open = ['carrier_assigned', 'documents_checked', 'loading', 'loaded', 'in_transit', 'delivered_pending_docs', 'delivered'].includes(currentStatus);
+      document.getElementById('tEditFinanceGroup').open = ['delivered', 'invoiced', 'settlement'].includes(currentStatus);
+      vehicleSelect.innerHTML = `<option value="">Atama yok / taşıyıcı aranıyor</option>` +
+        state.vehicles.filter(v => !v.archivedAt || v.id === trip.vehicleId || v.id === trip.candidateVehicleId).map(v =>
+          `<option value="${escapeHtml(v.id)}">${escapeHtml(v.cekiciPlaka)} — ${escapeHtml(v.soforAdi)}</option>`
+        ).join('');
+      vehicleSelect.value = trip.vehicleId || trip.candidateVehicleId || (state.vehicles.find(v => v.cekiciPlaka === trip.plate)?.id || '');
+      document.getElementById('tEditStatus').value = currentStatus;
+      document.getElementById('tEditStatusLabel').value = TRIP_STATUSES.find(item => item.id === currentStatus)?.label || 'İptal';
+      document.getElementById('tEditDispatchDoc').innerHTML = tripDocOptions(docs.dispatch);
+      document.getElementById('tEditDeliveryProof').innerHTML = tripDocOptions(docs.delivery);
+      document.getElementById('tEditCustomerInvoiceDoc').innerHTML = tripDocOptions(docs.customerInvoice);
+      document.getElementById('tEditCarrierInvoiceDoc').innerHTML = tripDocOptions(docs.carrierInvoice);
+      document.getElementById('tEditExpenseDocs').innerHTML = tripDocOptions(docs.expenses);
+      renderTripDocumentFiles(trip);
       document.getElementById('tEditId').value = trip.id;
       document.getElementById('tEditRoute').value = trip.route || '';
       document.getElementById('tEditClient').value = trip.clientName || '';
+      document.getElementById('tEditPickupDate').value = trip.pickupDate || '';
+      document.getElementById('tEditDeliveryDate').value = trip.deliveryDate || '';
+      document.getElementById('tEditCargoType').value = trip.cargoType || '';
+      document.getElementById('tEditQuantity').value = trip.quantity || '';
+      document.getElementById('tEditPickupAddress').value = trip.pickupAddress || '';
+      document.getElementById('tEditDeliveryAddress').value = trip.deliveryAddress || '';
+      document.getElementById('tEditCustomerRef').value = trip.customerRef || '';
+      document.getElementById('tEditCargoHandling').value = trip.cargoHandling || '';
+      document.getElementById('tEditTonaj').value = trip.tonaj || 0;
       document.getElementById('tEditCustFreight').value = trip.custFreight || 0;
       document.getElementById('tEditDrvFreight').value = trip.drvFreight || 0;
       document.getElementById('tEditAdvance').value = trip.advance || 0;
-      document.getElementById('tEditTioPct').value = trip.tioPct ?? 40;
-      document.getElementById('tEditTevkifat').checked = Boolean(trip.tevkifat);
+      document.getElementById('tEditExtraCost').value = trip.extraCost || 0;
+      document.getElementById('tEditCustInvoiceTotal').value = trip.customerInvoiceTotal ?? '';
+      document.getElementById('tEditCustPaidAmount').value = getTripFinancials(trip).customerPaid;
+      document.getElementById('tEditDrvInvoiceTotal').value = trip.carrierInvoiceTotal ?? '';
+      document.getElementById('tEditDrvPaidAmount').value = getTripFinancials(trip).carrierPaid;
+      document.getElementById('tEditOpsNote').value = trip.opsNote || '';
+      const history = [
+        ...(Array.isArray(trip.statusHistory) ? trip.statusHistory : []),
+        ...(Array.isArray(trip.assignmentHistory) ? trip.assignmentHistory.map(item => ({
+          ...item,
+          status: item.vehicleId ? 'vehicle_assigned' : 'vehicle_unassigned',
+          detail: item.vehicleId ? `${item.plate || ''} ${item.driverName || ''}`.trim() : 'Taşıyıcı ataması kaldırıldı'
+        })) : [])
+      ].sort((a, b) => Date.parse(b.at || 0) - Date.parse(a.at || 0)).slice(0, 8);
+      document.getElementById('tEditHistory').innerHTML = history.length
+        ? history.map(item => `<div>${escapeHtml(item.at && Number.isFinite(Date.parse(item.at)) ? new Date(item.at).toLocaleString('tr-TR') : '-')} · <strong>${escapeHtml(tripHistoryLabel(item.status))}</strong>${item.detail ? ` — ${escapeHtml(item.detail)}` : ''}${item.reason ? ` — ${escapeHtml(item.reason)}` : ''}</div>`).join('')
+        : 'Henüz durum geçmişi yok.';
       document.getElementById('tripEditModal').classList.add('open');
     }
 
@@ -1612,18 +2279,116 @@
       event.preventDefault();
       const trip = state.trips.find(t => t.id === document.getElementById('tEditId').value);
       if (!trip) return;
-      const tioPct = Number(document.getElementById('tEditTioPct').value);
-      if (!Number.isFinite(tioPct) || tioPct < 0 || tioPct > 100) return showToast('TİO payı 0–100 arasında olmalıdır.');
+      const previous = JSON.parse(JSON.stringify(trip));
+      const vehicleId = document.getElementById('tEditVehicle').value;
+      const vehicle = state.vehicles.find(item => item.id === vehicleId);
+      const status = document.getElementById('tEditStatus').value;
       trip.route = document.getElementById('tEditRoute').value.trim();
       trip.clientName = document.getElementById('tEditClient').value.trim();
+      trip.pickupDate = document.getElementById('tEditPickupDate').value;
+      trip.deliveryDate = document.getElementById('tEditDeliveryDate').value;
+      trip.cargoType = document.getElementById('tEditCargoType').value.trim();
+      trip.quantity = document.getElementById('tEditQuantity').value.trim();
+      trip.pickupAddress = document.getElementById('tEditPickupAddress').value.trim();
+      trip.deliveryAddress = document.getElementById('tEditDeliveryAddress').value.trim();
+      trip.customerRef = document.getElementById('tEditCustomerRef').value.trim();
+      trip.cargoHandling = document.getElementById('tEditCargoHandling').value.trim();
+      trip.tonaj = Number(document.getElementById('tEditTonaj').value) || 0;
       trip.custFreight = Number(document.getElementById('tEditCustFreight').value) || 0;
       trip.drvFreight = Number(document.getElementById('tEditDrvFreight').value) || 0;
       trip.advance = Number(document.getElementById('tEditAdvance').value) || 0;
-      trip.tioPct = tioPct;
-      trip.tevkifat = document.getElementById('tEditTevkifat').checked;
+      trip.extraCost = Number(document.getElementById('tEditExtraCost').value) || 0;
+      trip.customerInvoiceTotal = document.getElementById('tEditCustInvoiceTotal').value === '' ? null : Number(document.getElementById('tEditCustInvoiceTotal').value);
+      trip.customerPaidAmount = Number(document.getElementById('tEditCustPaidAmount').value) || 0;
+      trip.carrierInvoiceTotal = document.getElementById('tEditDrvInvoiceTotal').value === '' ? null : Number(document.getElementById('tEditDrvInvoiceTotal').value);
+      trip.carrierPaidAmount = Number(document.getElementById('tEditDrvPaidAmount').value) || 0;
+      trip.opsNote = document.getElementById('tEditOpsNote').value.trim();
+      trip.documents = {
+        dispatch: document.getElementById('tEditDispatchDoc').value,
+        delivery: document.getElementById('tEditDeliveryProof').value,
+        customerInvoice: document.getElementById('tEditCustomerInvoiceDoc').value,
+        carrierInvoice: document.getElementById('tEditCarrierInvoiceDoc').value,
+        expenses: document.getElementById('tEditExpenseDocs').value
+      };
+      const assignmentStartsAt = TRIP_STATUSES.findIndex(item => item.id === 'carrier_assigned');
+      const currentStageIndex = TRIP_STATUSES.findIndex(item => item.id === status);
+      const shouldAssignVehicle = Boolean(vehicle && currentStageIndex >= assignmentStartsAt);
+      if (shouldAssignVehicle) {
+        trip.vehicleId = vehicle.id;
+        delete trip.candidateVehicleId;
+        trip.carrierName = vehicle.carrierName || '';
+        trip.plate = vehicle.cekiciPlaka;
+        trip.driverName = vehicle.soforAdi;
+        trip.driverPhone = vehicle.telefon;
+        trip.kasa = vehicle.kasaTipi;
+      } else {
+        trip.vehicleId = null;
+        trip.candidateVehicleId = vehicle ? vehicle.id : null;
+        trip.carrierName = '';
+        trip.plate = 'Atama bekliyor';
+        trip.driverName = 'Atama bekliyor';
+        trip.driverPhone = '';
+      }
+      if ([trip.custFreight, trip.drvFreight, trip.advance, trip.extraCost, trip.customerPaidAmount, trip.carrierPaidAmount, trip.tonaj].some(value => !Number.isFinite(value) || value < 0) ||
+          (trip.customerInvoiceTotal !== null && (!Number.isFinite(trip.customerInvoiceTotal) || trip.customerInvoiceTotal < 0)) ||
+          (trip.carrierInvoiceTotal !== null && (!Number.isFinite(trip.carrierInvoiceTotal) || trip.carrierInvoiceTotal < 0))) {
+        Object.keys(trip).forEach(key => delete trip[key]);
+        Object.assign(trip, previous);
+        return showToast('Fiyat, ödeme, masraf ve tonaj alanları sıfır veya daha büyük olmalıdır.');
+      }
+      const error = tripStatusError(trip, status);
+      if (error) {
+        Object.keys(trip).forEach(key => delete trip[key]);
+        Object.assign(trip, previous);
+        return showToast(error);
+      }
+      const previousStatus = getTripStatus(previous);
+      const at = new Date().toISOString();
+      trip.status = status;
+      if (!['request_received', 'quote_sent'].includes(status) && !trip.customerApprovedAt) trip.customerApprovedAt = at;
+      if (status !== previousStatus) {
+        trip.statusHistory = [...(Array.isArray(previous.statusHistory) ? previous.statusHistory : []), { status, at, userId: sbSession.user.id }];
+      }
+      const previousVehicleId = previous.vehicleId || state.vehicles.find(item => item.cekiciPlaka === previous.plate)?.id || null;
+      const nextVehicleId = shouldAssignVehicle ? vehicle.id : null;
+      if (previousVehicleId !== nextVehicleId) {
+        const assignmentEvent = nextVehicleId
+          ? { at, vehicleId: nextVehicleId, plate: vehicle.cekiciPlaka, driverName: vehicle.soforAdi, userId: sbSession.user.id }
+          : { at, vehicleId: null, plate: '', driverName: '', userId: sbSession.user.id };
+        trip.assignmentHistory = [...(Array.isArray(previous.assignmentHistory) ? previous.assignmentHistory : []), assignmentEvent];
+        trip.statusHistory = [...(Array.isArray(trip.statusHistory) ? trip.statusHistory : []), {
+          status: nextVehicleId ? 'vehicle_assigned' : 'vehicle_unassigned',
+          at,
+          detail: nextVehicleId ? `${vehicle.cekiciPlaka} ${vehicle.soforAdi}` : 'Taşıyıcı ataması kaldırıldı',
+          userId: sbSession.user.id
+        }];
+      }
+      const previousDocs = getTripDocuments(previous);
+      const changedDocs = TRIP_DOCS.filter(doc => previousDocs[doc.id] !== trip.documents[doc.id]);
+      if (changedDocs.length) {
+        trip.statusHistory = [...(Array.isArray(trip.statusHistory) ? trip.statusHistory : []), {
+          status: 'documents_updated',
+          at,
+          detail: changedDocs.map(doc => doc.label).join(', '),
+          userId: sbSession.user.id
+        }];
+      }
+      trip.eIrsaliye = trip.documents.dispatch === 'received';
+      trip.teslimTutanagi = trip.documents.delivery === 'received';
+      const finance = getTripFinancials(trip);
+      trip.custPaid = finance.receivable === 0;
+      trip.drvPaid = finance.carrierPayable === 0;
+      const result = await saveAndSync();
+      if (result === 'local-failed') {
+        Object.keys(trip).forEach(key => delete trip[key]);
+        Object.assign(trip, previous);
+        renderAll();
+        return;
+      }
       closeTripEditModal();
-      await saveAndSync();
       renderAll();
+      if (result === 'synced') showToast('İş emri, evrak ve mutabakat bilgileri kaydedildi.');
+      else if (result === 'queued') showToast('İş emri yerelde kaydedildi; senkronizasyon bekliyor.');
     }
 
     async function saveVehicle(e) {
@@ -1635,10 +2400,16 @@
         dorsePlaka: document.getElementById('vDorse').value.trim().toUpperCase(),
         kasaTipi: document.getElementById('vKasa').value,
         tonaj: Number(document.getElementById('vTonaj').value) || 0,
+        carrierName: document.getElementById('vCarrierName').value.trim(),
+        carrierPhone: document.getElementById('vCarrierPhone').value.trim(),
         belgeTuru: document.getElementById('vBelgeTuru').value,
         belgeBitis: document.getElementById('vBelgeBitis').value,
         muayeneBitis: document.getElementById('vMuayeneBitis').value,
         sigortaBitis: document.getElementById('vSigortaBitis').value,
+        cargoInsuranceExpiry: document.getElementById('vCargoInsuranceExpiry').value,
+        licenseExpiry: document.getElementById('vLicenseExpiry').value,
+        srcExpiry: document.getElementById('vSrcExpiry').value,
+        psychotechExpiry: document.getElementById('vPsychotechExpiry').value,
         soforAdi: document.getElementById('vSofor').value.trim(),
         telefon: document.getElementById('vTelefon').value.trim(),
         guvenPuani: Number(document.getElementById('vPuan').value) || 4,
@@ -1673,10 +2444,16 @@
       document.getElementById('vDorse').value = v.dorsePlaka || '';
       document.getElementById('vKasa').value = v.kasaTipi || 'Tenteli 13.60';
       document.getElementById('vTonaj').value = v.tonaj || 24;
+      document.getElementById('vCarrierName').value = v.carrierName || '';
+      document.getElementById('vCarrierPhone').value = v.carrierPhone || '';
       document.getElementById('vBelgeTuru').value = v.belgeTuru || 'K1';
       document.getElementById('vBelgeBitis').value = v.belgeBitis || '';
       document.getElementById('vMuayeneBitis').value = v.muayeneBitis || '';
       document.getElementById('vSigortaBitis').value = v.sigortaBitis || '';
+      document.getElementById('vCargoInsuranceExpiry').value = v.cargoInsuranceExpiry || '';
+      document.getElementById('vLicenseExpiry').value = v.licenseExpiry || '';
+      document.getElementById('vSrcExpiry').value = v.srcExpiry || '';
+      document.getElementById('vPsychotechExpiry').value = v.psychotechExpiry || '';
       document.getElementById('vSofor').value = v.soforAdi;
       document.getElementById('vTelefon').value = v.telefon;
       document.getElementById('vPuan').value = v.guvenPuani || 4;
@@ -1685,7 +2462,7 @@
       document.getElementById('vBosalmaYeri').value = v.bosalmaYeri || '';
       document.getElementById('vBosalmaTarihi').value = v.bosalmaTarihi || '';
       document.getElementById('vNotlar').value = v.notlar || '';
-      document.getElementById('vSrc').checked = v.srcOnay !== false;
+      document.getElementById('vSrc').checked = Boolean(v.srcOnay);
       document.getElementById('vehFormTitle').innerHTML = '<span class="bar"></span> Araç Düzenle';
       document.getElementById('vehSaveBtn').textContent = 'Güncelle';
       document.getElementById('vehCancelEdit').style.display = 'inline-flex';
@@ -1741,7 +2518,7 @@
       const archiveView = document.getElementById('vFilterArchive').value;
       const rows = state.vehicles.filter(v => recordMatchesView(v, archiveView) && (!fk || v.kasaTipi === fk) && (!fd || v.durum === fd) && (!q || `${v.cekiciPlaka} ${v.soforAdi}`.toLowerCase().includes(q)));
       document.getElementById('vehiclesTableBody').innerHTML = rows.map(v => `<tr>
-        <td><strong>${escapeHtml(v.cekiciPlaka)}</strong><br/><span style="font-size:11px">${escapeHtml(v.kasaTipi)}</span></td>
+        <td><strong>${escapeHtml(v.cekiciPlaka)}</strong><br/><span style="font-size:11px">${escapeHtml(v.carrierName || v.kasaTipi)}</span></td>
         <td>${escapeHtml(v.soforAdi)}<br/><span style="font-size:11px">${escapeHtml(v.telefon)}</span></td>
         <td><span class="badge ${getDocStatus(v).level === 'expired' ? 'b-danger' : getDocStatus(v).level === 'soon' ? 'b-warn' : 'b-ok'}">${escapeHtml(getDocStatus(v).label)}</span></td>
         <td>${escapeHtml(v.anaHatlar || '-')}</td>
@@ -1754,7 +2531,18 @@
     async function saveClient(e) {
       e.preventDefault();
       const editId = document.getElementById('cEditId').value;
-      const obj = { id: editId || 'c_' + Date.now(), name: document.getElementById('cName').value.trim(), contact: document.getElementById('cContact').value.trim(), phone: document.getElementById('cPhone').value.trim(), term: Number(document.getElementById('cTerm').value) || 0, routes: document.getElementById('cRoutes').value.trim() };
+      const obj = {
+        id: editId || 'c_' + Date.now(),
+        name: document.getElementById('cName').value.trim(),
+        contact: document.getElementById('cContact').value.trim(),
+        phone: document.getElementById('cPhone').value.trim(),
+        taxNo: document.getElementById('cTaxNo').value.trim(),
+        taxOffice: document.getElementById('cTaxOffice').value.trim(),
+        invoiceEmail: document.getElementById('cInvoiceEmail').value.trim(),
+        billingAddress: document.getElementById('cBillingAddress').value.trim(),
+        term: Number(document.getElementById('cTerm').value) || 0,
+        routes: document.getElementById('cRoutes').value.trim()
+      };
       if (editId) {
         const index = state.clients.findIndex(c => c.id === editId);
         if (index !== -1) state.clients[index] = obj;
@@ -1792,13 +2580,13 @@
     function exportJSON() {
       if (!sbSession) return showToast('Önce giriş yapın.');
       const backup = {
-        format: 'tio-operasyon-backup',
-        version: 1,
+        format: 'yurtici-nakliye-backup',
+        version: 2,
         exportedAt: new Date().toISOString(),
         data: state
       };
       const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `tio_yedek_${todayStr()}.json`; a.click();
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `yurtici_nakliye_yedek_${todayStr()}.json`; a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 0);
     }
 
@@ -1808,7 +2596,9 @@
       }
       let data = parsed;
       if (parsed.format !== undefined) {
-        if (parsed.format !== 'tio-operasyon-backup' || parsed.version !== 1) {
+        const supportedLegacy = parsed.format === 'tio-operasyon-backup' && parsed.version === 1;
+        const supportedCurrent = parsed.format === 'yurtici-nakliye-backup' && parsed.version === 2;
+        if (!supportedLegacy && !supportedCurrent) {
           throw new Error('Yedek biçimi veya sürümü desteklenmiyor.');
         }
         data = parsed.data;
@@ -1870,12 +2660,31 @@
       const trips = validateRecords('Sefer', data.trips, ['no', 'route', 'clientName', 'plate', 'driverName'], {
         custFreight: { min: 0, defaultValue: 0 },
         drvFreight: { min: 0, defaultValue: 0 },
-        advance: { min: 0, defaultValue: 0 },
-        tioPct: { min: 0, max: 100, defaultValue: 40 }
+        advance: { min: 0, defaultValue: 0 }
       }).map(trip => {
         for (const flag of ['uEtds', 'eIrsaliye', 'teslimTutanagi', 'custPaid', 'drvPaid', 'tevkifat']) {
           if (trip[flag] !== undefined && typeof trip[flag] !== 'boolean') {
             throw new Error(`"${trip.no}" seferindeki "${flag}" işareti geçersiz.`);
+          }
+        }
+        if (trip.status !== undefined && !TRIP_STATUSES.some(status => status.id === trip.status)) {
+          throw new Error(`"${trip.no}" seferindeki operasyon aşaması tanınmıyor.`);
+        }
+        for (const field of ['tonaj', 'extraCost', 'customerPaidAmount', 'carrierPaidAmount']) {
+          if (trip[field] !== undefined && (!Number.isFinite(trip[field]) || trip[field] < 0)) {
+            throw new Error(`"${trip.no}" seferindeki "${field}" değeri geçersiz.`);
+          }
+        }
+        for (const field of ['customerInvoiceTotal', 'carrierInvoiceTotal']) {
+          if (trip[field] !== undefined && trip[field] !== null &&
+              (!Number.isFinite(trip[field]) || trip[field] < 0)) {
+            throw new Error(`"${trip.no}" seferindeki "${field}" değeri geçersiz.`);
+          }
+        }
+        if (trip.documents !== undefined) {
+          if (!trip.documents || typeof trip.documents !== 'object' || Array.isArray(trip.documents) ||
+              Object.values(trip.documents).some(value => !['pending', 'received', 'not_applicable'].includes(value))) {
+            throw new Error(`"${trip.no}" seferindeki evrak kontrol listesi geçersiz.`);
           }
         }
         return trip;
@@ -1961,11 +2770,18 @@
         if (/^[=+\-@]/.test(text)) text = "'" + text;
         return `"${text.replace(/"/g, '""')}"`;
       };
-      const rows = ['SeferNo;Tarih;Musteri;Hat;Plaka;Sofor;Durum;IptalNedeni', ...state.trips.map(t =>
-        [t.no, t.date, t.clientName, t.route, t.plate, t.driverName, t.cancelledAt ? 'İptal' : 'Aktif', t.cancelReason || ''].map(csvCell).join(';')
-      )];
+      const rows = ['IsEmri;TalepTarihi;YuklemeTarihi;TeslimTarihi;Musteri;MusteriReferansi;Yuk;Hat;YuklemeAdresi;TeslimAdresi;Tasiyici;Plaka;Sofor;OperasyonAsamasi;MusteriSatis;TasiyiciMaliyeti;EkMasraf;TahminiBrutMarj;MusteriAlacagi;TasiyiciBakiyesi;IptalNedeni', ...state.trips.map(t => {
+        const finance = getTripFinancials(t);
+        const status = TRIP_STATUSES.find(item => item.id === getTripStatus(t));
+        return [
+          t.no, t.date, t.pickupDate, t.deliveryDate, t.clientName, t.customerRef, t.cargoType, t.route, t.pickupAddress, t.deliveryAddress,
+          t.carrierName, t.plate, t.driverName, t.cancelledAt ? 'İptal' : status ? status.label : '',
+          t.custFreight, t.drvFreight, t.extraCost, finance.grossMargin, finance.receivable, finance.carrierPayable, t.cancelReason || ''
+        ].map(csvCell).join(';');
+      })
+      ];
       const blob = new Blob(['\uFEFF' + rows.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
-      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `tio_seferler_${todayStr()}.csv`; a.click();
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `yurtici_nakliye_is_emirleri_${todayStr()}.csv`; a.click();
     }
 
     window.addEventListener('DOMContentLoaded', () => {
