@@ -1013,6 +1013,7 @@
   <script>
     const KEY = 'tio_operasyon_v2';
     const SB_CFG_KEY = 'tio_supabase_cfg_v1';
+    const ACTIVE_VIEW_KEY = 'tio_active_view_v1';
     const TRIP_FILE_BUCKET = 'trip-documents';
     const MAX_TRIP_FILE_BYTES = 10 * 1024 * 1024;
     const ALLOWED_TRIP_FILE_TYPES = ['application/pdf', 'image/jpeg', 'image/png'];
@@ -1106,6 +1107,28 @@
       t.style.display = 'block';
       clearTimeout(window._tt);
       window._tt = setTimeout(() => { t.style.display = 'none'; }, 2800);
+    }
+
+    function saveActiveView(view) {
+      try {
+        sessionStorage.setItem(ACTIVE_VIEW_KEY, view);
+      } catch (error) {
+        console.warn('Açık sayfa tercihi kaydedilemedi:', error);
+        showToast('Açık sayfa tercihi kaydedilemedi.');
+      }
+    }
+
+    function getSavedActiveView() {
+      try {
+        const view = sessionStorage.getItem(ACTIVE_VIEW_KEY);
+        return view === 'mobile-home' || Object.prototype.hasOwnProperty.call(TITLES, view)
+          ? view
+          : null;
+      } catch (error) {
+        console.warn('Önceki açık sayfa okunamadı:', error);
+        showToast('Önceki açık sayfa hatırlanamadı.');
+        return null;
+      }
     }
 
     function getSbCfg() {
@@ -1225,10 +1248,9 @@
         setSyncPill('live', '🟢 Canlı (Supabase)');
         closeAuthModal();
         applyAuthLockUI();
-        showMobileHomeAfterLogin();
         await pullOrSeedSupabase();
         subscribeRealtime();
-        renderAll();
+        restoreActiveView();
         onMatchRouteChange();
         showToast('Yetkili girişi başarılı; veriler hesaplandı.');
       } catch (e) {
@@ -1388,10 +1410,9 @@
           sbSession = data.session;
           setSyncPill('live', '🟢 Canlı (Supabase)');
           applyAuthLockUI();
-          showMobileHomeAfterLogin();
           await pullOrSeedSupabase();
           subscribeRealtime();
-          renderAll();
+          restoreActiveView();
           onMatchRouteChange();
         }
       } catch (e) {
@@ -1527,10 +1548,6 @@
     function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); }
     function closeSidebar() { document.getElementById('sidebar').classList.remove('open'); }
 
-    function showMobileHomeAfterLogin() {
-      if (window.matchMedia('(max-width: 900px)').matches) showMobileHome();
-    }
-
     function showMobileHome() {
       if (!sbSession || !sbClient) { applyAuthLockUI(); return; }
       if (!window.matchMedia('(max-width: 900px)').matches) {
@@ -1547,10 +1564,32 @@
       document.getElementById('mobileBrandLogo').classList.add('visible');
       document.querySelectorAll('.nav-btn[data-tab]').forEach(button => button.classList.remove('active'));
       document.querySelector('.launcher-backup').open = false;
+      saveActiveView('mobile-home');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    function restoreActiveView() {
+      const savedView = getSavedActiveView();
+      const isMobile = window.matchMedia('(max-width: 900px)').matches;
+      if (savedView === 'mobile-home' && isMobile) {
+        showMobileHome();
+        renderAll();
+        return;
+      }
+      if (savedView && Object.prototype.hasOwnProperty.call(TITLES, savedView)) {
+        switchTab(savedView);
+        return;
+      }
+      if (isMobile) {
+        showMobileHome();
+        renderAll();
+      } else {
+        switchTab('dashboard');
+      }
+    }
+
     function switchTab(name) {
+      if (!Object.prototype.hasOwnProperty.call(TITLES, name)) return;
       closeSidebar();
       if (!sbSession || !sbClient) { applyAuthLockUI(); return; }
       document.getElementById('appContent').classList.remove('mobile-home-active');
@@ -1563,6 +1602,7 @@
       document.getElementById('tab-' + name).classList.add('active');
       document.querySelector(`.nav-btn[data-tab="${name}"]`).classList.add('active');
       document.getElementById('topbarTitle').textContent = TITLES[name];
+      saveActiveView(name);
       renderAll();
     }
 
