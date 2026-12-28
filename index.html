@@ -394,7 +394,7 @@
     .col-span-2 { grid-column: span 2; }
     .col-span-3 { grid-column: span 3; }
 
-    .field label { display: block; font-size: 12px; font-weight: 700; color: #4b5563; margin-bottom: 6px; }
+    .field label, .field-label { display: block; font-size: 12px; font-weight: 700; color: #4b5563; margin-bottom: 6px; }
     .field input:not([type="checkbox"]):not([type="radio"]), .field select, .field textarea {
       width: 100%;
       min-height: 44px;
@@ -502,6 +502,15 @@
     .optional-fields { grid-column: 1 / -1; border: 1px solid var(--border); border-radius: 10px; background: #fbfaff; }
     .optional-fields > summary { padding: 12px; color: var(--primary); font-size: 13px; font-weight: 800; cursor: pointer; }
     .optional-fields-content { padding: 0 12px 12px; }
+    .load-type-field { grid-column: 1 / -1; }
+    .load-type-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .load-type-card { display: flex !important; align-items: flex-start; gap: 10px; min-height: 76px; padding: 14px; margin: 0 !important; border: 1px solid var(--border); border-radius: 12px; background: #fff; cursor: pointer; transition: border-color .18s ease, background .18s ease, box-shadow .18s ease; }
+    .load-type-card.selected { border: 2px solid var(--primary); background: var(--primary-soft); box-shadow: 0 4px 14px rgba(77, 20, 140, .10); padding: 13px; }
+    .load-type-card input { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--primary); flex: 0 0 auto; }
+    .load-type-card span { display: grid; gap: 4px; }
+    .load-type-card strong { color: var(--dark); font-size: 13px; }
+    .load-type-card small { color: var(--muted); font-size: 11.5px; font-weight: 500; line-height: 1.4; }
+    .load-type-hint { margin: 8px 0 0; }
     .partial-load-fields { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; padding: 12px; border: 1px solid #d8c0eb; border-radius: 12px; background: #fbf8ff; }
     .partial-load-fields[hidden] { display: none; }
     .partial-volume-hint { grid-column: 1 / -1; margin: 0; }
@@ -673,6 +682,8 @@
       .print-grid { grid-template-columns: 1fr; }
       .form-grid, .form-grid-2 { gap: 14px; }
       .partial-load-fields { grid-template-columns: 1fr; gap: 12px; }
+      .load-type-choices { grid-template-columns: 1fr; }
+      .load-type-card { min-height: 68px; }
       .field input:not([type="checkbox"]):not([type="radio"]), .field select, .field textarea { min-height: 46px; font-size: 16px; }
       #tab-match .optional-fields { border-color: #d8c0eb; background: #fbf8ff; }
       #tab-match .optional-fields > summary { min-height: 46px; display: flex; align-items: center; }
@@ -864,10 +875,24 @@
               <div class="card-header"><div class="card-title"><span class="bar"></span> Yeni Taşıma İşi</div><button class="btn match-add-client" type="button" onclick="switchTab('clients')">+ Müşteri ekle</button></div>
               <p class="form-hint">Önce yıldızlı alanları doldurun. Diğer bilgiler isteğe bağlıdır.</p>
               <div class="form-grid-2">
+                <div class="field load-type-field">
+                  <span class="field-label" id="mLoadTypeLabel">Taşıma türü *</span>
+                  <input type="hidden" id="mLoadType" value="full" />
+                  <div class="load-type-choices" role="radiogroup" aria-labelledby="mLoadTypeLabel">
+                    <label class="load-type-card selected">
+                      <input type="radio" name="mLoadTypeChoice" value="full" checked required onchange="setMatchLoadType(this.value)" />
+                      <span><strong>Tam yük (komple)</strong><small>Aracın tamamı bu iş için ayrılır.</small></span>
+                    </label>
+                    <label class="load-type-card">
+                      <input type="radio" name="mLoadTypeChoice" value="partial" onchange="setMatchLoadType(this.value)" />
+                      <span><strong>Parsiyel yük</strong><small>Yük, aynı araçta başka işlerle taşınır.</small></span>
+                    </label>
+                  </div>
+                  <p class="form-hint load-type-hint">Parsiyel seçiminde ağırlık, paket/palet adedi ve toplam hacim zorunludur.</p>
+                </div>
                 <div class="field" style="grid-column:span 2"><label for="mClient">Müşteri</label><select id="mClient" required></select><span class="form-hint" id="mClientHint" style="margin-top:5px;"></span></div>
                 <div class="field" style="grid-column:span 2"><label for="mRoute">Nereden / nereye? *</label><input id="mRoute" list="routeDataList" placeholder="Örn. Gaziantep — İstanbul" required oninput="onMatchRouteChange()" /><datalist id="routeDataList"></datalist><div id="mRefHint" class="ref-hint" style="display:none;"></div></div>
-                <div class="field"><label for="mLoadType">Yükleme şekli *</label><select id="mLoadType" onchange="togglePartialLoadFields('m')"><option value="full">Komple yük</option><option value="partial">Parsiyel yük</option></select></div>
-                <div class="field"><label for="mTonaj">Yaklaşık ağırlık (ton)</label><input type="number" id="mTonaj" min="0" step="0.1" /></div>
+                <div class="field"><label for="mTonaj" id="mTonajLabel">Yaklaşık ağırlık (ton)</label><input type="number" id="mTonaj" min="0" step="0.1" /></div>
                 <div class="partial-load-fields" id="mPartialLoadFields" hidden>
                   <div class="field"><label for="mPackageCount">Paket / palet adedi *</label><input type="number" id="mPackageCount" min="1" step="1" oninput="updatePartialVolume('m')" /></div>
                   <div class="field"><label for="mPackageLength">Uzunluk (cm)</label><input type="number" id="mPackageLength" min="0" step="0.1" oninput="updatePartialVolume('m')" /></div>
@@ -1064,7 +1089,7 @@
             <div class="field"><label for="tEditCargoType">Yük / ürün cinsi</label><input id="tEditCargoType" /></div>
             <div class="field"><label for="tEditQuantity">Adet / palet</label><input id="tEditQuantity" /></div>
             <div class="field"><label for="tEditLoadType">Yükleme şekli</label><select id="tEditLoadType" onchange="togglePartialLoadFields('tEdit')"><option value="full">Komple yük</option><option value="partial">Parsiyel yük</option></select></div>
-            <div class="field"><label for="tEditTonaj">Ağırlık (ton)</label><input type="number" id="tEditTonaj" min="0" step="0.1" /></div>
+            <div class="field"><label for="tEditTonaj" id="tEditTonajLabel">Ağırlık (ton)</label><input type="number" id="tEditTonaj" min="0" step="0.1" /></div>
             <div class="partial-load-fields" id="tEditPartialLoadFields" hidden>
               <div class="field"><label for="tEditPackageCount">Paket / palet adedi *</label><input type="number" id="tEditPackageCount" min="1" step="1" oninput="updatePartialVolume('tEdit')" /></div>
               <div class="field"><label for="tEditPackageLength">Uzunluk (cm)</label><input type="number" id="tEditPackageLength" min="0" step="0.1" oninput="updatePartialVolume('tEdit')" /></div>
@@ -1286,11 +1311,27 @@
         volume.value = '';
       }
     }
+    function setMatchLoadType(type) {
+      if (!['full', 'partial'].includes(type)) throw new Error('Bilinmeyen taşıma türü.');
+      document.getElementById('mLoadType').value = type;
+      togglePartialLoadFields('m');
+    }
     function togglePartialLoadFields(prefix) {
       const isPartial = document.getElementById(`${prefix}LoadType`).value === 'partial';
       document.getElementById(`${prefix}PartialLoadFields`).hidden = !isPartial;
       for (const id of [`${prefix}Tonaj`, `${prefix}PackageCount`, `${prefix}VolumeM3`]) {
         document.getElementById(id).required = isPartial;
+      }
+      const tonajLabel = document.getElementById(`${prefix}TonajLabel`);
+      if (tonajLabel) {
+        tonajLabel.dataset.baseLabel ||= tonajLabel.textContent.replace(/\s*\*$/, '');
+        tonajLabel.textContent = `${tonajLabel.dataset.baseLabel}${isPartial ? ' *' : ''}`;
+      }
+      if (prefix === 'm') {
+        document.querySelectorAll('input[name="mLoadTypeChoice"]').forEach(choice => {
+          choice.checked = choice.value === (isPartial ? 'partial' : 'full');
+          choice.closest('.load-type-card').classList.toggle('selected', choice.checked);
+        });
       }
       if (isPartial) updatePartialVolume(prefix);
     }
