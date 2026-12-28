@@ -28,6 +28,18 @@
       --warn-soft: #fffbeb;
       --danger: #ef4444;
       --danger-soft: #fef2f2;
+      --stage-request-accent: #2d6f8e;
+      --stage-request-tint: #eef5f9;
+      --stage-request-border: #c7dce7;
+      --stage-carrier-accent: #745a96;
+      --stage-carrier-tint: #f4f0f8;
+      --stage-carrier-border: #d8cde6;
+      --stage-transport-accent: #2d7770;
+      --stage-transport-tint: #eff7f5;
+      --stage-transport-border: #c8e1dc;
+      --stage-finance-accent: #9a6828;
+      --stage-finance-tint: #f8f3e9;
+      --stage-finance-border: #e6d7bc;
       --radius: 12px;
       --shadow: 0 2px 10px rgba(30, 34, 43, 0.05);
     }
@@ -414,22 +426,21 @@
     .workflow-step span { display: block; margin-top: 4px; color: var(--muted); font-size: 11px; line-height: 1.4; }
     .workflow-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); align-items: stretch; gap: 14px; }
     .workflow-list { display: grid; gap: 12px; }
-    .workflow-card { padding: 16px; border: 1px solid var(--workflow-border, var(--border)); border-radius: 12px; background: #fff; box-shadow: var(--shadow); }
+    .workflow-card { padding: 16px; border: 1px solid var(--operation-border, var(--border)); border-radius: 12px; background: #fff; box-shadow: var(--shadow); }
     .workflow-card h3 { margin: 0; color: var(--dark); font-size: 15px; }
     .workflow-card .workflow-route { margin: 5px 0 12px; color: var(--muted); font-size: 13px; }
-    .workflow-task { padding: 12px; border-radius: 10px; background: var(--workflow-tint, #f7f4ff); }
+    .workflow-task { padding: 12px; border-radius: 10px; background: var(--operation-tint, #f7f4ff); }
     .workflow-task strong { display: block; margin-top: 3px; color: var(--dark); font-size: 15px; }
     .workflow-task p { margin: 5px 0 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
-    .workflow-task-label { color: var(--workflow-accent, var(--primary)); font-size: 11px; font-weight: 800; text-transform: uppercase; }
+    .workflow-task-label { color: var(--operation-accent, var(--primary)); font-size: 11px; font-weight: 800; text-transform: uppercase; }
     .workflow-next-btn { width: 100%; min-height: 46px; margin-top: 12px; justify-content: center; font-size: 14px; }
-    .workflow-card .workflow-next-btn { background: var(--workflow-accent, var(--primary)); border-color: var(--workflow-accent, var(--primary)); }
-    .workflow-card .workflow-next-btn:hover { background: var(--workflow-accent, var(--primary)); filter: brightness(.92); }
-    .workflow-status-blue { --workflow-accent: #2563eb; --workflow-tint: #eff6ff; --workflow-border: #bfdbfe; }
-    .workflow-status-violet { --workflow-accent: #7c3aed; --workflow-tint: #f5f3ff; --workflow-border: #ddd6fe; }
-    .workflow-status-teal { --workflow-accent: #0f766e; --workflow-tint: #f0fdfa; --workflow-border: #99f6e4; }
-    .workflow-status-orange { --workflow-accent: #c2410c; --workflow-tint: #fff7ed; --workflow-border: #fed7aa; }
-    .workflow-status-amber { --workflow-accent: #b45309; --workflow-tint: #fffbeb; --workflow-border: #fde68a; }
-    .workflow-status-green { --workflow-accent: #15803d; --workflow-tint: #f0fdf4; --workflow-border: #bbf7d0; }
+    .workflow-card .workflow-next-btn { background: var(--operation-accent, var(--primary)); border-color: var(--operation-accent, var(--primary)); }
+    .workflow-card .workflow-next-btn:hover { background: var(--operation-accent, var(--primary)); filter: brightness(.92); }
+    .operation-stage-request { --operation-accent: var(--stage-request-accent); --operation-tint: var(--stage-request-tint); --operation-border: var(--stage-request-border); }
+    .operation-stage-carrier { --operation-accent: var(--stage-carrier-accent); --operation-tint: var(--stage-carrier-tint); --operation-border: var(--stage-carrier-border); }
+    .operation-stage-transport { --operation-accent: var(--stage-transport-accent); --operation-tint: var(--stage-transport-tint); --operation-border: var(--stage-transport-border); }
+    .operation-stage-finance { --operation-accent: var(--stage-finance-accent); --operation-tint: var(--stage-finance-tint); --operation-border: var(--stage-finance-border); }
+    .operation-stage-badge { display: inline-block; padding: 3px 8px; border: 1px solid var(--operation-border); border-radius: 999px; background: var(--operation-tint); color: var(--operation-accent); font-size: 11px; font-weight: 800; }
     .workflow-count { grid-column: 1 / -1; margin: 0; color: var(--muted); font-size: 13px; font-weight: 700; }
     .workflow-empty { padding: 22px; border: 1px dashed var(--border); border-radius: 12px; color: var(--muted); text-align: center; font-size: 13px; }
     .dashboard-extra { margin-top: 12px; border: 1px solid var(--border); border-radius: 10px; background: #fff; }
@@ -439,14 +450,19 @@
     .trip-edit-heading { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
     .trip-edit-heading strong { color: var(--primary); font-size: 17px; }
     .trip-edit-top { display: flex; align-items: stretch; gap: 10px; grid-column: 1 / -1; margin-bottom: 2px; }
-    .edit-guidance { flex: 1; padding: 11px 13px; border-radius: 10px; background: #f7f4ff; color: #4b3b64; font-size: 13px; line-height: 1.45; }
-    .edit-status { min-width: 170px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: #fff; }
+    .edit-guidance { flex: 1; padding: 11px 13px; border: 1px solid var(--operation-border, var(--border)); border-radius: 10px; background: var(--operation-tint, #fff); color: #3f3a4b; font-size: 13px; line-height: 1.45; }
+    .edit-status { min-width: 170px; padding: 10px 12px; border: 1px solid var(--operation-border, var(--border)); border-radius: 10px; background: var(--operation-tint, #fff); }
     .edit-status span { display: block; color: var(--muted); font-size: 10px; font-weight: 800; text-transform: uppercase; }
-    .edit-status strong { display: block; margin-top: 4px; color: var(--primary); font-size: 12px; }
-    .edit-group { margin: 0; border: 1px solid var(--border); border-radius: 10px; background: #fff; }
-    .edit-group[open] { border-color: #d7c7ed; }
-    .edit-group > summary { padding: 10px 12px; color: var(--primary); font-size: 13px; font-weight: 800; cursor: pointer; }
+    .edit-status strong { display: block; margin-top: 4px; color: var(--operation-accent, var(--primary)); font-size: 12px; }
+    .edit-group { margin: 0; border: 1px solid var(--edit-group-border, var(--border)); border-radius: 10px; background: #fff; overflow: hidden; }
+    .edit-group[open] { border-color: var(--edit-group-border, #d7c7ed); }
+    .edit-group > summary { padding: 10px 12px; color: var(--edit-group-accent, var(--primary)); background: var(--edit-group-tint, #fff); font-size: 13px; font-weight: 800; cursor: pointer; }
+    .edit-group > summary:hover { filter: brightness(.98); }
     .edit-group-content { padding: 0 12px 12px; }
+    #tEditRequestGroup { --edit-group-accent: var(--stage-request-accent); --edit-group-tint: var(--stage-request-tint); --edit-group-border: var(--stage-request-border); }
+    #tEditTransportGroup { --edit-group-accent: var(--stage-carrier-accent); --edit-group-tint: var(--stage-carrier-tint); --edit-group-border: var(--stage-carrier-border); }
+    #tEditDocsGroup { --edit-group-accent: var(--stage-transport-accent); --edit-group-tint: var(--stage-transport-tint); --edit-group-border: var(--stage-transport-border); }
+    #tEditFinanceGroup { --edit-group-accent: var(--stage-finance-accent); --edit-group-tint: var(--stage-finance-tint); --edit-group-border: var(--stage-finance-border); }
     .trip-edit-actions { grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: 8px; padding-top: 4px; }
     @media (max-width: 600px) {
       .trip-edit-card { padding: 14px !important; }
@@ -915,7 +931,7 @@
         <input type="hidden" id="tEditId" />
         <div class="trip-edit-top">
           <div id="tEditGuidance" class="edit-guidance"></div>
-          <div class="edit-status"><span>Şu anki adım</span><strong id="tEditStatusLabel"></strong></div>
+          <div class="edit-status" id="tEditStatusCard"><span>Şu anki adım</span><strong id="tEditStatusLabel"></strong></div>
         </div>
         <input type="hidden" id="tEditStatus" />
         <details class="edit-group" id="tEditRequestGroup" style="grid-column:1/-1;">
@@ -1601,8 +1617,9 @@
       const actionableTrips = activeTrips.filter(t => getTripStatus(t) !== 'closed');
       document.getElementById('dashTripAlerts').innerHTML = actionableTrips.length
         ? actionableTrips.slice(0, 6).map(t => {
-          const [title] = workflowInstruction(getTripStatus(t));
-          return `<button type="button" class="alert-item soon" style="width:100%;text-align:left;cursor:pointer;font:inherit" onclick="switchTab('flow')"><span><strong>${escapeHtml(t.no)}</strong> • ${escapeHtml(t.clientName)}<br/><span style="font-size:11px;color:var(--muted)">${escapeHtml(t.route)}</span></span><span class="badge b-warn">Şimdi: ${escapeHtml(title)}</span></button>`;
+          const status = getTripStatus(t);
+          const [title] = workflowInstruction(status);
+          return `<button type="button" class="alert-item soon" style="width:100%;text-align:left;cursor:pointer;font:inherit" onclick="switchTab('flow')"><span><strong>${escapeHtml(t.no)}</strong> • ${escapeHtml(t.clientName)}<br/><span style="font-size:11px;color:var(--muted)">${escapeHtml(t.route)}</span></span><span class="operation-stage-badge ${operationStageClass(status)}">Şimdi: ${escapeHtml(title)}</span></button>`;
         }).join('')
         : '<div style="font-size:12.5px;color:var(--muted);">Açık iş yok. Yeni bir talep oluşturarak başlayın.</div>';
     }
@@ -1844,23 +1861,27 @@
       return instructions[status] || ['İşlem tamamlandı', 'Bu iş için açık adım kalmadı.'];
     }
 
-    function workflowStatusColor(status) {
-      const colors = {
-        request_received: 'blue',
-        carrier_search: 'blue',
-        quote_sent: 'violet',
-        customer_approved: 'violet',
-        carrier_assigned: 'teal',
-        documents_checked: 'teal',
-        loading: 'orange',
-        loaded: 'orange',
-        in_transit: 'orange',
-        delivered_pending_docs: 'amber',
-        delivered: 'green',
-        invoiced: 'teal',
-        settlement: 'teal'
-      };
-      return colors[status] || 'blue';
+    function operationStageColor(status) {
+      if (status === 'request_received') return 'request';
+      if (['carrier_search', 'quote_sent', 'customer_approved', 'carrier_assigned'].includes(status)) return 'carrier';
+      if (['documents_checked', 'loading', 'loaded', 'in_transit', 'delivered_pending_docs', 'delivered'].includes(status)) return 'transport';
+      if (['invoiced', 'settlement', 'closed'].includes(status)) return 'finance';
+      return 'request';
+    }
+
+    function operationStageClass(status) {
+      return `operation-stage-${operationStageColor(status)}`;
+    }
+
+    function tripHistoryStatusBadge(status) {
+      if (status === 'cancelled') return '<span class="badge b-danger">İptal edildi</span>';
+      const stageStatus = {
+        vehicle_assigned: 'carrier_assigned',
+        vehicle_unassigned: 'carrier_assigned',
+        documents_updated: 'documents_checked',
+        reopened: 'request_received'
+      }[status] || status;
+      return `<span class="operation-stage-badge ${operationStageClass(stageStatus)}">${escapeHtml(tripHistoryLabel(status))}</span>`;
     }
 
     function renderWorkflow() {
@@ -1875,7 +1896,7 @@
         const nextId = NEXT_TRIP_STATUS[status];
         const nextStage = TRIP_STATUSES.find(item => item.id === nextId);
         const [title, instruction] = workflowInstruction(status);
-        return `<article class="workflow-card workflow-status-${workflowStatusColor(status)}">
+        return `<article class="workflow-card ${operationStageClass(status)}">
           <h3>${escapeHtml(trip.no)} · ${escapeHtml(trip.clientName)}</h3>
           <p class="workflow-route">${escapeHtml(trip.route)}</p>
           <div class="workflow-task">
@@ -2220,7 +2241,7 @@
         const cancelled = Boolean(t.cancelledAt);
         const statusContent = cancelled
           ? `<span class="badge b-danger">İptal</span>${t.cancelReason ? `<br/><span style="font-size:11px;color:var(--muted)">${escapeHtml(t.cancelReason)}</span>` : ''}`
-          : `<span class="badge b-primary">${escapeHtml(status ? status.label : 'İşlem')}</span>`;
+          : `<span class="operation-stage-badge ${operationStageClass(statusId)}">${escapeHtml(status ? status.label : 'İşlem')}</span>`;
         return `<tr>
           <td data-label="İş emri"><strong>${escapeHtml(t.no)}</strong>${cancelled ? '<br/><span class="badge b-danger">İptal</span>' : ''}<br/><span style="font-size:11px;color:var(--muted)">${escapeHtml(t.date || '')}</span></td>
           <td data-label="Müşteri ve yük">${escapeHtml(t.clientName)}<br/><span style="font-size:11px;color:var(--muted)">${escapeHtml(t.cargoType || t.kasa || 'Yük bilgisi girilmedi')} • ${escapeHtml(t.route)}</span></td>
@@ -2241,9 +2262,12 @@
       if (!t) return;
       const f = getTripFinancials(t);
       const status = TRIP_STATUSES.find(item => item.id === getTripStatus(t));
+      const stageMarkup = t.cancelledAt
+        ? '<span class="badge b-danger">İptal</span>'
+        : `<span class="operation-stage-badge ${operationStageClass(getTripStatus(t))}">${escapeHtml(status ? status.label : 'İşlem')}</span>`;
       document.getElementById('printContent').innerHTML = `
         <div class="print-sheet">
-          <div class="print-header"><div><h2>TAŞIMA İŞ EMRİ</h2>${t.cancelledAt ? '<strong style="color:var(--danger)">İPTAL EDİLDİ</strong><br/>' : ''}<div>${escapeHtml(t.clientName)} — ${escapeHtml(t.route)}</div><div>Aşama: ${escapeHtml(status ? status.label : 'İptal')}</div>${t.cancelReason ? `<div>İptal nedeni: ${escapeHtml(t.cancelReason)}</div>` : ''}</div><div><strong>${escapeHtml(t.no)}</strong><br/>Talep: ${escapeHtml(t.date || '')}</div></div>
+          <div class="print-header"><div><h2>TAŞIMA İŞ EMRİ</h2>${t.cancelledAt ? '<strong style="color:var(--danger)">İPTAL EDİLDİ</strong><br/>' : ''}<div>${escapeHtml(t.clientName)} — ${escapeHtml(t.route)}</div><div>Aşama: ${stageMarkup}</div>${t.cancelReason ? `<div>İptal nedeni: ${escapeHtml(t.cancelReason)}</div>` : ''}</div><div><strong>${escapeHtml(t.no)}</strong><br/>Talep: ${escapeHtml(t.date || '')}</div></div>
           <div class="print-grid">
             <div class="print-box"><strong>Taşıyıcı / plaka:</strong> ${escapeHtml(t.plate || 'Atama bekliyor')}<br/><strong>Sürücü:</strong> ${escapeHtml(t.driverName || '-')}<br/><strong>Telefon:</strong> ${escapeHtml(t.driverPhone || '-')}</div>
             <div class="print-box"><strong>Yük:</strong> ${escapeHtml(t.cargoType || '-')}<br/><strong>Miktar:</strong> ${escapeHtml(t.quantity || '-')}<br/><strong>Ağırlık:</strong> ${escapeHtml(t.tonaj || 0)} ton<br/><strong>Yükleme / teslim:</strong> ${escapeHtml(t.pickupDate || '-')} / ${escapeHtml(t.deliveryDate || '-')}<br/><strong>Yükleme adresi:</strong> ${escapeHtml(t.pickupAddress || '-')}<br/><strong>Teslim adresi:</strong> ${escapeHtml(t.deliveryAddress || '-')}<br/><strong>Müşteri referansı:</strong> ${escapeHtml(t.customerRef || '-')}<br/><strong>Özel koşul:</strong> ${escapeHtml(t.cargoHandling || '-')}</div>
@@ -2271,6 +2295,9 @@
       const currentStatus = getTripStatus(trip);
       const [stepTitle, stepInstruction] = workflowInstruction(currentStatus);
       document.getElementById('tEditGuidance').textContent = `Sıradaki iş: ${stepTitle}. ${stepInstruction}`;
+      const statusColorClass = operationStageClass(currentStatus);
+      document.getElementById('tEditGuidance').className = `edit-guidance ${statusColorClass}`;
+      document.getElementById('tEditStatusCard').className = `edit-status ${statusColorClass}`;
       document.getElementById('tEditRequestGroup').open = currentStatus === 'request_received';
       document.getElementById('tEditTransportGroup').open = ['carrier_search', 'customer_approved'].includes(currentStatus);
       document.getElementById('tEditDocsGroup').open = ['carrier_assigned', 'documents_checked', 'loading', 'loaded', 'in_transit', 'delivered_pending_docs', 'delivered'].includes(currentStatus);
@@ -2318,7 +2345,7 @@
         })) : [])
       ].sort((a, b) => Date.parse(b.at || 0) - Date.parse(a.at || 0)).slice(0, 8);
       document.getElementById('tEditHistory').innerHTML = history.length
-        ? history.map(item => `<div>${escapeHtml(item.at && Number.isFinite(Date.parse(item.at)) ? new Date(item.at).toLocaleString('tr-TR') : '-')} · <strong>${escapeHtml(tripHistoryLabel(item.status))}</strong>${item.detail ? ` — ${escapeHtml(item.detail)}` : ''}${item.reason ? ` — ${escapeHtml(item.reason)}` : ''}</div>`).join('')
+        ? history.map(item => `<div>${escapeHtml(item.at && Number.isFinite(Date.parse(item.at)) ? new Date(item.at).toLocaleString('tr-TR') : '-')} · ${tripHistoryStatusBadge(item.status)}${item.detail ? ` — ${escapeHtml(item.detail)}` : ''}${item.reason ? ` — ${escapeHtml(item.reason)}` : ''}</div>`).join('')
         : 'Henüz durum geçmişi yok.';
       document.getElementById('tripEditModal').classList.add('open');
     }
