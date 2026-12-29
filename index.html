@@ -2248,10 +2248,20 @@
       const vehicleClass = document.getElementById('mVehicleClass').value;
       const bodyType = document.getElementById('mKasa').value;
       const hint = document.getElementById('mRefHint');
-      const ref = state.refPrices.find(r => !r.archivedAt && String(r.route || '').toLowerCase() === val &&
-        (!(r.vehicleClass || (r.kasa === 'Kırkayak' ? 'Kırkayak' : '')) || !vehicleClass ||
-          (r.vehicleClass || (r.kasa === 'Kırkayak' ? 'Kırkayak' : '')) === vehicleClass) &&
-        (!r.kasa || !bodyType || normalizeBodyType(r.kasa) === normalizeBodyType(bodyType)));
+      const ref = state.refPrices
+        .filter(r => !r.archivedAt && String(r.route || '').trim().toLowerCase() === val)
+        .filter(r => {
+          const legacyClassInBodyType = !r.vehicleClass && r.kasa === 'Kırkayak';
+          const refClass = r.vehicleClass || (legacyClassInBodyType ? 'Kırkayak' : '');
+          const refBodyType = legacyClassInBodyType ? '' : r.kasa;
+          return (!refClass || (vehicleClass && refClass === vehicleClass)) &&
+            (!refBodyType || (bodyType && normalizeBodyType(refBodyType) === normalizeBodyType(bodyType)));
+        })
+        .sort((a, b) => {
+          const specificity = ref => Number(Boolean(ref.vehicleClass || ref.kasa === 'Kırkayak')) +
+            Number(Boolean(ref.kasa && (ref.vehicleClass || ref.kasa !== 'Kırkayak')));
+          return specificity(b) - specificity(a);
+        })[0];
       if (ref) { hint.style.display = 'block'; hint.textContent = `Referans: ${money(ref.min)} – ${money(ref.max)}`; }
       else hint.style.display = 'none';
     }
@@ -4065,7 +4075,9 @@
     async function saveRefPrice(e) {
       e.preventDefault();
       const editId = document.getElementById('rEditId').value;
-      const obj = { id: editId || 'r_' + Date.now(), route: document.getElementById('rRoute').value.trim(), vehicleClass: document.getElementById('rClass').value, kasa: document.getElementById('rKasa').value, min: Number(document.getElementById('rMin').value) || 0, max: Number(document.getElementById('rMax').value) || 0, updated: todayStr() };
+      const route = document.getElementById('rRoute').value.trim();
+      if (!route) return showToast('Taşıma hattını girin.');
+      const obj = { id: editId || 'r_' + Date.now(), route, vehicleClass: document.getElementById('rClass').value, kasa: document.getElementById('rKasa').value, min: Number(document.getElementById('rMin').value) || 0, max: Number(document.getElementById('rMax').value) || 0, updated: todayStr() };
       if (obj.min < 0 || obj.max < obj.min) return showToast('Fiyat aralığı geçersiz.');
       if (editId) {
         const index = state.refPrices.findIndex(r => r.id === editId);
