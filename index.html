@@ -759,6 +759,7 @@
         <button class="nav-btn" data-tab="match" onclick="switchTab('match')">➕ Talep Aç</button>
         <button class="nav-btn" data-tab="vehicles" onclick="openVehicleCreate()">🚛 Yeni Araç Oluştur</button>
         <button class="nav-btn" data-tab="clients" onclick="openClientCreate()">🏢 Yeni Müşteri Oluştur</button>
+        <button class="nav-btn" data-tab="refPrices" onclick="switchTab('refPrices')">💲 Referans Fiyatlar</button>
         <button class="nav-btn" data-tab="trips" onclick="switchTab('trips')">🧾 Tüm İşler <span class="nav-badge" id="navTripBadge" style="background:#4d148c;border:1px solid #8b5cf6">0</span></button>
         <details class="nav-backup-menu">
           <summary class="nav-btn">💾 Yedekleme</summary>
@@ -822,6 +823,11 @@
           <button type="button" class="launcher-card launcher-wide-link tile-secondary" onclick="switchTab('trips')">
             <span class="launcher-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2" /><path d="M9 4V3h6v1M9 9h6M9 13h6M9 17h4" /></svg></span>
             <strong>Tüm İşler</strong>
+            <span class="launcher-link-arrow" aria-hidden="true">→</span>
+          </button>
+          <button type="button" class="launcher-card launcher-wide-link tile-secondary" onclick="switchTab('refPrices')">
+            <span class="launcher-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M17 5.5H9.5a3 3 0 0 0 0 6h5a3 3 0 0 1 0 6H6" /></svg></span>
+            <strong>Referans Fiyatlar</strong>
             <span class="launcher-link-arrow" aria-hidden="true">→</span>
           </button>
           <details class="launcher-backup">
@@ -995,39 +1001,45 @@
         </section>
 
         <section class="tab-pane" id="tab-clients">
-          <div class="grid-2">
-            <div class="card">
-              <div class="card-header"><div class="card-title" id="clientFormTitle"><span class="bar"></span> Yeni Müşteri Oluştur</div><button class="btn btn-outline btn-sm" id="clientCancelEdit" style="display:none" onclick="resetClientForm()">İptal</button></div>
-              <form onsubmit="saveClient(event)" class="form-grid-2" style="margin-bottom:12px;">
-                <input type="hidden" id="cEditId" />
-                <div class="field"><label for="cName">Firma *</label><input id="cName" required /></div>
-                <div class="field"><label for="cContact">Yetkili *</label><input id="cContact" required /></div>
-                <div class="field"><label for="cPhone">Telefon *</label><input id="cPhone" required /></div>
-                <div class="field"><label for="cTaxNo">Vergi no / TCKN</label><input id="cTaxNo" inputmode="numeric" /></div>
-                <div class="field"><label for="cTaxOffice">Vergi dairesi</label><input id="cTaxOffice" /></div>
-                <div class="field"><label for="cInvoiceEmail">Fatura e-postası</label><input id="cInvoiceEmail" type="email" /></div>
-                <div class="field"><label for="cTerm">Ödeme vadesi (gün)</label><input type="number" id="cTerm" value="30" min="0" /></div>
-                <div class="field" style="grid-column:span 2"><label for="cBillingAddress">Fatura adresi</label><input id="cBillingAddress" /></div>
-                <div class="field" style="grid-column:span 2"><label for="cRoutes">Hatlar</label><input id="cRoutes" /></div>
-                <div class="form-actions"><button class="btn btn-primary" id="clientSaveBtn" type="submit">Müşteri Oluştur</button></div>
-              </form>
-              <div class="field" style="margin-bottom:12px;"><label for="clientArchiveFilter">Kayıt Görünümü</label><select id="clientArchiveFilter" onchange="renderClients()"><option value="active">Aktif kayıtlar</option><option value="archived">Arşiv</option><option value="all">Tümü</option></select></div>
-              <div class="table-wrap"><table><thead><tr><th>Firma</th><th>Vade</th><th></th></tr></thead><tbody id="clientsTableBody"></tbody></table></div>
-            </div>
-            <div class="card">
-              <div class="card-header"><div class="card-title" id="refFormTitle"><span class="bar"></span> Referans Fiyatlar</div><button class="btn btn-outline btn-sm" id="refCancelEdit" style="display:none" onclick="resetRefForm()">İptal</button></div>
-              <form onsubmit="saveRefPrice(event)" class="form-grid-2" style="margin-bottom:12px;">
-                <input type="hidden" id="rEditId" />
-                <div class="field"><label for="rRoute">Hat *</label><input id="rRoute" required /></div>
-                <div class="field"><label for="rClass">Araç sınıfı</label><select id="rClass"><option value="">Tüm sınıflar</option><option>Kamyonet</option><option>Kamyon</option><option>Kırkayak</option><option>Çekici + dorse</option><option>Diğer</option></select></div>
-                <div class="field"><label for="rKasa">Kasa tipi</label><select id="rKasa"><option value="">Tüm kasalar</option><option>Tenteli 13.60</option><option>Kapalı kasa</option><option>Frigo</option><option>Açık / platform</option><option>Lowbed</option><option>Tanker</option><option>Silo</option><option>Konteyner taşıyıcı</option><option>Diğer</option></select></div>
-                <div class="field"><label for="rMin">Taban *</label><input type="number" id="rMin" required /></div>
-                <div class="field"><label for="rMax">Tavan *</label><input type="number" id="rMax" required /></div>
-                <div class="form-actions"><button class="btn btn-accent" type="submit">+ Fiyat</button></div>
-              </form>
-              <div class="field" style="margin-bottom:12px;"><label for="refArchiveFilter">Kayıt Görünümü</label><select id="refArchiveFilter" onchange="renderClients()"><option value="active">Aktif kayıtlar</option><option value="archived">Arşiv</option><option value="all">Tümü</option></select></div>
-              <div class="table-wrap"><table><thead><tr><th>Hat</th><th>Araç sınıfı / kasa</th><th>Aralık</th><th></th></tr></thead><tbody id="refTableBody"></tbody></table></div>
-            </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title" id="clientFormTitle"><span class="bar"></span> Yeni Müşteri Oluştur</div><button class="btn btn-outline btn-sm" id="clientCancelEdit" style="display:none" onclick="resetClientForm()">İptal</button></div>
+            <form onsubmit="saveClient(event)" class="form-grid-2" style="margin-bottom:12px;">
+              <input type="hidden" id="cEditId" />
+              <div class="field"><label for="cName">Firma *</label><input id="cName" required /></div>
+              <div class="field"><label for="cContact">Yetkili *</label><input id="cContact" required /></div>
+              <div class="field"><label for="cPhone">Telefon *</label><input id="cPhone" required /></div>
+              <div class="field"><label for="cTaxNo">Vergi no / TCKN</label><input id="cTaxNo" inputmode="numeric" /></div>
+              <div class="field"><label for="cTaxOffice">Vergi dairesi</label><input id="cTaxOffice" /></div>
+              <div class="field"><label for="cInvoiceEmail">Fatura e-postası</label><input id="cInvoiceEmail" type="email" /></div>
+              <div class="field"><label for="cTerm">Ödeme vadesi (gün)</label><input type="number" id="cTerm" value="30" min="0" /></div>
+              <div class="field" style="grid-column:span 2"><label for="cBillingAddress">Fatura adresi</label><input id="cBillingAddress" /></div>
+              <div class="field" style="grid-column:span 2"><label for="cRoutes">Hatlar</label><input id="cRoutes" /></div>
+              <div class="form-actions"><button class="btn btn-primary" id="clientSaveBtn" type="submit">Müşteri Oluştur</button></div>
+            </form>
+            <div class="field" style="margin-bottom:12px;"><label for="clientArchiveFilter">Kayıt Görünümü</label><select id="clientArchiveFilter" onchange="renderClients()"><option value="active">Aktif kayıtlar</option><option value="archived">Arşiv</option><option value="all">Tümü</option></select></div>
+            <div class="table-wrap"><table><thead><tr><th>Firma</th><th>Vade</th><th></th></tr></thead><tbody id="clientsTableBody"></tbody></table></div>
+          </div>
+        </section>
+
+        <section class="tab-pane" id="tab-refPrices">
+          <div class="card">
+            <div class="card-header"><div class="card-title" id="refFormTitle"><span class="bar"></span> Referans Fiyatlar</div><button class="btn btn-outline btn-sm" id="refCancelEdit" style="display:none" onclick="resetRefForm()">İptal</button></div>
+            <form onsubmit="saveRefPrice(event)" class="form-grid-2" style="margin-bottom:12px;">
+              <input type="hidden" id="rEditId" />
+              <div class="field"><label for="rRoute">Hat *</label><input id="rRoute" required /></div>
+              <div class="field"><label for="rClass">Araç sınıfı</label><select id="rClass"><option value="">Tüm sınıflar</option><option>Kamyonet</option><option>Kamyon</option><option>Kırkayak</option><option>Çekici + dorse</option><option>Diğer</option></select></div>
+              <div class="field"><label for="rKasa">Kasa tipi</label><select id="rKasa"><option value="">Tüm kasalar</option><option>Tenteli 13.60</option><option>Kapalı kasa</option><option>Frigo</option><option>Açık / platform</option><option>Lowbed</option><option>Tanker</option><option>Silo</option><option>Konteyner taşıyıcı</option><option>Diğer</option></select></div>
+              <div class="field"><label for="rMin">Taban *</label><input type="number" id="rMin" required /></div>
+              <div class="field"><label for="rMax">Tavan *</label><input type="number" id="rMax" required /></div>
+              <div class="form-actions"><button class="btn btn-accent" type="submit">+ Fiyat</button></div>
+            </form>
+            <div class="field" style="margin-bottom:12px;"><label for="refArchiveFilter">Kayıt Görünümü</label><select id="refArchiveFilter" onchange="renderRefPrices()"><option value="active">Aktif kayıtlar</option><option value="archived">Arşiv</option><option value="all">Tümü</option></select></div>
+            <div class="table-wrap"><table><thead><tr><th>Hat</th><th>Araç sınıfı / kasa</th><th>Aralık</th><th></th></tr></thead><tbody id="refTableBody"></tbody></table></div>
+          </div>
+          <div class="card" style="margin-top:16px;">
+            <div class="card-header"><div class="card-title"><span class="bar"></span> Gerçekleşen Taşıma Fiyatları</div></div>
+            <p class="form-hint">Teslim edilmiş, faturalandırılmış, mutabakat aşamasındaki veya kapatılmış iptal edilmemiş işlerden alınır. Tarih olarak yükleme günü; fiyat olarak müşteri satış bedeli ve taşıyıcı maliyeti gösterilir.</p>
+            <div class="table-wrap"><table><thead><tr><th>Yükleme tarihi</th><th>İş emri</th><th>Hat</th><th>Araç sınıfı / kasa</th><th>Müşteri</th><th>Satış bedeli</th><th>Taşıyıcı maliyeti</th></tr></thead><tbody id="completedTripPricesBody"></tbody></table></div>
           </div>
         </section>
       </main>
@@ -1180,6 +1192,8 @@
     const KEY = 'tio_operasyon_v2';
     const SB_CFG_KEY = 'tio_supabase_cfg_v1';
     const ACTIVE_VIEW_KEY = 'tio_active_view_v1';
+    const SESSION_ACTIVITY_KEY = 'tio_session_activity_v1';
+    const SESSION_IDLE_TIMEOUT_MS = 30 * 60 * 1000;
     const TRIP_FILE_BUCKET = 'trip-documents';
     const MAX_TRIP_FILE_BYTES = 10 * 1024 * 1024;
     const ALLOWED_TRIP_FILE_TYPES = ['application/pdf', 'image/jpeg', 'image/png'];
@@ -1192,9 +1206,17 @@
     let sbClientConfig = null;
     let sbSession = null;
     let sbChannel = null;
+    let authStateSubscription = null;
     let isSyncing = false;
     let syncPending = false;
     let syncAgain = false;
+    let idleLockTimer = null;
+    let lastSessionActivityAt = 0;
+    let lastMouseActivityAt = 0;
+    let isClosingSession = false;
+    let isAutoLocking = false;
+    let sessionIdleListenersBound = false;
+    let sessionActivityStorageWarningShown = false;
 
     const TITLES = {
       dashboard: 'Ana Sayfa',
@@ -1202,7 +1224,8 @@
       match: 'Talep Aç',
       trips: 'İş Emirleri ve Operasyon',
       vehicles: 'Taşıyıcı & Araç Havuzu',
-      clients: 'Müşteriler & Hat Fiyatları'
+      clients: 'Müşteriler',
+      refPrices: 'Referans Fiyatlar'
     };
     const TRIP_STATUSES = [
       { id: 'request_received', label: 'Talep Alındı' },
@@ -1526,6 +1549,145 @@
       authButton.classList.toggle('btn-primary', !sbSession);
     }
 
+    function warnSessionActivityStorage(error) {
+      if (sessionActivityStorageWarningShown) return;
+      sessionActivityStorageWarningShown = true;
+      console.warn('Oturum zaman aşımı etkinliği saklanamadı:', error);
+      showToast('Oturum zaman aşımı bilgisi tarayıcıda saklanamadı; sayfayı kapatıp yeniden açınca süre sıfırlanabilir.');
+    }
+
+    function getStoredSessionActivityAt() {
+      try {
+        const value = Number(localStorage.getItem(SESSION_ACTIVITY_KEY));
+        return Number.isFinite(value) && value > 0 ? value : 0;
+      } catch (error) {
+        warnSessionActivityStorage(error);
+        return 0;
+      }
+    }
+
+    function persistSessionActivity(at) {
+      try {
+        localStorage.setItem(SESSION_ACTIVITY_KEY, String(at));
+      } catch (error) {
+        warnSessionActivityStorage(error);
+      }
+    }
+
+    function recordSessionActivity(force = false) {
+      if (!sbSession || !sbClient) return;
+      const now = Date.now();
+      if (!force && now - lastSessionActivityAt < 1000) return;
+      lastSessionActivityAt = now;
+      persistSessionActivity(now);
+      scheduleSessionIdleLock();
+    }
+
+    function scheduleSessionIdleLock() {
+      clearTimeout(idleLockTimer);
+      idleLockTimer = null;
+      if (!sbSession || !sbClient || isAutoLocking) return;
+      const now = Date.now();
+      let lastActivityAt = Math.max(lastSessionActivityAt, getStoredSessionActivityAt());
+      if (!lastActivityAt || lastActivityAt > now) {
+        recordSessionActivity(true);
+        return;
+      }
+      const remaining = SESSION_IDLE_TIMEOUT_MS - (now - lastActivityAt);
+      idleLockTimer = setTimeout(() => { checkSessionIdleTimeout(); }, Math.max(0, remaining));
+    }
+
+    function startSessionIdleLock(resetActivity = false) {
+      if (!sbSession || !sbClient) return;
+      const storedActivityAt = getStoredSessionActivityAt();
+      if (resetActivity || !storedActivityAt || storedActivityAt > Date.now()) {
+        recordSessionActivity(true);
+        return;
+      }
+      lastSessionActivityAt = storedActivityAt;
+      scheduleSessionIdleLock();
+    }
+
+    async function checkSessionIdleTimeout() {
+      if (!sbSession || !sbClient || isAutoLocking) return;
+      const now = Date.now();
+      const lastActivityAt = Math.max(lastSessionActivityAt, getStoredSessionActivityAt());
+      if (!lastActivityAt || lastActivityAt > now) {
+        recordSessionActivity(true);
+        return;
+      }
+      if (now - lastActivityAt >= SESSION_IDLE_TIMEOUT_MS) {
+        await expireSessionForInactivity();
+      } else {
+        lastSessionActivityAt = lastActivityAt;
+        scheduleSessionIdleLock();
+      }
+    }
+
+    function clearAuthenticatedAppState(preserveActivityMarker = false) {
+      clearTimeout(idleLockTimer);
+      idleLockTimer = null;
+      lastSessionActivityAt = 0;
+      sbSession = null;
+      if (sbChannel) {
+        try { sbClient?.removeChannel(sbChannel); } catch (error) { console.warn('Realtime kanalı kapatılamadı:', error); }
+        sbChannel = null;
+      }
+      state = { vehicles: [], clients: [], refPrices: [], trips: [], seq: 3 };
+      try {
+        localStorage.removeItem(KEY);
+        if (!preserveActivityMarker) localStorage.removeItem(SESSION_ACTIVITY_KEY);
+      } catch (error) {
+        console.warn('Oturum kapatılırken yerel veriler temizlenemedi:', error);
+        showToast('Oturum kilitlendi ancak tarayıcıdaki yerel önbellek temizlenemedi.');
+      }
+      setSyncPill('local', '🔒 Kilitli');
+      applyAuthLockUI();
+    }
+
+    async function expireSessionForInactivity() {
+      if (!sbSession || !sbClient || isAutoLocking) return;
+      isAutoLocking = true;
+      isClosingSession = true;
+      clearTimeout(idleLockTimer);
+      idleLockTimer = null;
+      try {
+        const { error } = await sbClient.auth.signOut({ scope: 'local' });
+        if (error) throw error;
+        clearAuthenticatedAppState();
+        showToast('30 dakika işlem yapılmadığı için oturum kapatıldı.');
+      } catch (error) {
+        clearAuthenticatedAppState(true);
+        showToast('30 dakika işlem yapılmadığı için panel kilitlendi; Supabase oturumu kapatılamadı: ' + (error.message || 'Bilinmeyen hata'));
+      } finally {
+        isClosingSession = false;
+        isAutoLocking = false;
+      }
+    }
+
+    function setupSessionIdleLock() {
+      if (sessionIdleListenersBound) return;
+      sessionIdleListenersBound = true;
+      const markActivity = () => recordSessionActivity();
+      document.addEventListener('pointerdown', markActivity, { passive: true });
+      document.addEventListener('keydown', markActivity);
+      document.addEventListener('input', markActivity);
+      document.addEventListener('wheel', markActivity, { passive: true });
+      document.addEventListener('mousemove', () => {
+        const now = Date.now();
+        if (now - lastMouseActivityAt < 10000) return;
+        lastMouseActivityAt = now;
+        markActivity();
+      }, { passive: true });
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) checkSessionIdleTimeout();
+      });
+      window.addEventListener('focus', () => checkSessionIdleTimeout());
+      window.addEventListener('storage', event => {
+        if (event.key === SESSION_ACTIVITY_KEY && sbSession) scheduleSessionIdleLock();
+      });
+    }
+
     function getOrCreateSupabaseClient(url, key) {
       if (sbClient) {
         if (!sbClientConfig || sbClientConfig.url !== url || sbClientConfig.key !== key) {
@@ -1538,6 +1700,15 @@
       }
       sbClient = window.supabase.createClient(url, key);
       sbClientConfig = { url, key };
+      if (!authStateSubscription) {
+        const { data } = sbClient.auth.onAuthStateChange(event => {
+          if (event === 'SIGNED_OUT' && sbSession && !isClosingSession) {
+            clearAuthenticatedAppState();
+            showToast('Supabase oturumu kapandı; panel kilitlendi.');
+          }
+        });
+        authStateSubscription = data?.subscription || null;
+      }
       return sbClient;
     }
 
@@ -1591,14 +1762,17 @@
 
     async function handleAuthBtn() {
       if (sbSession && sbClient) {
-        try { await sbClient.auth.signOut(); } catch (e) {}
-        sbSession = null;
-        if (sbChannel) sbClient.removeChannel(sbChannel);
-        state = { vehicles: [], clients: [], refPrices: [], trips: [], seq: 3 };
-        localStorage.removeItem(KEY);
-        setSyncPill('local', '🔒 Kilitli');
-        applyAuthLockUI();
-        showToast('Oturum kapatıldı ve panel kilitlendi.');
+        isClosingSession = true;
+        try {
+          const { error } = await sbClient.auth.signOut();
+          if (error) throw error;
+          clearAuthenticatedAppState();
+          showToast('Oturum kapatıldı ve panel kilitlendi.');
+        } catch (error) {
+          showToast('Oturum kapatılamadı: ' + (error.message || 'Bilinmeyen hata'));
+        } finally {
+          isClosingSession = false;
+        }
       } else {
         openAuthModal();
       }
@@ -1617,6 +1791,7 @@
         const { data, error } = await client.auth.signInWithPassword({ email, password });
         if (error) throw error;
         sbSession = data.session;
+        startSessionIdleLock(true);
         setSyncPill('live', '🟢 Canlı (Supabase)');
         closeAuthModal();
         applyAuthLockUI();
@@ -1780,6 +1955,12 @@
         if (error) throw error;
         if (data && data.session) {
           sbSession = data.session;
+          const lastActivityAt = getStoredSessionActivityAt();
+          if (lastActivityAt && Date.now() - lastActivityAt >= SESSION_IDLE_TIMEOUT_MS) {
+            await expireSessionForInactivity();
+            return;
+          }
+          startSessionIdleLock();
           setSyncPill('live', '🟢 Canlı (Supabase)');
           applyAuthLockUI();
           await pullOrSeedSupabase();
@@ -1997,6 +2178,7 @@
       renderTrips();
       renderVehicles();
       renderClients();
+      renderRefPrices();
       renderWorkflow();
     }
 
@@ -3082,7 +3264,7 @@
     }
 
     function resetRefForm() {
-      document.querySelector('#tab-clients form[onsubmit="saveRefPrice(event)"]').reset();
+      document.querySelector('#tab-refPrices form[onsubmit="saveRefPrice(event)"]').reset();
       document.getElementById('rEditId').value = '';
       document.getElementById('refFormTitle').innerHTML = '<span class="bar"></span> Referans Fiyatlar';
       document.getElementById('refCancelEdit').style.display = 'none';
@@ -3898,9 +4080,32 @@
 
     function renderClients() {
       const clientView = document.getElementById('clientArchiveFilter').value;
-      const refView = document.getElementById('refArchiveFilter').value;
       document.getElementById('clientsTableBody').innerHTML = state.clients.filter(c => recordMatchesView(c, clientView)).map(c => `<tr><td><strong>${escapeHtml(c.name)}</strong></td><td>${escapeHtml(c.term)}g</td><td>${c.archivedAt ? '' : `<button class="btn btn-outline btn-sm" onclick="editClient(${escapeHtml(JSON.stringify(c.id))})">Düzenle</button>`} <button class="btn ${c.archivedAt ? 'btn-primary' : 'btn-danger'} btn-sm" onclick="setRecordArchived('clients',${escapeHtml(JSON.stringify(c.id))},${!c.archivedAt})">${c.archivedAt ? 'Arşivden Çıkar' : 'Arşivle'}</button></td></tr>`).join('');
+    }
+
+    function renderRefPrices() {
+      const refView = document.getElementById('refArchiveFilter').value;
       document.getElementById('refTableBody').innerHTML = state.refPrices.filter(r => recordMatchesView(r, refView)).map(r => `<tr><td><strong>${escapeHtml(r.route)}</strong></td><td>${escapeHtml([r.vehicleClass || (r.kasa === 'Kırkayak' ? 'Kırkayak' : ''), normalizeBodyType(r.kasa)].filter(Boolean).join(' · ') || 'Tüm araçlar')}</td><td>${escapeHtml(money(r.min))} – ${escapeHtml(money(r.max))}</td><td>${r.archivedAt ? '' : `<button class="btn btn-outline btn-sm" onclick="editRefPrice(${escapeHtml(JSON.stringify(r.id))})">Düzenle</button>`} <button class="btn ${r.archivedAt ? 'btn-primary' : 'btn-danger'} btn-sm" onclick="setRecordArchived('refPrices',${escapeHtml(JSON.stringify(r.id))},${!r.archivedAt})">${r.archivedAt ? 'Arşivden Çıkar' : 'Arşivle'}</button></td></tr>`).join('');
+      const completedTrips = state.trips
+        .filter(trip => !trip.cancelledAt &&
+          ['delivered', 'invoiced', 'settlement', 'closed'].includes(getTripStatus(trip)) &&
+          (Number(trip.custFreight) > 0 || Number(trip.drvFreight) > 0))
+        .sort((a, b) => String(b.pickupDate || '').localeCompare(String(a.pickupDate || '')));
+      document.getElementById('completedTripPricesBody').innerHTML = completedTrips.map(trip => {
+        const vehicleType = [
+          trip.vehicleClass || getTripRequestedVehicleClass(trip),
+          trip.kasa || getTripRequestedBodyType(trip)
+        ].filter(Boolean).join(' / ') || '-';
+        return `<tr>
+          <td>${escapeHtml(trip.pickupDate || '-')}</td>
+          <td><strong>${escapeHtml(trip.no || '-')}</strong></td>
+          <td>${escapeHtml(trip.route || '-')}</td>
+          <td>${escapeHtml(vehicleType)}</td>
+          <td>${escapeHtml(trip.clientName || '-')}</td>
+          <td>${Number(trip.custFreight) > 0 ? money(trip.custFreight) : '-'}</td>
+          <td>${Number(trip.drvFreight) > 0 ? money(trip.drvFreight) : '-'}</td>
+        </tr>`;
+      }).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--muted)">Henüz teslim edilmiş veya kapatılmış taşıma fiyatı yok.</td></tr>';
     }
 
     function exportJSON() {
@@ -4157,6 +4362,7 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+      setupSessionIdleLock();
       setSyncPill('local', '🔒 Kilitli');
       applyAuthLockUI();
       initSupabaseSession();
