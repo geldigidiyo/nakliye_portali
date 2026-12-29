@@ -464,6 +464,13 @@
     .workflow-next-btn { width: 100%; min-height: 46px; margin-top: 12px; justify-content: center; font-size: 14px; }
     .workflow-card .workflow-next-btn { background: var(--operation-accent, var(--primary)); border-color: var(--operation-accent, var(--primary)); }
     .workflow-card .workflow-next-btn:hover { background: var(--operation-accent, var(--primary)); filter: brightness(.92); }
+    .workflow-card .workflow-next-btn:disabled { opacity: .52; cursor: not-allowed; filter: grayscale(.35); }
+    .workflow-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+    .workflow-actions .btn { width: 100%; min-height: 44px; justify-content: center; margin-top: 0; }
+    .workflow-whatsapp-btn { color: #128c7e !important; border-color: #25d366 !important; background: #f0fff6 !important; }
+    .workflow-whatsapp-btn:hover { background: #e3ffef !important; }
+    .workflow-whatsapp-btn i { font-size: 16px; }
+    .workflow-note { grid-column: 1 / -1; color: var(--muted); font-size: 12px; line-height: 1.45; }
     .operation-stage-request { --operation-accent: var(--stage-request-accent); --operation-tint: var(--stage-request-tint); --operation-border: var(--stage-request-border); }
     .operation-stage-carrier { --operation-accent: var(--stage-carrier-accent); --operation-tint: var(--stage-carrier-tint); --operation-border: var(--stage-carrier-border); }
     .operation-stage-transport { --operation-accent: var(--stage-transport-accent); --operation-tint: var(--stage-transport-tint); --operation-border: var(--stage-transport-border); }
@@ -554,7 +561,10 @@
       box-shadow: 0 4px 0 var(--primary-dark), 0 9px 16px rgba(77, 20, 140, .22);
     }
     .match-add-client:active { transform: translateY(1px); box-shadow: 0 1px 0 var(--primary-dark), 0 3px 6px rgba(77, 20, 140, .16); }
-    @media (max-width: 700px) { .workflow-list { grid-template-columns: 1fr; } }
+    @media (max-width: 700px) {
+      .workflow-list { grid-template-columns: 1fr; }
+      .workflow-actions { grid-template-columns: 1fr; }
+    }
 
     .alert-item { padding: 10px 12px; border-radius: 9px; border: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12.5px; margin-bottom: 8px; }
     .alert-item.expired { background: var(--danger-soft); border-color: #fecaca; }
@@ -746,7 +756,7 @@
       <nav class="nav">
         <button class="nav-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">🏠 Ana Sayfa <span class="nav-badge" id="navAlertBadge" style="display:none">0</span></button>
         <button class="nav-btn" data-tab="flow" onclick="switchTab('flow')">✅ Yapılacak İşler <span class="nav-badge" id="navFlowBadge" style="display:none">0</span></button>
-        <button class="nav-btn" data-tab="match" onclick="switchTab('match')">➕ Yeni İş Aç</button>
+        <button class="nav-btn" data-tab="match" onclick="switchTab('match')">➕ Talep Aç</button>
         <button class="nav-btn" data-tab="vehicles" onclick="openVehicleCreate()">🚛 Yeni Araç Oluştur</button>
         <button class="nav-btn" data-tab="clients" onclick="openClientCreate()">🏢 Yeni Müşteri Oluştur</button>
         <button class="nav-btn" data-tab="trips" onclick="switchTab('trips')">🧾 Tüm İşler <span class="nav-badge" id="navTripBadge" style="background:#4d148c;border:1px solid #8b5cf6">0</span></button>
@@ -789,7 +799,7 @@
           </div>
             <button type="button" class="btn btn-accent launcher-new-trip" onclick="switchTab('match')">
               <svg class="launcher-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
-              Yeni İş Aç
+              Talep Aç
             </button>
           <div class="launcher-grid">
             <button type="button" class="launcher-card tile-match" onclick="switchTab('flow')">
@@ -829,8 +839,8 @@
 
         <section class="tab-pane active" id="tab-dashboard">
           <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:linear-gradient(120deg,#fff,#f8f5ff);">
-            <div><strong style="color:var(--primary);font-size:16px;">Bugün ne yapacaksınız?</strong><p class="form-hint" style="margin:4px 0 0;">Yeni iş açın veya sıradaki işi tamamlayın.</p></div>
-            <div style="display:flex;flex-wrap:wrap;gap:8px;"><button class="btn btn-accent" onclick="switchTab('match')">+ Yeni iş aç</button><button class="btn btn-primary" onclick="switchTab('flow')">Yapılacak işleri gör</button></div>
+            <div><strong style="color:var(--primary);font-size:16px;">Bugün ne yapacaksınız?</strong><p class="form-hint" style="margin:4px 0 0;">Yeni talep açın veya sıradaki işi tamamlayın.</p></div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;"><button class="btn btn-accent" onclick="switchTab('match')">+ Talep Aç</button><button class="btn btn-primary" onclick="switchTab('flow')">Yapılacak işleri gör</button></div>
           </div>
           <div class="kpi-grid">
             <div class="kpi-card"><span class="kpi-label">Araç bekleyen işler</span><span class="kpi-value" id="kpiNeedsAssignment">—</span><span class="kpi-sub">Teklif veya araç bekliyor</span></div>
@@ -863,7 +873,7 @@
           <div class="card">
             <div class="card-header">
               <div class="card-title"><span class="bar"></span> Yapılacak İşler</div>
-              <button class="btn btn-accent btn-sm" onclick="switchTab('match')">+ Yeni İş</button>
+              <button class="btn btn-accent btn-sm" onclick="switchTab('match')">+ Talep Aç</button>
             </div>
             <p class="form-hint">Her işte yazan görevi yapın ve “Devam et” düğmesine basın. Eksik bilgi varsa sistem ilgili alanı açar.</p>
             <div class="workflow-list" id="workflowList"></div>
@@ -872,7 +882,7 @@
 
         <section class="tab-pane" id="tab-match">
           <div class="card">
-              <div class="card-header"><div class="card-title"><span class="bar"></span> Yeni Taşıma İşi</div><button class="btn match-add-client" type="button" onclick="switchTab('clients')">+ Müşteri ekle</button></div>
+              <div class="card-header"><div class="card-title"><span class="bar"></span> Yeni Taşıma Talebi</div><button class="btn match-add-client" type="button" onclick="switchTab('clients')">+ Müşteri ekle</button></div>
               <p class="form-hint">Önce yıldızlı alanları doldurun. Diğer bilgiler isteğe bağlıdır.</p>
               <div class="form-grid-2">
                 <div class="field load-type-field">
@@ -918,7 +928,7 @@
                   </div>
                 </details>
               </div>
-              <div class="match-form-actions"><button class="btn btn-accent" type="button" onclick="startTripFromMatch()">İşi oluştur →</button></div>
+              <div class="match-form-actions"><button class="btn btn-accent" type="button" onclick="startTripFromMatch()">Talebi oluştur →</button></div>
           </div>
         </section>
 
@@ -1189,7 +1199,7 @@
     const TITLES = {
       dashboard: 'Ana Sayfa',
       flow: 'Yapılacak İşler',
-      match: 'Yeni İş Aç',
+      match: 'Talep Aç',
       trips: 'İş Emirleri ve Operasyon',
       vehicles: 'Taşıyıcı & Araç Havuzu',
       clients: 'Müşteriler & Hat Fiyatları'
@@ -1368,6 +1378,84 @@
         return `Toplam hacim ${totalVolume.toFixed(3)} m³; araç kapasitesi ${Number(vehicle.volumeM3).toFixed(3)} m³.`;
       }
       return '';
+    }
+    function confirmPartialLoadFit(trips, vehicle) {
+      const partialTrips = trips.filter(trip => trip.loadType === 'partial');
+      if (!partialTrips.length) return true;
+      const driver = vehicle?.soforAdi || vehicle?.carrierName || vehicle?.cekiciPlaka || 'taşıyıcı';
+      const loadSummary = partialTrips.map(trip =>
+        `${trip.no || 'Talep'}: ${Number(trip.tonaj || 0).toFixed(1)} ton, ${Number(trip.packageCount) || 0} paket/palet, ${getTripVolumeM3(trip).toFixed(3)} m³`
+      ).join('\n');
+      return confirm(
+        `${driver} şoföründen aşağıdaki yükün araca sığacağı teyidini aldınız mı?\n\n${loadSummary}\n\nTamam: teyit alındı. İptal: işlem ilerlemez.`
+      );
+    }
+    function getPartialLoadFitSignature(trips, vehicle) {
+      const loads = trips.filter(trip => trip.loadType === 'partial').map(trip => ({
+        id: trip.id,
+        pickupDate: trip.pickupDate || '',
+        tonaj: Number(trip.tonaj) || 0,
+        packageCount: Number(trip.packageCount) || 0,
+        packageLengthCm: Number(trip.packageLengthCm) || 0,
+        packageWidthCm: Number(trip.packageWidthCm) || 0,
+        packageHeightCm: Number(trip.packageHeightCm) || 0,
+        volumeM3: getTripVolumeM3(trip)
+      })).sort((a, b) => a.id.localeCompare(b.id));
+      return JSON.stringify({ vehicleId: vehicle?.id || '', loads });
+    }
+    function hasPartialLoadFitConfirmation(trips, vehicle) {
+      const partialTrips = trips.filter(trip => trip.loadType === 'partial');
+      if (!partialTrips.length) return true;
+      const signature = getPartialLoadFitSignature(partialTrips, vehicle);
+      return partialTrips.every(trip =>
+        trip.carrierFitConfirmedAt &&
+        trip.carrierFitConfirmedVehicleId === vehicle?.id &&
+        trip.carrierFitConfirmedSignature === signature
+      );
+    }
+    function recordPartialLoadFitConfirmation(trips, vehicle, at) {
+      const partialTrips = trips.filter(trip => trip.loadType === 'partial');
+      const signature = getPartialLoadFitSignature(partialTrips, vehicle);
+      partialTrips.forEach(trip => {
+        trip.carrierFitConfirmedAt = at;
+        trip.carrierFitConfirmedBy = sbSession.user.id;
+        trip.carrierFitConfirmedVehicleId = vehicle.id;
+        trip.carrierFitConfirmedSignature = signature;
+        trip.statusHistory = [...(Array.isArray(trip.statusHistory) ? trip.statusHistory : []), {
+          status: 'carrier_fit_confirmed',
+          at,
+          userId: sbSession.user.id,
+          detail: `Şoför yükün araca sığacağını teyit etti · ${vehicle.cekiciPlaka}`
+        }];
+      });
+    }
+    function restoreTripSnapshots(snapshots) {
+      snapshots.forEach(({ trip, snapshot }) => {
+        Object.keys(trip).forEach(key => delete trip[key]);
+        Object.assign(trip, snapshot);
+      });
+    }
+    function getPartialLoadFitTrips(trip) {
+      return trip.loadGroupId ? getPartialLoadGroupTrips(trip.loadGroupId) : [trip];
+    }
+    function getTripQuoteSignature(trip) {
+      return JSON.stringify({
+        vehicleId: trip.candidateVehicleId || trip.vehicleId || '',
+        route: String(trip.route || '').trim(),
+        pickupDate: trip.pickupDate || '',
+        deliveryDate: trip.deliveryDate || '',
+        pickupAddress: String(trip.pickupAddress || '').trim(),
+        deliveryAddress: String(trip.deliveryAddress || '').trim(),
+        cargoType: String(trip.cargoType || '').trim(),
+        loadType: trip.loadType || 'full',
+        tonaj: Number(trip.tonaj) || 0,
+        packageCount: Number(trip.packageCount) || 0,
+        volumeM3: getTripVolumeM3(trip),
+        requestedVehicleClass: getTripRequestedVehicleClass(trip),
+        requestedBodyType: getTripRequestedBodyType(trip),
+        carrierCost: Number(trip.drvFreight) || 0,
+        customerPrice: Number(trip.custFreight) || 0
+      });
     }
     function vehicleScheduleConflictError(trips, vehicle) {
       if (!vehicle || !trips.length) return '';
@@ -1768,6 +1856,8 @@
         reopened: 'Yeniden açıldı',
         vehicle_assigned: 'Taşıyıcı/araç atandı',
         vehicle_unassigned: 'Taşıyıcı/araç kaldırıldı',
+        carrier_fit_confirmed: 'Şoför sığma teyidi',
+        quote_revision_requested: 'Teklif revizyonu istendi',
         documents_updated: 'Evrak durumları güncellendi'
       })[status] || status || 'Durum güncellendi';
     }
@@ -2066,7 +2156,7 @@
       switchTab('flow');
     }
 
-    function tripStatusError(trip, status) {
+    function tripStatusError(trip, status, options = {}) {
       const hasVehicle = Boolean(
         trip.vehicleId ||
         (trip.plate && trip.plate !== 'Atama bekliyor' && trip.plate !== '-')
@@ -2078,6 +2168,32 @@
       if (status === 'quote_sent' &&
           (!trip.candidateVehicleId || !(Number(trip.drvFreight) > 0) || !(Number(trip.custFreight) > 0))) {
         return 'Teklifi göndermeden önce taşıyıcı adayı, taşıyıcı maliyeti ve müşteri fiyatını kaydedin.';
+      }
+      if (status === 'quote_sent' && !options.allowPendingCustomerQuoteWhatsApp &&
+          !hasTripWhatsAppAction(trip, 'customer_quote')) {
+        return 'Teklifi ilerletmeden önce “Müşteriye teklif mesajı” WhatsApp düğmesine basın.';
+      }
+      if (status === 'quote_sent' && trip.loadType === 'partial' && !options.allowPendingFitConfirmation &&
+          !hasPartialLoadFitConfirmation(getPartialLoadFitTrips(trip),
+            state.vehicles.find(vehicle => vehicle.id === trip.candidateVehicleId))) {
+        return 'Şoförün parsiyel yükün araca sığma teyidi alınmadan teklif gönderilemez.';
+      }
+      if (['customer_approved', 'carrier_assigned'].includes(status) &&
+          !options.allowPendingCustomerApprovalWhatsApp &&
+          !hasTripWhatsAppAction(trip, 'customer_approval')) {
+        return 'Müşteri onayını kaydetmeden önce “Müşteriden onay iste” WhatsApp düğmesine basın.';
+      }
+      if (status === 'carrier_assigned' && currentStatus !== 'customer_approved') {
+        return 'Taşıyıcıyı kesinleştirmeden önce müşteri onayı aşamasını tamamlayın.';
+      }
+      if (['customer_approved', 'carrier_assigned'].includes(status) &&
+          trip.quoteSignature && trip.quoteSignature !== getTripQuoteSignature(trip)) {
+        return 'Tekliften sonra araç, fiyat veya yük bilgisi değişmiş. Yeni teklifi müşteriye gönderip tekrar onay alın.';
+      }
+      if (['customer_approved', 'carrier_assigned'].includes(status) && trip.quoteSignature && trip.loadType === 'partial' &&
+          !hasPartialLoadFitConfirmation(getPartialLoadFitTrips(trip),
+            state.vehicles.find(vehicle => vehicle.id === (trip.vehicleId || trip.candidateVehicleId)))) {
+        return 'Şoförün sığma teyidi teklif öncesinde alınmalı; aday araç veya yük değişmiş olabilir.';
       }
       if (['carrier_assigned', 'documents_checked', 'loading', 'loaded', 'in_transit', 'delivered_pending_docs', 'delivered'].includes(status) && !hasVehicle) {
         return 'Bu aşama için önce taşıyıcı ve araç atayın.';
@@ -2132,6 +2248,41 @@
       if (NEXT_TRIP_STATUS[currentStatus] !== status) {
         return showToast('İş akışında sıradaki adımdan ilerleyin. Geriye dönmeniz gerekiyorsa operasyon sorumlusuna danışın.');
       }
+      if (status === 'quote_sent' && !hasTripWhatsAppAction(trip, 'customer_quote')) {
+        return showToast('Önce “Müşteriye teklif mesajı” WhatsApp düğmesine basın.');
+      }
+      if (status === 'customer_approved' && !hasTripWhatsAppAction(trip, 'customer_approval')) {
+        return showToast('Önce “Müşteriden onay iste” WhatsApp düğmesine basın.');
+      }
+      const previous = JSON.parse(JSON.stringify(trip));
+      const at = new Date().toISOString();
+      let fitTrips = [];
+      let fitVehicle = null;
+      let fitSnapshots = [];
+      if (['quote_sent', 'customer_approved'].includes(status) && trip.loadType === 'partial') {
+        fitTrips = getPartialLoadFitTrips(trip);
+        fitVehicle = state.vehicles.find(item => item.id === (trip.vehicleId || trip.candidateVehicleId));
+        if (!fitVehicle) return showToast('Şoför teyidi için önce taşıyıcı adayı seçin.');
+        const fitIsValid = hasPartialLoadFitConfirmation(fitTrips, fitVehicle);
+        const hasQuoteFitProof = fitTrips.some(member => member.quoteSignature);
+        if (!fitIsValid && status === 'customer_approved' && hasQuoteFitProof) {
+          return showToast('Tekliften sonra araç veya yük değişmiş. Önce teklifi revize edip müşteriden yeniden onay alın.');
+        }
+        if (!fitIsValid) {
+          if (status === 'quote_sent' && trip.loadGroupId) {
+            const fitError = partialLoadFitError(fitTrips, fitVehicle);
+            if (fitError) return showToast(fitError);
+          }
+          if (status === 'quote_sent') {
+            return showToast('Önce şoförden WhatsApp veya telefonla teyit alın ve “Şoför teyidini kaydet” düğmesine basın.');
+          }
+          if (!confirmPartialLoadFit(fitTrips, fitVehicle)) {
+            return showToast('Şoför teyidi alınmadı; müşteri onayı işlenmedi.');
+          }
+          fitSnapshots = fitTrips.map(member => ({ trip: member, snapshot: JSON.parse(JSON.stringify(member)) }));
+          recordPartialLoadFitConfirmation(fitTrips, fitVehicle, at);
+        }
+      }
       if (status === 'carrier_assigned' && trip.loadGroupId) {
         const groupTrips = getPartialLoadGroupTrips(trip.loadGroupId);
         const vehicleId = trip.candidateVehicleId;
@@ -2146,8 +2297,18 @@
         if (fitError) return showToast(fitError);
         const scheduleError = vehicleScheduleConflictError(groupTrips, vehicle);
         if (scheduleError) return showToast(scheduleError);
+        if (!hasPartialLoadFitConfirmation(groupTrips, vehicle)) {
+          if (groupTrips.some(member => member.quoteSignature)) {
+            return showToast('Tekliften sonra grup veya araç değişmiş. Grubu/teklifi yenileyip müşterilerden tekrar onay alın.');
+          }
+          if (!confirmPartialLoadFit(groupTrips, vehicle)) {
+            return showToast('Şoförün yüklerin sığacağı teyidi alınmadan ortak araç atanmadı.');
+          }
+        }
         const snapshots = groupTrips.map(member => ({ member, snapshot: JSON.parse(JSON.stringify(member)) }));
-        const at = new Date().toISOString();
+        if (!hasPartialLoadFitConfirmation(groupTrips, vehicle)) {
+          recordPartialLoadFitConfirmation(groupTrips, vehicle, at);
+        }
         for (const member of groupTrips) {
           member.vehicleId = vehicle.id;
           member.carrierName = vehicle.carrierName || '';
@@ -2160,15 +2321,13 @@
           delete member.loadPreviousCandidateVehicleId;
           const error = tripStatusError(member, status);
           if (error) {
-            snapshots.forEach(({ member: original, snapshot }) => {
-              Object.keys(original).forEach(key => delete original[key]);
-              Object.assign(original, snapshot);
-            });
+            restoreTripSnapshots(snapshots.map(({ member, snapshot }) => ({ trip: member, snapshot })));
             return showToast(`${member.no}: ${error}`);
           }
           member.status = status;
           member.statusHistory = [...(Array.isArray(member.statusHistory) ? member.statusHistory : []), {
-            status, at, userId: sbSession.user.id, detail: `Ortak parsiyel sevkiyat · ${vehicle.cekiciPlaka}`
+            status, at, userId: sbSession.user.id,
+            detail: `Ortak parsiyel sevkiyat · ${vehicle.cekiciPlaka} · Şoför yükün sığacağını teyit etti`
           }];
           member.assignmentHistory = [...(Array.isArray(member.assignmentHistory) ? member.assignmentHistory : []), {
             at, vehicleId: vehicle.id, plate: vehicle.cekiciPlaka, driverName: vehicle.soforAdi, userId: sbSession.user.id
@@ -2176,18 +2335,14 @@
         }
         const result = await saveAndSync();
         if (result === 'local-failed') {
-          snapshots.forEach(({ member, snapshot }) => {
-            Object.keys(member).forEach(key => delete member[key]);
-            Object.assign(member, snapshot);
-          });
+          restoreTripSnapshots(snapshots.map(({ member, snapshot }) => ({ trip: member, snapshot })));
         }
         renderAll();
         if (result === 'synced') showToast(`${groupTrips.length} parsiyel iş ortak araçla kesinleştirildi.`);
         else if (result === 'queued') showToast('Ortak araç ataması yerelde kaydedildi; senkronizasyon bekliyor.');
         return;
       }
-      const previous = JSON.parse(JSON.stringify(trip));
-      const at = new Date().toISOString();
+      let partialFitConfirmed = false;
       if (status === 'carrier_assigned') {
         const vehicle = state.vehicles.find(item => item.id === trip.candidateVehicleId);
         if (!vehicle) {
@@ -2197,6 +2352,17 @@
         }
         const scheduleError = vehicleScheduleConflictError([trip], vehicle);
         if (scheduleError) return showToast(scheduleError);
+        if (trip.loadType === 'partial' && !hasPartialLoadFitConfirmation([trip], vehicle)) {
+          if (trip.quoteSignature) {
+            return showToast('Tekliften sonra araç veya yük değişmiş. Yeni teklif gönderip tekrar onay alın.');
+          }
+          if (!confirmPartialLoadFit([trip], vehicle)) return showToast('Şoför teyidi olmadan araç atanmadı.');
+          fitTrips = [trip];
+          fitVehicle = vehicle;
+          fitSnapshots = [{ trip, snapshot: previous }];
+          recordPartialLoadFitConfirmation(fitTrips, fitVehicle, at);
+          partialFitConfirmed = true;
+        }
         trip.vehicleId = vehicle.id;
         trip.carrierName = vehicle.carrierName || '';
         trip.plate = vehicle.cekiciPlaka;
@@ -2212,29 +2378,38 @@
       if (status === 'customer_approved') {
         approvalNote = prompt('Müşteri onayı nasıl ve ne zaman alındı? (Örn. 28 Aralık telefon onayı)') || '';
         if (!approvalNote.trim()) {
-          Object.keys(trip).forEach(key => delete trip[key]);
-          Object.assign(trip, previous);
+          restoreTripSnapshots(fitSnapshots.length ? fitSnapshots : [{ trip, snapshot: previous }]);
           return showToast('Müşteri onayı açıklamasını girin; boş bırakılamaz.');
         }
         trip.customerApprovalNote = approvalNote.trim();
         trip.customerApprovedAt = at;
       }
+      if (status === 'quote_sent') {
+        trip.quoteSignature = getTripQuoteSignature(trip);
+        trip.quoteSentAt = at;
+      }
       const error = tripStatusError(trip, status);
       if (error) {
-        Object.keys(trip).forEach(key => delete trip[key]);
-        Object.assign(trip, previous);
+        restoreTripSnapshots(fitSnapshots.length ? fitSnapshots : [{ trip, snapshot: previous }]);
         showToast(error);
         renderAll();
         return;
       }
+      if (status === 'carrier_search') {
+        delete trip.customerQuoteWhatsAppOpenedAt;
+        delete trip.customerQuoteWhatsAppSignature;
+        delete trip.customerApprovalWhatsAppOpenedAt;
+        delete trip.customerApprovalWhatsAppSignature;
+      }
       trip.status = status;
       trip.statusHistory = [...(Array.isArray(trip.statusHistory) ? trip.statusHistory : []), {
-        status, at, userId: sbSession.user.id, ...(approvalNote ? { reason: approvalNote.trim() } : {})
+        status, at, userId: sbSession.user.id,
+        ...(approvalNote ? { reason: approvalNote.trim() } : {}),
+        ...(partialFitConfirmed ? { detail: 'Şoför parsiyel yükün araca sığacağını teyit etti' } : {})
       }];
       const result = await saveAndSync();
       if (result === 'local-failed') {
-        Object.keys(trip).forEach(key => delete trip[key]);
-        Object.assign(trip, previous);
+        restoreTripSnapshots(fitSnapshots.length ? fitSnapshots : [{ trip, snapshot: previous }]);
       }
       renderAll();
       if (result === 'synced') showToast('Adım tamamlandı. Sıradaki iş listelendi.');
@@ -2248,20 +2423,322 @@
       if (!nextStatus) return showToast('Bu iş akışı tamamlanmış.');
       if (nextStatus === 'delivered_pending_docs' &&
           !confirm('Yükün teslim noktasına ulaştığını doğruladınız mı?')) return;
-      const error = tripStatusError(trip, nextStatus);
-      if (error) {
-        showToast(error);
-        openTripEditModal(trip.id);
-        return;
+      if (nextStatus !== 'carrier_assigned') {
+        const error = tripStatusError(trip, nextStatus, {
+          allowPendingFitConfirmation: nextStatus === 'quote_sent' && trip.loadType === 'partial',
+          allowPendingCustomerQuoteWhatsApp: nextStatus === 'quote_sent',
+          allowPendingCustomerApprovalWhatsApp: nextStatus === 'customer_approved'
+        });
+        if (error) {
+          showToast(error);
+          openTripEditModal(trip.id);
+          return;
+        }
       }
       await updateTripStatus(id, nextStatus);
+    }
+
+    async function handleQuoteRejection(id) {
+      if (!sbSession || !sbClient) return;
+      const trip = state.trips.find(item => item.id === id);
+      if (!trip || trip.cancelledAt || !['quote_sent', 'customer_approved'].includes(getTripStatus(trip))) return;
+      const revise = confirm(
+        'Müşteri teklifi kabul etmedi veya revizyon istedi.\n\nTamam: Teklifi revize et.\nİptal: Talebi kayıp olarak kapat.'
+      );
+      const reason = prompt('Müşterinin ret veya revizyon notu:');
+      if (reason === null) return;
+      if (!reason.trim()) return showToast('Ret veya revizyon notu boş bırakılamaz.');
+
+      const groupId = trip.loadGroupId;
+      const affectedTrips = !revise && groupId
+        ? state.trips.filter(member => member.loadGroupId === groupId && !member.cancelledAt && getTripStatus(member) !== 'closed')
+        : [trip];
+      const snapshots = affectedTrips.map(member => ({ trip: member, snapshot: JSON.parse(JSON.stringify(member)) }));
+      const at = new Date().toISOString();
+      if (revise) {
+        trip.status = 'carrier_search';
+        delete trip.quoteSignature;
+        delete trip.quoteSentAt;
+        delete trip.customerApprovalNote;
+        delete trip.customerApprovedAt;
+        delete trip.customerQuoteWhatsAppOpenedAt;
+        delete trip.customerQuoteWhatsAppSignature;
+        delete trip.customerApprovalWhatsAppOpenedAt;
+        delete trip.customerApprovalWhatsAppSignature;
+        trip.statusHistory = [...(Array.isArray(trip.statusHistory) ? trip.statusHistory : []), {
+          status: 'quote_revision_requested',
+          at,
+          reason: reason.trim(),
+          detail: 'Talep revize teklif için araç ve fiyat aşamasına döndü',
+          userId: sbSession.user.id
+        }];
+      } else {
+        affectedTrips.forEach(member => {
+          if (member.id === trip.id) {
+            if (groupId) {
+              delete member.loadGroupId;
+              if (member.loadPreviousCandidateVehicleId) member.candidateVehicleId = member.loadPreviousCandidateVehicleId;
+              else delete member.candidateVehicleId;
+              delete member.loadPreviousCandidateVehicleId;
+            }
+            delete member.carrierFitConfirmedAt;
+            delete member.carrierFitConfirmedBy;
+            delete member.carrierFitConfirmedVehicleId;
+            delete member.carrierFitConfirmedSignature;
+            member.cancelledAt = at;
+            member.cancelReason = `Teklif kabul edilmedi: ${reason.trim()}`;
+            member.statusHistory = [...(Array.isArray(member.statusHistory) ? member.statusHistory : []), {
+              status: 'cancelled',
+              at,
+              reason: member.cancelReason,
+              detail: 'Teklif reddi nedeniyle talep kayıp olarak kapatıldı',
+              userId: sbSession.user.id
+            }];
+            return;
+          }
+          if (groupId) {
+            delete member.loadGroupId;
+            if (member.loadPreviousCandidateVehicleId) member.candidateVehicleId = member.loadPreviousCandidateVehicleId;
+            else delete member.candidateVehicleId;
+            delete member.loadPreviousCandidateVehicleId;
+            delete member.carrierFitConfirmedAt;
+            delete member.carrierFitConfirmedBy;
+            delete member.carrierFitConfirmedVehicleId;
+            delete member.carrierFitConfirmedSignature;
+          }
+          member.status = 'carrier_search';
+          delete member.quoteSignature;
+          delete member.quoteSentAt;
+          delete member.customerApprovalNote;
+          delete member.customerApprovedAt;
+          delete member.customerQuoteWhatsAppOpenedAt;
+          delete member.customerQuoteWhatsAppSignature;
+          delete member.customerApprovalWhatsAppOpenedAt;
+          delete member.customerApprovalWhatsAppSignature;
+          member.statusHistory = [...(Array.isArray(member.statusHistory) ? member.statusHistory : []), {
+            status: 'quote_revision_requested',
+            at,
+            reason: `Ortak sevkiyat değişti: ${reason.trim()}`,
+            detail: 'Yeni araç ve teklif için tekrar değerlendirme gerekiyor',
+            userId: sbSession.user.id
+          }];
+        });
+      }
+
+      const result = await saveAndSync();
+      if (result === 'local-failed') restoreTripSnapshots(snapshots);
+      renderAll();
+      if (result === 'local-failed') return;
+      if (revise) {
+        showToast(result === 'synced'
+          ? 'Talep revize teklif için araç ve fiyat aşamasına döndü.'
+          : result === 'queued'
+            ? 'Revizyon yerelde kaydedildi; senkronizasyon bekliyor.'
+            : 'Revizyon yerelde kaydedildi ancak Supabase senkronizasyonu başarısız.');
+        openTripEditModal(trip.id);
+      } else {
+        showToast(result === 'synced'
+          ? 'Talep kayıp olarak kapatıldı; ortak gruptaki diğer talepler yeniden teklif aşamasına döndü.'
+          : result === 'queued'
+            ? 'Kapatma yerelde kaydedildi; senkronizasyon bekliyor.'
+            : 'Kapatma yerelde kaydedildi ancak Supabase senkronizasyonu başarısız.');
+      }
+    }
+
+    function normalizeWhatsAppPhone(phone) {
+      let digits = String(phone || '').replace(/\D/g, '');
+      if (digits.startsWith('00')) digits = digits.slice(2);
+      if (digits.length === 11 && digits.startsWith('0')) return `90${digits.slice(1)}`;
+      if (digits.length === 10 && digits.startsWith('5')) return `90${digits}`;
+      return digits.length >= 11 && digits.length <= 15 ? digits : '';
+    }
+
+    function formatWhatsAppDate(value) {
+      if (!value) return 'Belirtilmedi';
+      const date = new Date(`${value}T00:00:00`);
+      return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString('tr-TR');
+    }
+
+    function getWhatsAppLoadDetails(trip) {
+      const details = [];
+      if (trip.cargoType) details.push(String(trip.cargoType).trim());
+      if (Number(trip.tonaj) > 0) details.push(`${Number(trip.tonaj).toLocaleString('tr-TR')} ton`);
+      if (Number(trip.packageCount) > 0) details.push(`${Number(trip.packageCount).toLocaleString('tr-TR')} palet/paket`);
+      const volume = getTripVolumeM3(trip);
+      if (volume > 0) details.push(`${volume.toLocaleString('tr-TR', { maximumFractionDigits: 3 })} m³`);
+      const dimensions = [trip.packageLengthCm, trip.packageWidthCm, trip.packageHeightCm].map(Number);
+      if (dimensions.every(value => value > 0)) {
+        details.push(`Ölçü: ${dimensions.map(value => value.toLocaleString('tr-TR')).join(' × ')} cm`);
+      }
+      return details.join(' · ') || 'Yük bilgisi girilmemiş';
+    }
+
+    function hasTripWhatsAppAction(trip, messageType) {
+      if (messageType === 'driver_fit') {
+        const vehicle = state.vehicles.find(item => item.id === trip.candidateVehicleId);
+        const fitTrips = getPartialLoadFitTrips(trip).filter(item => item.loadType === 'partial');
+        if (!vehicle || !fitTrips.length) return false;
+        const signature = getPartialLoadFitSignature(fitTrips, vehicle);
+        return fitTrips.every(item =>
+          item.carrierFitWhatsAppOpenedAt &&
+          item.carrierFitWhatsAppVehicleId === vehicle.id &&
+          item.carrierFitWhatsAppSignature === signature
+        );
+      }
+      if (messageType === 'customer_quote') {
+        return Boolean(trip.customerQuoteWhatsAppOpenedAt &&
+          trip.customerQuoteWhatsAppSignature === getTripQuoteSignature(trip));
+      }
+      if (messageType === 'customer_approval') {
+        return Boolean(trip.customerApprovalWhatsAppOpenedAt && trip.quoteSignature &&
+          trip.customerApprovalWhatsAppSignature === trip.quoteSignature &&
+          trip.quoteSignature === getTripQuoteSignature(trip));
+      }
+      return false;
+    }
+
+    async function openTripWhatsApp(id, messageType) {
+      const trip = state.trips.find(item => item.id === id && !item.cancelledAt);
+      if (!trip) return;
+      let phone = '';
+      let message = '';
+      let actionTrips = [trip];
+      let fitVehicle = null;
+
+      if (messageType === 'driver_fit') {
+        if (trip.loadType !== 'partial' || getTripStatus(trip) !== 'carrier_search') {
+          return showToast('Şoför teyit mesajı yalnızca araç arama aşamasındaki parsiyel talepler için açılır.');
+        }
+        const vehicleId = trip.candidateVehicleId || trip.vehicleId;
+        const vehicle = state.vehicles.find(item => item.id === vehicleId);
+        if (!vehicleId || !vehicle) return showToast('Önce taşıyıcı adayını seçin.');
+        const fitTrips = getPartialLoadFitTrips(trip).filter(item => item.loadType === 'partial');
+        if (fitTrips.some(item => item.candidateVehicleId !== vehicleId && item.vehicleId !== vehicleId)) {
+          return showToast('Ortak gruptaki araç adayları aynı değil; grubu kontrol edin.');
+        }
+        actionTrips = fitTrips;
+        fitVehicle = vehicle;
+        phone = vehicle.telefon;
+        const loads = fitTrips.map(item =>
+          `• ${item.no || 'Talep'} — ${item.route || 'Güzergâh belirtilmedi'}; yükleme ${formatWhatsAppDate(item.pickupDate)}; ${getWhatsAppLoadDetails(item)}`
+        ).join('\n');
+        const vehicleDescription = [vehicle.cekiciPlaka, vehicle.kasaTipi].filter(Boolean).join(' · ');
+        message = `Merhaba ${vehicle.soforAdi || trip.driverName || 'Şoför'},\n\n${trip.loadGroupId ? 'Ortak parsiyel sevkiyat için ' : ''}aşağıdaki yükün belirtilen araca sığıp sığmayacağını teyit eder misiniz?\n${vehicleDescription ? `Araç: ${vehicleDescription}\n` : ''}${loads}\n\nLütfen yazılı olarak “Evet, sığar” veya “Hayır, sığmaz” diye yanıtlayın. Şoför teyidinizden sonra müşteriye teklif iletilecek.`;
+      } else {
+        const client = state.clients.find(item =>
+          String(item.name || '').trim().toLocaleLowerCase('tr-TR') === String(trip.clientName || '').trim().toLocaleLowerCase('tr-TR')
+        );
+        if (!client) return showToast('Müşteri kaydı bulunamadı; müşteri kartındaki adı kontrol edin.');
+        phone = client.phone;
+        const greeting = client.contact || trip.clientName || 'Merhaba';
+        const quoteDetails = [
+          `Talep: ${trip.no || ''}`,
+          `Güzergâh: ${trip.route || 'Belirtilmedi'}`,
+          `Yük: ${getWhatsAppLoadDetails(trip)}`,
+          `Yükleme: ${formatWhatsAppDate(trip.pickupDate)}`,
+          `Teslim: ${formatWhatsAppDate(trip.deliveryDate)}`,
+          `Teklif bedeli: ${money(trip.custFreight)}`
+        ].join('\n');
+        if (messageType === 'customer_quote') {
+          if (getTripStatus(trip) !== 'carrier_search') {
+            return showToast('Teklif taslağı yalnızca araç arama aşamasında açılabilir.');
+          }
+          if (!(Number(trip.custFreight) > 0)) return showToast('Müşteri teklif mesajı için önce teklif fiyatını kaydedin.');
+          if (trip.loadType === 'partial' && !hasPartialLoadFitConfirmation(getPartialLoadFitTrips(trip),
+            state.vehicles.find(vehicle => vehicle.id === trip.candidateVehicleId))) {
+            return showToast('Parsiyel yükte önce şoför teyidini kaydedin.');
+          }
+          message = `Merhaba ${greeting},\n\n${trip.no || 'Talep'} numaralı taşıma talebiniz için teklifimiz:\n${quoteDetails}\n\nUygunsa lütfen “Onaylıyorum” diye yazılı olarak yanıtlayın. Revizyon talebiniz varsa detayını iletebilirsiniz.`;
+        } else if (messageType === 'customer_approval') {
+          if (getTripStatus(trip) !== 'quote_sent' || !trip.quoteSignature ||
+              trip.quoteSignature !== getTripQuoteSignature(trip)) {
+            return showToast('Önce geçerli müşteri teklifini gönderme aşamasına gelin.');
+          }
+          message = `Merhaba ${greeting},\n\n${trip.no || 'Talep'} numaralı taşıma talebimiz için ilettiğimiz teklif bilgileri:\n${quoteDetails}\n\nTeklifi kabul ediyorsanız lütfen “Onaylıyorum” diye yazılı yanıt verin. Değişiklik veya revizyon isteğiniz varsa bize iletebilirsiniz.`;
+        } else {
+          return showToast('Bilinmeyen WhatsApp mesaj türü.');
+        }
+      }
+
+      const normalizedPhone = normalizeWhatsAppPhone(phone);
+      if (!normalizedPhone) return showToast('İlgili kişi için geçerli telefon numarası kayıtlı değil.');
+      const url = `https://wa.me/${normalizedPhone}?text=${encodeURIComponent(message)}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+      const snapshots = actionTrips.map(member => ({ trip: member, snapshot: JSON.parse(JSON.stringify(member)) }));
+      const at = new Date().toISOString();
+      if (messageType === 'driver_fit') {
+        const signature = getPartialLoadFitSignature(actionTrips, fitVehicle);
+        actionTrips.forEach(member => {
+          member.carrierFitWhatsAppOpenedAt = at;
+          member.carrierFitWhatsAppVehicleId = fitVehicle.id;
+          member.carrierFitWhatsAppSignature = signature;
+        });
+      } else if (messageType === 'customer_quote') {
+        trip.customerQuoteWhatsAppOpenedAt = at;
+        trip.customerQuoteWhatsAppSignature = getTripQuoteSignature(trip);
+        delete trip.customerApprovalWhatsAppOpenedAt;
+        delete trip.customerApprovalWhatsAppSignature;
+      } else {
+        trip.customerApprovalWhatsAppOpenedAt = at;
+        trip.customerApprovalWhatsAppSignature = trip.quoteSignature;
+      }
+      const result = await saveAndSync();
+      if (result === 'local-failed' || result === 'unavailable') {
+        restoreTripSnapshots(snapshots);
+        renderAll();
+        return showToast('WhatsApp düğmesi tıklaması kaydedilemedi; tekrar deneyin.');
+      }
+      renderAll();
+      if (result === 'synced' || result === 'queued') {
+        showToast('WhatsApp düğmesi tıklaması kaydedildi. Mesajı WhatsApp üzerinden gönderin.');
+      }
+    }
+
+    async function confirmPartialLoadFitBeforeQuote(id) {
+      if (!sbSession || !sbClient) return showToast('Önce Supabase hesabına giriş yapın.');
+      const trip = state.trips.find(item => item.id === id && !item.cancelledAt);
+      if (!trip || trip.loadType !== 'partial' || getTripStatus(trip) !== 'carrier_search') return;
+      const fitTrips = getPartialLoadFitTrips(trip);
+      const vehicle = state.vehicles.find(item => item.id === trip.candidateVehicleId);
+      if (!vehicle) return showToast('Önce şoför teyidi alınacak taşıyıcı adayını seçin.');
+      if (fitTrips.some(item => item.candidateVehicleId !== vehicle.id)) {
+        return showToast('Ortak gruptaki tüm taleplerde aynı araç adayı seçilmelidir.');
+      }
+      if (!hasTripWhatsAppAction(trip, 'driver_fit')) {
+        return showToast('Önce “Şoföre teyit mesajı” WhatsApp düğmesine basın.');
+      }
+      if (trip.loadGroupId) {
+        const fitError = partialLoadFitError(fitTrips, vehicle);
+        if (fitError) return showToast(fitError);
+      } else {
+        const detailsError = partialLoadDetailsError(trip);
+        if (detailsError) return showToast(detailsError);
+        if (!isVehicleCompatibleWithTrip(vehicle, trip)) {
+          return showToast('Seçilen aracın sınıfı veya kasa tipi bu talebe uygun değil.');
+        }
+      }
+      if (hasPartialLoadFitConfirmation(fitTrips, vehicle)) {
+        return showToast('Bu araç ve yük için şoför teyidi zaten kayıtlı.');
+      }
+      if (!confirmPartialLoadFit(fitTrips, vehicle)) {
+        return showToast('Şoför teyidi kaydedilmedi; müşteri teklifi henüz gönderilmemeli.');
+      }
+
+      const snapshots = fitTrips.map(member => ({ trip: member, snapshot: JSON.parse(JSON.stringify(member)) }));
+      recordPartialLoadFitConfirmation(fitTrips, vehicle, new Date().toISOString());
+      const result = await saveAndSync();
+      if (result === 'local-failed') restoreTripSnapshots(snapshots);
+      renderAll();
+      if (result === 'synced') showToast('Şoför teyidi kaydedildi. Şimdi müşteri teklif mesajını açabilirsiniz.');
+      else if (result === 'queued') showToast('Şoför teyidi yerelde kaydedildi; senkronizasyon bekliyor.');
+      else if (result === 'unavailable') showToast('Şoför teyidi kaydedilemedi; Supabase oturumunu kontrol edin.');
     }
 
     function workflowInstruction(status) {
       const instructions = {
         request_received: ['Talep kaydedildi', 'Talep bilgilerini son kez kontrol edin. Hazırsa “Bu adım tamam” düğmesiyle araç arama aşamasına geçin.'],
-        carrier_search: ['Araç ve fiyatı belirleyin', 'Aday aracı seçin; taşıyıcı maliyetini ve müşteriye teklif edeceğiniz fiyatı girip kaydedin.'],
-        quote_sent: ['Teklif müşteriye iletildi', 'Müşterinin cevabını bekleyin. Onay gelince “Bu adım tamam” düğmesine basıp onay kaynağını kaydedin.'],
+        carrier_search: ['Araç ve fiyatı belirleyin', 'Aday aracı ve fiyatı kaydedin. Parsiyelde önce şoför teyit WhatsApp düğmesine basın, yanıt geldikten sonra teyidi kaydedin. Ardından müşteri teklif düğmesine basıp mesajı gönderin. Panel düğme tıklamasını kaydeder; WhatsApp gönderimini doğrulayamaz.'],
+        quote_sent: ['Teklif müşteriye iletildi', 'Müşterinin cevabını bekleyin. Onay gelince onay kaynağını kaydedin; ret veya revizyon için ilgili seçeneği kullanın.'],
         customer_approved: ['Müşteri onayladı', 'Aday taşıyıcıyı kesinleştirip taşıma talimatını paylaşın. Sistem aracı bu adımda sefer üzerine atar.'],
         carrier_assigned: ['Taşıyıcı kesinleşti', 'Araç ve sürücü bilgilerini, bu taşıma için gereken belgeleri kontrol edin.'],
         documents_checked: ['Yükleme hazırlığı', 'Yükleme saatini ve son hazırlıkları taşıyıcıyla teyit edin.'],
@@ -2293,6 +2770,8 @@
       const stageStatus = {
         vehicle_assigned: 'carrier_assigned',
         vehicle_unassigned: 'carrier_assigned',
+        carrier_fit_confirmed: 'carrier_assigned',
+        quote_revision_requested: 'carrier_search',
         documents_updated: 'documents_checked',
         reopened: 'request_received'
       }[status] || status;
@@ -2303,7 +2782,7 @@
       const active = state.trips.filter(trip => !trip.cancelledAt && getTripStatus(trip) !== 'closed');
       const list = document.getElementById('workflowList');
       if (!active.length) {
-        list.innerHTML = `<div class="workflow-empty">Şu anda yapılacak iş yok.<div style="display:flex;justify-content:center;gap:8px;margin-top:12px;"><button class="btn btn-accent" onclick="switchTab('match')">Yeni iş oluştur</button><button class="btn btn-outline" onclick="switchTab('clients')">Müşteri ekle</button></div></div>`;
+        list.innerHTML = `<div class="workflow-empty">Şu anda yapılacak iş yok.<div style="display:flex;justify-content:center;gap:8px;margin-top:12px;"><button class="btn btn-accent" onclick="switchTab('match')">Talep Aç</button><button class="btn btn-outline" onclick="switchTab('clients')">Müşteri ekle</button></div></div>`;
         return;
       }
       list.innerHTML = `<div class="workflow-count">Yapılacak iş: ${active.length}</div>` + active.map(trip => {
@@ -2311,6 +2790,43 @@
         const nextId = NEXT_TRIP_STATUS[status];
         const nextStage = TRIP_STATUSES.find(item => item.id === nextId);
         const [title, instruction] = workflowInstruction(status);
+        const quoteDecision = ['quote_sent', 'customer_approved'].includes(status);
+        const nextButtonLabel = status === 'carrier_search'
+          ? 'Teklif müşteriye iletildi →'
+          : status === 'quote_sent' ? 'Müşteri onayladı →' : 'Devam et →';
+        const revisionButtonLabel = status === 'quote_sent'
+          ? 'Teklif reddedildi / revizyon'
+          : 'Onay geri çekildi / revizyon';
+        const fitTrips = trip.loadType === 'partial' ? getPartialLoadFitTrips(trip) : [];
+        const fitVehicle = state.vehicles.find(item => item.id === trip.candidateVehicleId);
+        const fitConfirmed = trip.loadType === 'partial' && fitVehicle &&
+          fitTrips.every(item => item.candidateVehicleId === fitVehicle.id) &&
+          hasPartialLoadFitConfirmation(fitTrips, fitVehicle);
+        const driverMessageOpened = trip.loadType === 'partial' && hasTripWhatsAppAction(trip, 'driver_fit');
+        const customerQuoteMessageOpened = hasTripWhatsAppAction(trip, 'customer_quote');
+        const customerApprovalMessageOpened = hasTripWhatsAppAction(trip, 'customer_approval');
+        const nextButtonDisabled = (status === 'carrier_search' && !customerQuoteMessageOpened) ||
+          (status === 'quote_sent' && !customerApprovalMessageOpened);
+        const contactActions = status === 'carrier_search'
+          ? `<div class="workflow-actions">
+              ${trip.loadType === 'partial' && !fitConfirmed
+                ? `<button type="button" class="btn btn-outline workflow-whatsapp-btn" onclick="openTripWhatsApp(${escapeHtml(JSON.stringify(trip.id))},'driver_fit')"><i class="fab fa-whatsapp" aria-hidden="true"></i> ${driverMessageOpened ? 'Şoför mesajını tekrar aç' : 'Şoföre teyit mesajı'}</button>
+                   ${driverMessageOpened
+                     ? `<button type="button" class="btn btn-outline" onclick="confirmPartialLoadFitBeforeQuote(${escapeHtml(JSON.stringify(trip.id))})">Şoför teyidini kaydet</button>
+                        <span class="workflow-note">WhatsApp düğmesi tıklaması kaydedildi; mesajın gönderildiğini panel doğrulayamaz. Şoförün yanıtından sonra teyidi kaydedin.</span>`
+                     : '<span class="workflow-note">Önce WhatsApp düğmesine basın; düğmeye basılmadan şoför teyidi kaydedilemez.</span>'}`
+                : ''}
+              ${trip.loadType !== 'partial' || fitConfirmed
+                ? `<button type="button" class="btn btn-outline workflow-whatsapp-btn" onclick="openTripWhatsApp(${escapeHtml(JSON.stringify(trip.id))},'customer_quote')"><i class="fab fa-whatsapp" aria-hidden="true"></i> ${customerQuoteMessageOpened ? 'Teklif mesajını tekrar aç' : 'Müşteriye teklif mesajı'}</button>
+                   <span class="workflow-note">${customerQuoteMessageOpened ? 'WhatsApp düğmesi tıklaması kaydedildi. Mesajı gönderin; panel gönderimi doğrulayamaz.' : 'Teklif aşaması bu WhatsApp düğmesine basılınca açılır.'}</span>`
+                : '<span class="workflow-note">Müşteriye teklif mesajı, şoför teyidi kaydedildikten sonra açılır.</span>'}
+            </div>`
+          : status === 'quote_sent'
+            ? `<div class="workflow-actions">
+                <button type="button" class="btn btn-outline workflow-whatsapp-btn" onclick="openTripWhatsApp(${escapeHtml(JSON.stringify(trip.id))},'customer_approval')"><i class="fab fa-whatsapp" aria-hidden="true"></i> ${customerApprovalMessageOpened ? 'Onay mesajını tekrar aç' : 'Müşteriden onay iste'}</button>
+                <span class="workflow-note">${customerApprovalMessageOpened ? 'WhatsApp düğmesi tıklaması kaydedildi. Mesajı gönderin; panel gönderimi doğrulayamaz.' : 'Müşteri onayı adımı bu WhatsApp düğmesine basılınca açılır.'}</span>
+              </div>`
+            : '';
         return `<article class="workflow-card ${operationStageClass(status)}">
           <h3>${escapeHtml(trip.no)} · ${escapeHtml(trip.clientName)}</h3>
           <p class="workflow-route">${escapeHtml(trip.route)}</p>
@@ -2319,9 +2835,15 @@
             <strong>${escapeHtml(title)}</strong>
             <p>${escapeHtml(instruction)}</p>
           </div>
-          ${nextStage
-            ? `<button type="button" class="btn btn-primary workflow-next-btn" onclick="advanceTripWorkflow(${escapeHtml(JSON.stringify(trip.id))})">Devam et →</button>`
-            : '<span class="badge b-ok">Tamamlandı</span>'}
+          ${contactActions}
+          ${nextStage && quoteDecision
+            ? `<div class="workflow-actions">
+                <button type="button" class="btn btn-primary workflow-next-btn" onclick="advanceTripWorkflow(${escapeHtml(JSON.stringify(trip.id))})"${nextButtonDisabled ? ' disabled aria-disabled="true"' : ''}>${nextButtonLabel}</button>
+                <button type="button" class="btn btn-outline workflow-reject-btn" onclick="handleQuoteRejection(${escapeHtml(JSON.stringify(trip.id))})">${revisionButtonLabel}</button>
+              </div>`
+            : nextStage
+              ? `<button type="button" class="btn btn-primary workflow-next-btn" onclick="advanceTripWorkflow(${escapeHtml(JSON.stringify(trip.id))})"${nextButtonDisabled ? ' disabled aria-disabled="true"' : ''}>${nextButtonLabel}</button>`
+              : '<span class="badge b-ok">Tamamlandı</span>'}
         </article>`;
       }).join('');
     }
@@ -3017,6 +3539,7 @@
       const assignmentStartsAt = TRIP_STATUSES.findIndex(item => item.id === 'carrier_assigned');
       const currentStageIndex = TRIP_STATUSES.findIndex(item => item.id === status);
       const shouldAssignVehicle = Boolean(vehicle && currentStageIndex >= assignmentStartsAt);
+      let partialFitConfirmed = false;
       if (shouldAssignVehicle) {
         trip.vehicleId = vehicle.id;
         delete trip.candidateVehicleId;
@@ -3065,6 +3588,41 @@
           return showToast(scheduleError);
         }
       }
+      const partialLoadChanged = previous.loadType !== trip.loadType ||
+        ['tonaj', 'packageCount', 'packageLengthCm', 'packageWidthCm', 'packageHeightCm', 'volumeM3']
+          .some(field => Number(previous[field] || 0) !== Number(trip[field] || 0));
+      const previousStatus = getTripStatus(previous);
+      if (['quote_sent', 'customer_approved'].includes(previousStatus) && previous.quoteSignature &&
+          previous.quoteSignature !== getTripQuoteSignature(trip)) {
+        Object.keys(trip).forEach(key => delete trip[key]);
+        Object.assign(trip, previous);
+        return showToast('Gönderilmiş teklif değiştirilmedi. Önce “Teklif revizyonu” seçeneğiyle talebi yeniden açın.');
+      }
+      if (['request_received', 'carrier_search'].includes(status) && previousStatus !== status) {
+        delete trip.customerQuoteWhatsAppOpenedAt;
+        delete trip.customerQuoteWhatsAppSignature;
+        delete trip.customerApprovalWhatsAppOpenedAt;
+        delete trip.customerApprovalWhatsAppSignature;
+      } else if (status === 'quote_sent' && !['carrier_search', 'quote_sent'].includes(previousStatus)) {
+        delete trip.customerApprovalWhatsAppOpenedAt;
+        delete trip.customerApprovalWhatsAppSignature;
+      }
+      let fitConfirmationTrips = [];
+      let fitConfirmationSnapshots = [];
+      if (shouldAssignVehicle && trip.loadType === 'partial' &&
+          (previous.vehicleId !== vehicle.id || partialLoadChanged)) {
+        fitConfirmationTrips = trip.loadGroupId ? getPartialLoadGroupTrips(trip.loadGroupId) : [trip];
+        if (!confirmPartialLoadFit(fitConfirmationTrips, vehicle)) {
+          Object.keys(trip).forEach(key => delete trip[key]);
+          Object.assign(trip, previous);
+          return showToast('Şoförün yükün araca sığacağı teyidi alınmadan araç değişikliği kaydedilmedi.');
+        }
+        partialFitConfirmed = true;
+        fitConfirmationSnapshots = fitConfirmationTrips.map(member => ({
+          trip: member,
+          snapshot: member.id === trip.id ? previous : JSON.parse(JSON.stringify(member))
+        }));
+      }
       if ([trip.custFreight, trip.drvFreight, trip.advance, trip.extraCost, trip.customerPaidAmount, trip.carrierPaidAmount, trip.tonaj].some(value => !Number.isFinite(value) || value < 0) ||
           (trip.customerInvoiceTotal !== null && (!Number.isFinite(trip.customerInvoiceTotal) || trip.customerInvoiceTotal < 0)) ||
           (trip.carrierInvoiceTotal !== null && (!Number.isFinite(trip.carrierInvoiceTotal) || trip.carrierInvoiceTotal < 0))) {
@@ -3078,13 +3636,13 @@
         Object.assign(trip, previous);
         return showToast(error);
       }
-      const previousStatus = getTripStatus(previous);
       const at = new Date().toISOString();
       trip.status = status;
-      if (!['request_received', 'quote_sent'].includes(status) && !trip.customerApprovedAt) trip.customerApprovedAt = at;
+      if (status === 'customer_approved' && !trip.customerApprovedAt) trip.customerApprovedAt = at;
       if (status !== previousStatus) {
         trip.statusHistory = [...(Array.isArray(previous.statusHistory) ? previous.statusHistory : []), { status, at, userId: sbSession.user.id }];
       }
+      if (partialFitConfirmed) recordPartialLoadFitConfirmation(fitConfirmationTrips, vehicle, at);
       const previousVehicleId = previous.vehicleId || state.vehicles.find(item => item.cekiciPlaka === previous.plate)?.id || null;
       const nextVehicleId = shouldAssignVehicle ? vehicle.id : null;
       if (previousVehicleId !== nextVehicleId) {
@@ -3095,7 +3653,16 @@
         trip.statusHistory = [...(Array.isArray(trip.statusHistory) ? trip.statusHistory : []), {
           status: nextVehicleId ? 'vehicle_assigned' : 'vehicle_unassigned',
           at,
-          detail: nextVehicleId ? `${vehicle.cekiciPlaka} ${vehicle.soforAdi}` : 'Taşıyıcı ataması kaldırıldı',
+          detail: nextVehicleId
+            ? `${vehicle.cekiciPlaka} ${vehicle.soforAdi}${partialFitConfirmed ? ' · Şoför yükün sığacağını teyit etti' : ''}`
+            : 'Taşıyıcı ataması kaldırıldı',
+          userId: sbSession.user.id
+        }];
+      } else if (partialFitConfirmed) {
+        trip.statusHistory = [...(Array.isArray(trip.statusHistory) ? trip.statusHistory : []), {
+          status: 'carrier_fit_confirmed',
+          at,
+          detail: 'Şoför güncellenen parsiyel yükün araca sığacağını teyit etti',
           userId: sbSession.user.id
         }];
       }
@@ -3116,6 +3683,7 @@
       trip.drvPaid = finance.carrierPayable === 0;
       const result = await saveAndSync();
       if (result === 'local-failed') {
+        if (fitConfirmationSnapshots.length) restoreTripSnapshots(fitConfirmationSnapshots);
         Object.keys(trip).forEach(key => delete trip[key]);
         Object.assign(trip, previous);
         renderAll();
@@ -3441,9 +4009,24 @@
         if (trip.loadType !== undefined && !['full', 'partial'].includes(trip.loadType)) {
           throw new Error(`"${trip.no}" seferindeki yükleme şekli geçersiz.`);
         }
-        for (const field of ['loadGroupId', 'loadPreviousCandidateVehicleId', 'requestedVehicleClass', 'requestedBodyType', 'vehicleClass']) {
+        for (const field of [
+          'loadGroupId', 'loadPreviousCandidateVehicleId', 'requestedVehicleClass', 'requestedBodyType', 'vehicleClass',
+          'carrierFitConfirmedAt', 'carrierFitConfirmedBy', 'carrierFitConfirmedVehicleId', 'carrierFitConfirmedSignature',
+          'carrierFitWhatsAppOpenedAt', 'carrierFitWhatsAppVehicleId', 'carrierFitWhatsAppSignature',
+          'customerQuoteWhatsAppOpenedAt', 'customerQuoteWhatsAppSignature',
+          'customerApprovalWhatsAppOpenedAt', 'customerApprovalWhatsAppSignature',
+          'quoteSignature', 'quoteSentAt'
+        ]) {
           if (trip[field] !== undefined && typeof trip[field] !== 'string') {
             throw new Error(`"${trip.no}" seferindeki "${field}" alanı geçersiz.`);
+          }
+        }
+        for (const field of [
+          'carrierFitConfirmedAt', 'carrierFitWhatsAppOpenedAt', 'customerQuoteWhatsAppOpenedAt',
+          'customerApprovalWhatsAppOpenedAt', 'quoteSentAt'
+        ]) {
+          if (trip[field] !== undefined && !Number.isFinite(Date.parse(trip[field]))) {
+            throw new Error(`"${trip.no}" seferindeki "${field}" tarihi geçersiz.`);
           }
         }
         const partialError = partialLoadDetailsError(trip);
