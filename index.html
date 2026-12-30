@@ -4971,17 +4971,30 @@
       try {
         const { error: uploadError } = await sbClient.storage.from(DRIVER_DOC_BUCKET).upload(path, file, { upsert:false, contentType:file.type });
         if (uploadError) throw uploadError;
-        const doc = { id, type:document.getElementById('driverDocType').value, fileName:file.name, path, mimeType:file.type, size:file.size, expiry:document.getElementById('driverDocExpiry').value || '', uploadedAt:new Date().toISOString() };
+        const docType = document.getElementById('driverDocType').value;
+        const doc = { id, type:docType, fileName:file.name, path, mimeType:file.type, size:file.size, expiry:document.getElementById('driverDocExpiry').value || '', uploadedAt:new Date().toISOString() };
         const related = getDriverVehicles(activeDriverDoc.driverId);
-        related.forEach(v => { v.driverDocuments = [...(Array.isArray(v.driverDocuments) ? v.driverDocuments.filter(x=>x.id!==id) : []), doc]; });
+        // Aynı belge türü yeniden yüklendiğinde eski metadata'yı değiştir;
+        // eski dosyayı yalnızca yeni kayıt Supabase'e başarıyla yazıldıktan sonra temizle.
+        const previousDocs = getDriverDocuments(activeDriverDoc.driverId).filter(x => x.type === docType);
+        const previousPaths = previousDocs.map(x => x.path).filter(Boolean);
+        related.forEach(v => {
+          const existing = Array.isArray(v.driverDocuments) ? v.driverDocuments : [];
+          v.driverDocuments = [...existing.filter(x => x.type !== docType && x.id !== id), doc];
+        });
         const result = await saveAndSync();
         if (result === 'failed' || result === 'unavailable' || result === 'local-failed') {
+          related.forEach(v => { v.driverDocuments = (v.driverDocuments || []).filter(x => x.id !== id); });
           await sbClient.storage.from(DRIVER_DOC_BUCKET).remove([path]);
           throw new Error('Belge bilgisi kaydedilemedi. Oturum ve Supabase bağlantısını kontrol edin.');
         }
+        if (previousPaths.length) {
+          const { error: cleanupError } = await sbClient.storage.from(DRIVER_DOC_BUCKET).remove(previousPaths);
+          if (cleanupError) showToast('Yeni belge kaydedildi; eski dosyanın temizliği tamamlanamadı.');
+        }
         document.getElementById('driverDocFile').value = '';
         await renderDriverDocuments();
-        showToast('Şoför belgesi güvenli dosya alanına yüklendi.');
+        showToast('Şoför belgesi güvenli dosya alanına kaydedildi.');
       } catch (err) { showToast('Belge yüklenemedi: ' + (err.message || 'Supabase Storage ayarlarını kontrol edin.')); }
       finally { btn.disabled = false; btn.textContent = 'Belgeyi yükle'; }
     }
@@ -4997,12 +5010,18 @@
       if (!sbClient || !sbSession) return showToast('Belge silmek için giriş yapın.');
       const doc = activeDriverDoc && getDriverDocuments(activeDriverDoc.driverId).find(x=>x.id===docId);
       if (!doc || !confirm('Bu belgeyi kalıcı olarak silmek istiyor musunuz?')) return;
-      const { error } = await sbClient.storage.from(DRIVER_DOC_BUCKET).remove([doc.path]);
-      if (error) return showToast('Dosya silinemedi: ' + error.message);
-      getDriverVehicles(activeDriverDoc.driverId).forEach(v => { v.driverDocuments = (v.driverDocuments || []).filter(x=>x.id!==docId); });
+      const related = getDriverVehicles(activeDriverDoc.driverId);
+      const snapshots = related.map(v => ({ vehicle:v, docs:Array.isArray(v.driverDocuments) ? [...v.driverDocuments] : [] }));
+      related.forEach(v => { v.driverDocuments = (v.driverDocuments || []).filter(x=>x.id!==docId); });
       const result = await saveAndSync();
-      if (result === 'failed' || result === 'unavailable' || result === 'local-failed') return showToast('Dosya silindi ancak kayıt bilgisi senkronize edilemedi. Yenileyip kontrol edin.');
-      await renderDriverDocuments(); showToast('Şoför belgesi silindi.');
+      if (result === 'failed' || result === 'unavailable' || result === 'local-failed') {
+        snapshots.forEach(x => { x.vehicle.driverDocuments = x.docs; });
+        return showToast('Belge kaydı güncellenemedi; dosya silinmedi.');
+      }
+      const { error } = await sbClient.storage.from(DRIVER_DOC_BUCKET).remove([doc.path]);
+      await renderDriverDocuments();
+      if (error) return showToast('Belge kaydı kaldırıldı ancak dosya temizlenemedi: ' + error.message);
+      showToast('Şoför belgesi silindi.');
     }
 
     async function saveClient(e) {
