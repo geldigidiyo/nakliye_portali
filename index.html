@@ -4921,6 +4921,20 @@
     }
 
 
+    function isPortalAdmin() {
+      const meta = sbSession?.user?.app_metadata || {};
+      return meta.role === 'admin' || meta.is_admin === true;
+    }
+    function isPortalOperator() {
+      const meta = sbSession?.user?.app_metadata || {};
+      return meta.role === 'operation';
+    }
+    function requireDriverDocAdmin(action) {
+      if (!sbClient || !sbSession) { showToast(`${action} için Supabase hesabıyla giriş yapın.`); return false; }
+      if (!isPortalAdmin() && !isPortalOperator()) { showToast('Şoför evraklarına erişim için yönetici veya operasyon yetkisi gerekir.'); return false; }
+      return true;
+    }
+
     const DRIVER_DOC_BUCKET = 'driver-documents';
     const MAX_DRIVER_DOC_BYTES = 8 * 1024 * 1024;
     let activeDriverDoc = null;
@@ -4936,6 +4950,7 @@
     }
     function openDriverDocs(driverId, name, phone) {
       if (!driverId) return showToast('Şoför kimliği bulunamadı. Önce araç kaydını kaydedin.');
+      if (!requireDriverDocAdmin('Şoför evraklarını açma')) return;
       activeDriverDoc = { driverId, name, phone };
       document.getElementById('driverDocsTitle').innerHTML = '<span class="bar"></span> Şoför Evrak Dosyası';
       document.getElementById('driverDocsSubtitle').textContent = `${name || 'Şoför'} · ${phone || 'Telefon belirtilmedi'} · Özel dosya alanı`;
@@ -4959,7 +4974,7 @@
     }
     async function uploadDriverDocument() {
       if (!activeDriverDoc) return;
-      if (!sbClient || !sbSession) return showToast('Belge yüklemek için Supabase hesabıyla giriş yapın.');
+      if (!requireDriverDocAdmin('Belge yükleme')) return;
       const file = document.getElementById('driverDocFile').files[0];
       if (!file) return showToast('Lütfen bir belge dosyası seçin.');
       if (!['application/pdf','image/jpeg','image/png'].includes(file.type)) return showToast('Yalnızca PDF, JPG veya PNG yüklenebilir.');
@@ -4999,7 +5014,7 @@
       finally { btn.disabled = false; btn.textContent = 'Belgeyi yükle'; }
     }
     async function viewDriverDocument(docId) {
-      if (!sbClient || !sbSession) return showToast('Belgeyi görüntülemek için giriş yapın.');
+      if (!requireDriverDocAdmin('Belge görüntüleme')) return;
       const doc = activeDriverDoc && getDriverDocuments(activeDriverDoc.driverId).find(x=>x.id===docId);
       if (!doc) return showToast('Belge kaydı bulunamadı.');
       const { data, error } = await sbClient.storage.from(DRIVER_DOC_BUCKET).createSignedUrl(doc.path, 60);
@@ -5007,7 +5022,7 @@
       window.open(data.signedUrl, '_blank', 'noopener');
     }
     async function deleteDriverDocument(docId) {
-      if (!sbClient || !sbSession) return showToast('Belge silmek için giriş yapın.');
+      if (!requireDriverDocAdmin('Belge silme')) return;
       const doc = activeDriverDoc && getDriverDocuments(activeDriverDoc.driverId).find(x=>x.id===docId);
       if (!doc || !confirm('Bu belgeyi kalıcı olarak silmek istiyor musunuz?')) return;
       const related = getDriverVehicles(activeDriverDoc.driverId);
