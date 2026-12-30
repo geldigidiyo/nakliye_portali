@@ -707,11 +707,449 @@
       .modal-card { max-height: 92vh; padding: 16px; border-radius: 14px; }
     }
 
+    /* Enterprise layout: new transport request */
+    #tab-match > .card {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 26px 28px 24px;
+      border-color: #e3e7ef;
+      border-radius: 16px;
+      box-shadow: 0 8px 28px rgba(25, 35, 55, .055);
+    }
+    #tab-match .card-header { margin-bottom: 10px; padding-bottom: 16px; }
+    #tab-match .card-title { font-size: 17px; letter-spacing: -.2px; }
+    #tab-match > .card > .form-hint { margin: 0 0 22px; font-size: 13px; }
+    #tab-match .form-grid-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 22px;
+      row-gap: 19px;
+      align-items: start;
+    }
+    #tab-match .load-type-field { grid-column: 1 / -1; padding: 17px 18px; border: 1px solid #e4d8f1; border-radius: 13px; background: linear-gradient(135deg, #fcfaff, #fff); }
+    #tab-match .load-type-choices { gap: 14px; }
+    #tab-match .load-type-card { min-height: 76px; padding: 15px 17px; border-radius: 11px; }
+    #tab-match .load-type-card strong { font-size: 14px; }
+    #tab-match .load-type-card small { margin-top: 5px; line-height: 1.45; }
+    #tab-match .field label, #tab-match .field-label { margin-bottom: 8px; color: #374151; font-size: 12.5px; }
+    #tab-match .field input:not([type="checkbox"]):not([type="radio"]),
+    #tab-match .field select { min-height: 47px; border-color: #d9deea; border-radius: 9px; background-color: #fff; }
+    #tab-match .field input:focus, #tab-match .field select:focus { border-color: var(--primary); }
+    #tab-match #mClient, #tab-match #mRoute, #tab-match #mPickupAddress, #tab-match #mDeliveryAddress { min-width: 0; }
+    #tab-match .partial-load-fields { padding: 18px; gap: 16px 20px; border-color: #e2d7ef; border-radius: 13px; background: #fbf9fe; }
+    #tab-match .partial-volume-hint { padding-top: 2px; }
+    #tab-match .optional-fields { overflow: hidden; border-color: #e1d9eb; border-radius: 13px; background: #fff; }
+    #tab-match .optional-fields > summary { padding: 15px 17px; font-size: 13px; }
+    #tab-match .optional-fields-content { padding: 4px 18px 19px; }
+    #tab-match .optional-fields-content.form-grid-2 { row-gap: 17px; }
+    #tab-match .match-form-actions { margin-top: 24px; padding-top: 18px; border-top: 1px solid #edf0f5; }
+    #tab-match .match-form-actions .btn { min-width: 220px; min-height: 48px; padding: 0 22px; font-size: 14px; font-weight: 800; }
+    @media (max-width: 900px) {
+      #tab-match > .card { padding: 18px; }
+      #tab-match .form-grid-2 { column-gap: 14px; row-gap: 15px; }
+    }
+    @media (max-width: 560px) {
+      #tab-match > .card { padding: 14px; }
+      #tab-match .form-grid-2 { grid-template-columns: minmax(0, 1fr); }
+      #tab-match .form-grid-2 > * { grid-column: 1 / -1 !important; }
+      #tab-match .load-type-field { padding: 13px; }
+      #tab-match .load-type-choices { grid-template-columns: 1fr; }
+      #tab-match .match-form-actions .btn { min-width: 0; }
+    }
+
     @media print {
       body * { visibility: hidden; }
       #printModal, #printModal * { visibility: visible; }
       #printModal { position: absolute; left: 0; top: 0; width: 100%; background: #fff; padding: 0; display: block !important; }
       .no-print { display: none !important; }
+    }
+
+
+    /* Enterprise layout: Tüm İşler */
+    #tab-trips > .card { padding: 24px; border-color: #e4e7ec; box-shadow: 0 8px 28px rgba(16,24,40,.055); }
+    #tab-trips .card-header { min-height: 48px; margin-bottom: 18px; padding-bottom: 16px; }
+    #tab-trips .card-title { font-size: 17px; letter-spacing: -.2px; }
+    #tab-trips > .card > .form-hint { margin: 0 0 18px; font-size: 13px; }
+    #tab-trips .partial-load-open-btn { width: auto; min-width: 190px; min-height: 42px; justify-content: center; border-radius: 9px; }
+    #tab-trips .table-wrap { overflow-x: auto; border: 1px solid #e6e9ef; border-radius: 13px; background: #fff; }
+    #tab-trips table { width: 100%; min-width: 1160px; table-layout: fixed; border-collapse: separate; border-spacing: 0; font-size: 13px; }
+    #tab-trips thead th { padding: 15px 14px; background: #f6f7fb; color: #596579; font-size: 10.5px; letter-spacing: .055em; border-bottom: 1px solid #e5e9f0; vertical-align: middle; }
+    #tab-trips thead th:nth-child(1) { width: 11%; }
+    #tab-trips thead th:nth-child(2) { width: 19%; }
+    #tab-trips thead th:nth-child(3) { width: 15%; }
+    #tab-trips thead th:nth-child(4) { width: 13%; }
+    #tab-trips thead th:nth-child(5) { width: 12%; }
+    #tab-trips thead th:nth-child(6) { width: 15%; }
+    #tab-trips thead th:nth-child(7) { width: 15%; }
+    #tab-trips tbody td { padding: 17px 14px; border-bottom: 1px solid #edf0f4; vertical-align: middle; line-height: 1.45; overflow-wrap: anywhere; }
+    #tab-trips tbody tr:last-child td { border-bottom: 0; }
+    #tab-trips tbody tr:nth-child(even) { background: #fbfcfe; }
+    #tab-trips tbody tr:hover { background: #f7f4fc; }
+    #tab-trips .trip-order-no { display: block; color: #252b37; font-size: 13px; font-weight: 800; white-space: nowrap; }
+    #tab-trips .trip-date, #tab-trips .trip-secondary { display: block; margin-top: 4px; color: #778195; font-size: 11.5px; line-height: 1.45; }
+    #tab-trips .trip-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 7px; }
+    #tab-trips .trip-customer-cell > strong, #tab-trips .trip-carrier-cell > strong { display: block; color: #252b37; font-size: 13px; }
+    #tab-trips .trip-route { display: block; margin-top: 5px; color: #4b5565; font-size: 12px; font-weight: 650; }
+    #tab-trips .trip-pricing-cell > div { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 4px 0; }
+    #tab-trips .trip-pricing-cell span { color: #778195; font-size: 11.5px; }
+    #tab-trips .trip-pricing-cell strong { color: #303847; font-size: 12px; white-space: nowrap; }
+    #tab-trips .trip-profit-value { display: block; color: #16804a; font-size: 16px; font-weight: 850; white-space: nowrap; }
+    #tab-trips .trip-stage-cell .operation-stage-badge { display: inline-flex; max-width: 100%; white-space: normal; }
+    #tab-trips .trip-doc-alert { margin-top: 7px; }
+    #tab-trips .trip-next-btn { margin-top: 9px; min-height: 34px; padding: 7px 10px; white-space: nowrap; }
+    #tab-trips .trip-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    #tab-trips .trip-actions .btn { min-height: 34px; padding: 7px 10px; }
+    #tab-trips .trip-print-btn { min-width: 72px; padding-inline: 12px !important; white-space: nowrap; }
+    @media (min-width: 1100px) {
+      #tab-trips .table-wrap { overflow-x: hidden; }
+    }
+    @media (max-width: 1099px) {
+      #tab-trips .table-wrap { overflow-x: auto; }
+      #tab-trips table { min-width: 1080px; }
+    }
+    @media (max-width: 700px) {
+      #tab-trips > .card { padding: 14px; }
+      #tab-trips .card-header { align-items: stretch; }
+      #tab-trips .partial-load-open-btn { width: 100%; }
+    }
+
+
+    /* Enterprise layout: Finans Hareketleri */
+    #tab-finance .card { border-color: #e4e7ec; box-shadow: 0 8px 28px rgba(16,24,40,.055); }
+    #tab-finance .finance-table-wrap { overflow-x: auto; border: 1px solid #e6e9ef; border-radius: 13px; background: #fff; }
+    #tab-finance .finance-table { width: 100%; min-width: 1080px; table-layout: fixed; border-collapse: separate; border-spacing: 0; font-size: 13px; }
+    #tab-finance .finance-table thead th { padding: 15px 13px; background: #f6f7fb; color: #596579; font-size: 10.5px; letter-spacing: .055em; text-transform: uppercase; border-bottom: 1px solid #e5e9f0; text-align: left; }
+    #tab-finance .finance-table thead th:nth-child(1) { width: 10%; }
+    #tab-finance .finance-table thead th:nth-child(2) { width: 15%; }
+    #tab-finance .finance-table thead th:nth-child(3) { width: 16%; }
+    #tab-finance .finance-table thead th:nth-child(4) { width: 11%; }
+    #tab-finance .finance-table thead th:nth-child(5) { width: 13%; }
+    #tab-finance .finance-table thead th:nth-child(6) { width: 19%; }
+    #tab-finance .finance-table thead th:nth-child(7) { width: 8%; }
+    #tab-finance .finance-table thead th:nth-child(8) { width: 8%; }
+    #tab-finance .finance-table tbody td { padding: 15px 13px; border-bottom: 1px solid #edf0f4; vertical-align: middle; line-height: 1.45; overflow-wrap: anywhere; }
+    #tab-finance .finance-table tbody tr:last-child td { border-bottom: 0; }
+    #tab-finance .finance-table tbody tr:nth-child(even) { background: #fbfcfe; }
+    #tab-finance .finance-table tbody tr:hover { background: #f7f4fc; }
+    #tab-finance .finance-date, #tab-finance .finance-party { display: block; color: #252b37; font-size: 12.5px; font-weight: 750; }
+    #tab-finance .finance-party-type { display: block; margin-top: 4px; color: #778195; font-size: 11px; }
+    #tab-finance .finance-type { display: inline-flex; padding: 5px 9px; border-radius: 7px; background: #f3eef9; color: #54218b; font-size: 11.5px; font-weight: 750; }
+    #tab-finance .finance-trip-ref { color: #4b5565; font-weight: 700; white-space: nowrap; }
+    #tab-finance .finance-amount { color: #16804a; font-size: 14px; font-weight: 850; white-space: nowrap; }
+    #tab-finance .finance-description { color: #667085; font-size: 11.5px; line-height: 1.5; }
+    #tab-finance .finance-status { display: inline-flex; padding: 5px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 800; white-space: nowrap; }
+    #tab-finance .finance-status.processed { color: #167647; background: #e8f7ef; border: 1px solid #b7e6ca; }
+    #tab-finance .finance-status.cancelled { color: #b42318; background: #fff0ef; border: 1px solid #f3c3bf; }
+    #tab-finance .finance-data-row.is-cancelled .finance-amount { color: #8992a1; text-decoration: line-through; }
+    @media (max-width: 1099px) { #tab-finance .finance-table { min-width: 1020px; } }
+    @media (max-width: 700px) {
+      #tab-finance .finance-table-wrap { overflow: visible; border: 0; background: transparent; }
+      #tab-finance .finance-table, #tab-finance .finance-table tbody { display: block; width: 100%; min-width: 0; }
+      #tab-finance .finance-table thead { display: none; }
+      #tab-finance .finance-table tbody tr { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 10px; margin-bottom: 12px; overflow: hidden; background: #fff; border: 1px solid #e6e9ef; border-radius: 12px; box-shadow: 0 4px 14px rgba(16,24,40,.045); }
+      #tab-finance .finance-table tbody td { display: block; min-width: 0; padding: 11px 12px; border-bottom: 1px solid #eef1f6; overflow-wrap: anywhere; }
+      #tab-finance .finance-table tbody td::before { content: attr(data-label); display: block; margin-bottom: 5px; color: #778195; font-size: 10px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+      #tab-finance .finance-table tbody td:nth-child(1), #tab-finance .finance-table tbody td:nth-child(6), #tab-finance .finance-table tbody td:nth-child(8) { grid-column: 1 / -1; }
+      #tab-finance .finance-table tbody td:last-child { border-bottom: 0; }
+    }
+
+
+    /* Enterprise system pass: shared page rhythm and Referans Fiyatlar */
+    .tab-pane > .card,
+    .tab-pane > .card + .card {
+      border: 1px solid #e4e7ec;
+      border-radius: 16px;
+      box-shadow: 0 8px 26px rgba(16,24,40,.045);
+    }
+    .tab-pane .card-header {
+      gap: 16px;
+      align-items: center;
+      padding-bottom: 15px;
+      border-bottom: 1px solid #edf0f4;
+    }
+    .tab-pane .card-title { color: #29233a; font-size: 16px; font-weight: 800; letter-spacing: -.2px; }
+    .tab-pane .form-hint { color: #667085; line-height: 1.6; }
+    .tab-pane .field label { color: #475467; font-size: 12px; font-weight: 750; margin-bottom: 7px; }
+    .tab-pane .field input:not([type="checkbox"]):not([type="radio"]),
+    .tab-pane .field select,
+    .tab-pane .field textarea {
+      border-color: #d8dee8;
+      border-radius: 9px;
+      box-shadow: 0 1px 2px rgba(16,24,40,.025);
+    }
+    .tab-pane .field input:focus,
+    .tab-pane .field select:focus,
+    .tab-pane .field textarea:focus {
+      border-color: #8b65b5;
+      box-shadow: 0 0 0 3px rgba(75,31,138,.10);
+      outline: none;
+    }
+    .tab-pane .table-wrap { border: 1px solid #e6e9ef; border-radius: 12px; background: #fff; overflow-x: auto; }
+    .tab-pane .table-wrap > table { width: 100%; border-collapse: separate; border-spacing: 0; }
+    .tab-pane .table-wrap > table thead th {
+      padding: 13px 14px; background: #f6f7fb; color: #596579;
+      border-bottom: 1px solid #e5e9f0; font-size: 10.5px;
+      font-weight: 800; letter-spacing: .045em; text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .tab-pane .table-wrap > table tbody td { padding: 13px 14px; border-bottom: 1px solid #edf0f4; vertical-align: middle; }
+    .tab-pane .table-wrap > table tbody tr:last-child td { border-bottom: 0; }
+    .tab-pane .table-wrap > table tbody tr:nth-child(even) { background: #fbfcfe; }
+    .tab-pane .table-wrap > table tbody tr:hover { background: #f8f5fc; }
+
+    #tab-refPrices > .card { padding: 24px; }
+    #tab-refPrices .card-header { min-height: 48px; margin-bottom: 20px; }
+    #tab-refPrices form.form-grid-2 {
+      display: grid;
+      grid-template-columns: minmax(220px, 1.5fr) repeat(4, minmax(145px, 1fr)) auto;
+      align-items: end;
+      gap: 16px;
+      padding: 18px;
+      margin: 0 0 20px !important;
+      border: 1px solid #eaecf0;
+      border-radius: 12px;
+      background: #fafbfc;
+    }
+    #tab-refPrices form .field { min-width: 0; }
+    #tab-refPrices form .form-actions { margin: 0; align-self: end; }
+    #tab-refPrices form .form-actions .btn { min-height: 42px; min-width: 112px; justify-content: center; }
+    #tab-refPrices #refArchiveFilter { max-width: 230px; min-height: 42px; }
+    #tab-refPrices > .card + .card { margin-top: 18px !important; padding: 24px; }
+    #tab-refPrices > .card + .card .form-hint { margin: 0 0 16px; max-width: 900px; }
+    /* Referans fiyat arşivi: dört sütunlu kompakt tablo */
+    #tab-refPrices > .card:first-child .table-wrap table { min-width: 620px; table-layout: fixed; }
+    #tab-refPrices > .card:first-child .table-wrap table th:nth-child(1) { width: 34%; }
+    #tab-refPrices > .card:first-child .table-wrap table th:nth-child(2) { width: 34%; }
+    #tab-refPrices > .card:first-child .table-wrap table th:nth-child(3) { width: 22%; }
+    #tab-refPrices > .card:first-child .table-wrap table th:nth-child(4) { width: 10%; }
+    /* Gerçekleşen fiyatlar: yedi sütuna yeterli alan ayır, başlıkları üst üste bindirme. */
+    #tab-refPrices .completed-prices-wrap { width: 100%; overflow-x: auto; }
+    #tab-refPrices .completed-prices-table { width: 100%; min-width: 1120px; table-layout: fixed; }
+    #tab-refPrices .completed-prices-table th { white-space: normal; line-height: 1.35; }
+    #tab-refPrices .completed-prices-table th:nth-child(1) { width: 12%; }
+    #tab-refPrices .completed-prices-table th:nth-child(2) { width: 12%; }
+    #tab-refPrices .completed-prices-table th:nth-child(3) { width: 16%; }
+    #tab-refPrices .completed-prices-table th:nth-child(4) { width: 17%; }
+    #tab-refPrices .completed-prices-table th:nth-child(5) { width: 17%; }
+    #tab-refPrices .completed-prices-table th:nth-child(6) { width: 13%; }
+    #tab-refPrices .completed-prices-table th:nth-child(7) { width: 13%; }
+    #tab-refPrices #completedTripPricesBody { font-variant-numeric: tabular-nums; }
+    #tab-refPrices #completedTripPricesBody td:nth-child(6),
+    #tab-refPrices #completedTripPricesBody td:nth-child(7) { white-space: nowrap; font-weight: 750; }
+    @media (max-width: 1100px) {
+      #tab-refPrices form.form-grid-2 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      #tab-refPrices form .form-actions { grid-column: 1 / -1; }
+    }
+    @media (max-width: 680px) {
+      .tab-pane > .card, .tab-pane > .card + .card { padding: 15px; border-radius: 13px; }
+      #tab-refPrices form.form-grid-2 { grid-template-columns: 1fr; padding: 14px; }
+      #tab-refPrices form .form-actions, #tab-refPrices form .form-actions .btn { width: 100%; }
+      #tab-refPrices #refArchiveFilter { max-width: none; width: 100%; }
+    }
+
+  <
+
+    /* Enterprise refinement: dashboard and workflow */
+    #tab-dashboard, #tab-flow { gap: 18px; }
+    #tab-dashboard > .card:first-child {
+      min-height: 112px; padding: 24px 26px !important;
+      border: 1px solid #e4e0ed; border-radius: 16px;
+      background: linear-gradient(115deg,#ffffff 0%,#f7f4fc 100%) !important;
+      box-shadow: 0 5px 18px rgba(32,22,54,.045);
+    }
+    #tab-dashboard > .card:first-child strong { font-size: 19px !important; letter-spacing: -.25px; }
+    #tab-dashboard > .card:first-child .form-hint { font-size: 13px; color: #687386; }
+    #tab-dashboard > .card:first-child .btn { min-height: 42px; padding: 0 18px; border-radius: 9px; font-weight: 750; }
+    #tab-dashboard .kpi-grid { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; }
+    #tab-dashboard .kpi-card {
+      min-height: 132px; padding: 19px 20px; border: 1px solid #e5e7eb;
+      border-top: 3px solid var(--primary); border-radius: 14px;
+      box-shadow: 0 4px 15px rgba(31,41,55,.045); gap: 8px;
+    }
+    #tab-dashboard .kpi-card.danger { border-top-color: #d97706; }
+    #tab-dashboard .kpi-card.accent { border-top-color: #0f766e; }
+    #tab-dashboard .kpi-label { font-size: 12px; letter-spacing: .02em; }
+    #tab-dashboard .kpi-value { font-size: clamp(28px,2.2vw,36px); line-height: 1.12; font-weight: 800; }
+    #tab-dashboard .kpi-sub { font-size: 11.5px; }
+    #tab-dashboard .dashboard-extra { margin-top: -2px; border-radius: 12px; border-color: #e5e7eb; overflow: hidden; }
+    #tab-dashboard .dashboard-extra > summary { padding: 14px 17px; background: #faf9fc; }
+    #tab-dashboard .dashboard-extra-content { padding: 14px; }
+    #tab-dashboard .dashboard-extra .kpi-grid { grid-template-columns: repeat(2,minmax(0,1fr)) !important; }
+    #tab-dashboard .grid-2 { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; align-items: stretch; }
+    #tab-dashboard .grid-2 > .card { min-width: 0; min-height: 220px; padding: 20px; border-radius: 14px; border: 1px solid #e5e7eb; box-shadow: 0 4px 15px rgba(31,41,55,.04); }
+    #tab-dashboard .card-header, #tab-flow .card-header { min-height: 42px; padding-bottom: 13px; }
+    #tab-dashboard .card-title, #tab-flow .card-title { font-size: 15px; letter-spacing: -.1px; }
+    #tab-flow > .card { padding: 22px; border-radius: 15px; border: 1px solid #e4e7ec; box-shadow: 0 5px 18px rgba(31,41,55,.045); }
+    #tab-flow > .card > .form-hint { margin: 0 0 18px; max-width: 760px; font-size: 12.5px; line-height: 1.6; }
+    #tab-flow .workflow-list { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px; align-items: stretch; }
+    #tab-flow .workflow-card { min-width: 0; padding: 18px; border-radius: 14px; box-shadow: 0 4px 14px rgba(31,41,55,.045); display: flex; flex-direction: column; }
+    #tab-flow .workflow-card h3 { font-size: 14px; line-height: 1.4; }
+    #tab-flow .workflow-card .workflow-route { min-height: 36px; font-size: 12px; line-height: 1.5; }
+    #tab-flow .workflow-card { min-height: 330px; }
+    #tab-flow .workflow-task { min-height: 150px; }
+    #tab-flow .workflow-task { flex: 1; padding: 14px; border-radius: 11px; }
+    #tab-flow .workflow-next-btn { min-height: 44px; border-radius: 9px; }
+    @media (min-width: 1500px) {
+      #tab-dashboard, #tab-flow { gap: 20px; }
+      #tab-dashboard .grid-2 { gap: 20px; }
+      #tab-flow .workflow-list { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 20px; }
+    }
+    @media (max-width: 1100px) {
+      #tab-flow .workflow-list { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    }
+    @media (max-width: 760px) {
+      #tab-dashboard > .card:first-child { padding: 18px !important; align-items: flex-start !important; }
+      #tab-dashboard .kpi-grid, #tab-dashboard .dashboard-extra .kpi-grid { grid-template-columns: 1fr 1fr !important; }
+      #tab-dashboard .grid-2, #tab-flow .workflow-list { grid-template-columns: 1fr; }
+      #tab-dashboard .kpi-card { min-height: 112px; padding: 14px; }
+      #tab-flow > .card { padding: 16px; }
+    }
+
+
+    /* Enterprise vehicle management layout */
+
+
+    .fleet-view-tabs{display:flex;gap:8px;padding:5px;margin-bottom:16px;border:1px solid #e8eaf0;border-radius:11px;background:#f7f8fb;width:max-content;max-width:100%}
+    .fleet-view-tab{border:0;background:transparent;color:#667085;padding:10px 17px;border-radius:8px;font:inherit;font-size:12px;font-weight:750;cursor:pointer}
+    .fleet-view-tab.active{background:#4B1F8A;color:#fff;box-shadow:0 2px 7px rgba(75,31,138,.18)}
+    .fleet-directory-card .table-wrap{margin-top:4px}
+    @media(max-width:560px){.fleet-view-tabs{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.fleet-view-tab{padding:10px 5px}}
+    .fleet-overview{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:16px}
+    .fleet-stat{background:#fff;border:1px solid #e8eaf0;border-radius:13px;padding:17px 19px;box-shadow:0 3px 12px rgba(31,25,48,.035);display:flex;flex-direction:column;gap:5px;min-width:0}
+    .fleet-stat span{font-size:12px;color:#667085;font-weight:700}.fleet-stat strong{font-size:27px;line-height:1.2;color:#332052}.fleet-stat small{font-size:11px;color:#98a2b3}.fleet-stat-alert strong{color:#c47b18}
+    .fleet-intro{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:17px 20px;margin-bottom:16px;border:1px solid #e7e1f1;border-radius:13px;background:linear-gradient(105deg,#f8f5fc,#fff)}
+    .fleet-intro strong{font-size:15px;color:#38215b}.fleet-intro p{font-size:12px;color:#667085;margin:5px 0 0}.fleet-link-badge{white-space:nowrap;border:1px solid #d9cdea;background:#fff;color:#68469a;border-radius:30px;padding:7px 11px;font-size:11px;font-weight:750}
+    @media(max-width:900px){.fleet-overview{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:560px){.fleet-overview{gap:9px}.fleet-stat{padding:13px}.fleet-intro{align-items:flex-start;flex-direction:column}}
+    #tab-vehicles { gap: 20px; }
+    #tab-vehicles > .card { padding: 24px; }
+    #tab-vehicles > .card:first-child { background: linear-gradient(180deg,#fff 0%,#fcfcfe 100%); }
+    #tab-vehicles #vehForm { grid-template-columns: repeat(4,minmax(0,1fr)); column-gap: 16px; row-gap: 17px; }
+    #tab-vehicles #vehForm .field { min-width: 0; }
+    #tab-vehicles #vehForm .field.col-span-2 { grid-column: span 2; }
+    #tab-vehicles #vehForm .field.col-span-3 { grid-column: span 3; }
+    #tab-vehicles #vehForm .form-actions { grid-column: 1 / -1; display:flex; justify-content:flex-end; padding-top: 16px; margin-top: 2px; border-top:1px solid #edf0f4; }
+    #tab-vehicles #vehForm .form-actions .btn { min-width: 170px; min-height: 42px; }
+    #tab-vehicles #vehForm .checkbox-line { min-height: 40px; display:flex; align-items:center; gap:9px; padding:0 12px; border:1px solid #e4e7ec; border-radius:9px; background:#fff; }
+    #tab-vehicles .filter-bar { grid-template-columns: minmax(220px,1.6fr) repeat(3,minmax(150px,1fr)) minmax(160px,1fr); align-items:end; gap:12px; padding:16px; margin-bottom:18px; border:1px solid #eaecf0; border-radius:12px; background:#f8f9fc; }
+    #tab-vehicles .filter-bar .field { min-width:0; }
+    #tab-vehicles .filter-bar .field label { display:block !important; position:static !important; width:auto !important; height:auto !important; overflow:visible !important; clip:auto !important; margin-bottom:7px; color:#475467; font-size:11px; font-weight:750; }
+    #tab-vehicles .table-wrap { margin-top:4px; }
+    #tab-vehicles table { min-width:900px; }
+    #tab-vehicles table th:last-child, #tab-vehicles table td:last-child { text-align:right; }
+    #tab-vehicles table td:first-child { font-weight:800; color:#29233a; white-space:nowrap; }
+    #tab-vehicles .card-header { margin-bottom:18px; }
+    @media (max-width: 1200px) {
+      #tab-vehicles #vehForm { grid-template-columns: repeat(3,minmax(0,1fr)); }
+      #tab-vehicles .filter-bar { grid-template-columns: repeat(3,minmax(0,1fr)); }
+    }
+    @media (max-width: 760px) {
+      #tab-vehicles > .card { padding:16px; }
+      #tab-vehicles #vehForm { grid-template-columns: repeat(2,minmax(0,1fr)); gap:13px; }
+      #tab-vehicles #vehForm .field.col-span-2, #tab-vehicles #vehForm .field.col-span-3 { grid-column:1 / -1; }
+      #tab-vehicles #vehForm .form-actions { justify-content:stretch; }
+      #tab-vehicles #vehForm .form-actions .btn { width:100%; }
+      #tab-vehicles .filter-bar { grid-template-columns:1fr 1fr; padding:12px; }
+      #tab-vehicles .filter-bar .field:first-child, #tab-vehicles .filter-bar .field:last-child { grid-column:1 / -1; }
+    }
+    @media (max-width: 480px) {
+      #tab-vehicles #vehForm, #tab-vehicles .filter-bar { grid-template-columns:1fr; }
+      #tab-vehicles #vehForm .field.col-span-2, #tab-vehicles #vehForm .field.col-span-3,
+      #tab-vehicles .filter-bar .field:first-child, #tab-vehicles .filter-bar .field:last-child { grid-column:1; }
+    }
+
+
+    /* Customer management: enterprise layout */
+    #tab-clients > .card { padding: 26px; border: 1px solid #e2e8f0; border-radius: 18px; box-shadow: 0 10px 30px rgba(15,23,42,.055); }
+    #tab-clients .card-header { display:flex; align-items:center; justify-content:space-between; gap:16px; padding-bottom:18px; margin-bottom:20px; border-bottom:1px solid #e8edf3; }
+    #tab-clients form.form-grid-2 { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px 22px; padding:22px; margin:0 0 26px !important; background:#f8fafc; border:1px solid #e7edf4; border-radius:14px; }
+    #tab-clients form .field { min-width:0; }
+    #tab-clients form .field[style*="grid-column:span 2"] { grid-column:1 / -1 !important; }
+    #tab-clients .field label { display:block; margin-bottom:7px; font-weight:650; color:#334155; }
+    #tab-clients input, #tab-clients select { width:100%; min-height:43px; border-radius:9px; border:1px solid #cbd5e1; background:#fff; }
+    #tab-clients .form-actions { grid-column:1 / -1; display:flex; justify-content:flex-end; padding-top:8px; border-top:1px solid #e2e8f0; }
+    #tab-clients #clientSaveBtn { min-width:190px; min-height:44px; }
+    #tab-clients > .card > .field:has(#clientArchiveFilter) { max-width:280px; margin:0 0 16px !important; }
+    #tab-clients .table-wrap { border:1px solid #e2e8f0; border-radius:12px; overflow:auto; }
+    #tab-clients table { width:100%; border-collapse:separate; border-spacing:0; }
+    #tab-clients thead th { padding:14px 16px; background:#f1f5f9; color:#475569; font-size:12px; font-weight:750; text-transform:uppercase; letter-spacing:.045em; white-space:nowrap; }
+    #tab-clients tbody td { padding:15px 16px; border-top:1px solid #edf1f5; vertical-align:middle; }
+    #tab-clients tbody tr:hover { background:#f8fafc; }
+    #tab-clients tbody td:first-child strong { color:#172554; font-size:14px; }
+    #tab-clients tbody td:last-child { white-space:nowrap; text-align:right; }
+    @media (max-width:760px) { #tab-clients > .card { padding:16px; } #tab-clients form.form-grid-2 { grid-template-columns:1fr; padding:16px; gap:14px; } #tab-clients form .field[style*="grid-column:span 2"] { grid-column:1 !important; } #tab-clients .card-header { align-items:flex-start; } #tab-clients > .card > .field:has(#clientArchiveFilter) { max-width:none; } }
+
+    /* Finans Yönetimi: dengeli kurumsal form ve tablo yüzeyi */
+    #tab-finance > .card { padding: 24px; }
+    #tab-finance .card-header { gap: 16px; align-items: center; }
+    #tab-finance #financeTransactionForm {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px 18px;
+      margin-top: 20px;
+      align-items: start;
+    }
+    #tab-finance #financeTransactionForm .field { min-width: 0; }
+    #tab-finance #financeTransactionForm .field label { margin-bottom: 7px; }
+    #tab-finance #financeTransactionForm input,
+    #tab-finance #financeTransactionForm select { width: 100%; min-height: 43px; }
+    #tab-finance #financeTransactionForm .form-actions {
+      grid-column: 1 / -1;
+      display: flex;
+      justify-content: flex-end;
+      padding-top: 5px;
+      border-top: 1px solid #edf0f4;
+    }
+    #tab-finance #financeTransactionForm .form-actions .btn { min-width: 210px; min-height: 44px; }
+    #tab-finance .finance-table-wrap { margin-top: 16px; }
+    #tab-finance .finance-table { min-width: 0; }
+    #tab-finance .finance-table tbody td:last-child { white-space: nowrap; }
+    @media (max-width: 1100px) {
+      #tab-finance #financeTransactionForm { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      #tab-finance .finance-table { min-width: 1020px; }
+    }
+    @media (max-width: 700px) {
+      #tab-finance > .card { padding: 15px; }
+      #tab-finance #financeTransactionForm { grid-template-columns: minmax(0, 1fr); gap: 13px; }
+      #tab-finance #financeTransactionForm > * { grid-column: 1 / -1 !important; }
+      #tab-finance #financeTransactionForm .form-actions .btn { width: 100%; }
+    }
+
+    /* Shared enterprise refinement: Referans Fiyatlar + Tüm İşler */
+    #tab-refPrices, #tab-trips { gap: 18px; }
+    #tab-refPrices > .card, #tab-trips > .card { padding: 24px; }
+    #tab-refPrices form.form-grid-2 {
+      grid-template-columns: minmax(220px,1.45fr) repeat(4,minmax(135px,1fr)) auto;
+      gap: 14px; align-items: end; padding: 20px; margin-bottom: 20px !important;
+      background: #f8f9fc; border: 1px solid #e7eaf0; border-radius: 13px;
+    }
+    #tab-refPrices form .form-actions { margin: 0; align-self: end; }
+    #tab-refPrices form .form-actions .btn { min-height: 42px; min-width: 112px; }
+    #tab-refPrices #refArchiveFilter { width: min(240px,100%); min-height: 40px; }
+    #tab-refPrices > .card + .card { margin-top: 0 !important; }
+    #tab-refPrices .table-wrap { margin-top: 12px; }
+    #tab-trips .card-header { min-height: 50px; }
+    #tab-trips .form-hint { max-width: 900px; margin: 0 0 16px; }
+    #tab-trips .table-wrap { border: 1px solid #e5e9f0; border-radius: 13px; overflow-x: auto; }
+    #tab-trips table { width: 100%; min-width: 1120px; table-layout: fixed; border-collapse: separate; border-spacing: 0; }
+    #tab-trips thead th { padding: 14px 12px; background: #f5f6fa; color: #596579; font-size: 10.5px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; border-bottom: 1px solid #e5e9f0; }
+    #tab-trips tbody td { padding: 15px 12px; border-bottom: 1px solid #edf0f4; vertical-align: middle; line-height: 1.5; overflow-wrap: anywhere; }
+    #tab-trips tbody tr:nth-child(even) { background: #fbfcfe; }
+    #tab-trips tbody tr:hover { background: #f7f4fc; }
+    #tab-trips th:nth-child(1) { width: 10%; } #tab-trips th:nth-child(2) { width: 17%; }
+    #tab-trips th:nth-child(3) { width: 14%; } #tab-trips th:nth-child(4) { width: 12%; }
+    #tab-trips th:nth-child(5) { width: 9%; } #tab-trips th:nth-child(6) { width: 17%; }
+    #tab-trips th:nth-child(7) { width: 21%; }
+    #tab-trips .partial-load-groups { margin: 0 0 16px; }
+    @media (max-width: 1150px) {
+      #tab-refPrices form.form-grid-2 { grid-template-columns: repeat(3,minmax(0,1fr)); }
+      #tab-refPrices form .form-actions { grid-column: 1/-1; }
+    }
+    @media (max-width: 700px) {
+      #tab-refPrices > .card, #tab-trips > .card { padding: 15px; }
+      #tab-refPrices form.form-grid-2 { grid-template-columns: 1fr; padding: 14px; }
+      #tab-refPrices form .form-actions, #tab-refPrices form .form-actions .btn { width: 100%; }
+      #tab-refPrices #refArchiveFilter { width: 100%; }
+      #tab-trips .table-wrap { overflow-x: auto; }
     }
   </style>
 </head>
@@ -737,7 +1175,7 @@
       <div id="gateErr" style="display:none;margin-top:10px;padding:9px 12px;border-radius:8px;background:var(--danger-soft);color:#b91c1c;font-size:12px;font-weight:700;"></div>
 
       <div class="auth-form-actions">
-        <button class="btn btn-primary" style="flex:1;justify-content:center;" onclick="signInFromGate()">Giriş Yap</button>
+        <button class="btn btn-primary" style="flex:1;justify-content:center;" onclick="window.signInFromGate()">Giriş Yap</button>
       </div>
     </div>
   </section>
@@ -949,7 +1387,7 @@
             <div id="partialLoadGroups" class="partial-load-groups"></div>
             <div class="table-wrap">
               <table>
-                <thead><tr><th>İş emri</th><th>Müşteri &amp; yük / hat</th><th>Taşıyıcı / araç</th><th>Satış / maliyet</th><th>Tahmini marj</th><th>Operasyon aşaması</th><th>Evrak / işlemler</th></tr></thead>
+                <thead><tr><th>İş emri</th><th>Müşteri &amp; yük / hat</th><th>Taşıyıcı / araç</th><th>Satış / alış</th><th>İş kârı</th><th>Operasyon aşaması</th><th>Evrak / işlemler</th></tr></thead>
                 <tbody id="tripsTableBody"></tbody>
               </table>
             </div>
@@ -957,6 +1395,13 @@
         </section>
 
         <section class="tab-pane" id="tab-vehicles">
+          <div class="fleet-overview" aria-label="Filo özeti">
+            <div class="fleet-stat"><span>Taşıyıcı / firma</span><strong id="fleetCarrierCount">0</strong><small>Tekil kayıt</small></div>
+            <div class="fleet-stat"><span>Kayıtlı araç</span><strong id="fleetVehicleCount">0</strong><small>Aktif araç</small></div>
+            <div class="fleet-stat"><span>Şoför</span><strong id="fleetDriverCount">0</strong><small>Tekil kayıt</small></div>
+            <div class="fleet-stat fleet-stat-alert"><span>Evrak takibi</span><strong id="fleetDocAlertCount">0</strong><small>Süresi yaklaşan veya geçmiş</small></div>
+          </div>
+          <div class="fleet-intro"><div><strong>Filo ve Taşıyıcı Yönetimi</strong><p>Taşıyıcı, araç ve şoför bilgileri aynı filo kaydı üzerinden birlikte izlenir. Firma zorunlu değildir; araç sahibi şoförler de kaydedilebilir.</p></div><span class="fleet-link-badge">Entegre kayıt yapısı</span></div>
           <div class="card">
             <div class="card-header"><div class="card-title" id="vehFormTitle"><span class="bar"></span> Yeni Araç Oluştur</div><button class="btn btn-outline btn-sm" id="vehCancelEdit" style="display:none" onclick="resetVehForm()">İptal</button></div>
             <form id="vehForm" onsubmit="saveVehicle(event)" class="form-grid">
@@ -969,6 +1414,8 @@
               <div class="field"><label for="vVolumeM3">Hacim kapasitesi (m³)</label><input type="number" id="vVolumeM3" min="0" step="0.1" placeholder="Parsiyel yük eşleştirmesi için" /></div>
               <div class="field"><label for="vCarrierName">Taşıyıcı firma</label><input id="vCarrierName" /></div>
               <div class="field"><label for="vCarrierPhone">Taşıyıcı irtibat telefonu</label><input id="vCarrierPhone" /></div>
+              <div class="field"><label for="vOwnerType">Araç sahipliği</label><select id="vOwnerType"><option value="driver_owned">Şoförün kendi aracı</option><option value="carrier_owned">Taşıyıcı / firma aracı</option><option value="third_party">Üçüncü kişi / dış kaynak aracı</option></select></div>
+              <div class="field"><label for="vOwnerName">Araç sahibi adı / firma</label><input id="vOwnerName" placeholder="Boş bırakılırsa şoför adı kullanılır" /></div>
               <div class="field"><label for="vBelgeTuru">Yetki / taşıma belgesi türü</label><select id="vBelgeTuru"><option>K1</option><option>C2</option><option>L1</option><option>Diğer / uygulanamaz</option></select></div>
               <div class="field"><label for="vBelgeBitis">Yetki belgesi geçerlilik tarihi</label><input type="date" id="vBelgeBitis" /></div>
               <div class="field"><label for="vMuayeneBitis">Muayene Bitiş</label><input type="date" id="vMuayeneBitis" /></div>
@@ -989,7 +1436,12 @@
               <div class="form-actions"><button type="submit" class="btn btn-primary" id="vehSaveBtn">Araç Oluştur</button></div>
             </form>
           </div>
-          <div class="card">
+          <div class="card fleet-directory-card">
+            <div class="fleet-view-tabs" role="tablist" aria-label="Filo kayıt görünümü">
+              <button type="button" class="fleet-view-tab active" data-fleet-view="vehicles" onclick="setFleetView('vehicles')">Araçlar</button>
+              <button type="button" class="fleet-view-tab" data-fleet-view="carriers" onclick="setFleetView('carriers')">Taşıyıcılar</button>
+              <button type="button" class="fleet-view-tab" data-fleet-view="drivers" onclick="setFleetView('drivers')">Şoförler</button>
+            </div>
             <div class="filter-bar">
               <div class="field"><label for="vSearch" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">Araç Arama</label><input id="vSearch" placeholder="Ara..." oninput="renderVehicles()" /></div>
               <div class="field"><label for="vFilterKasa" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">Kasa Filtresi</label><select id="vFilterKasa" onchange="renderVehicles()"><option value="">Tüm Kasalar</option><option>Tenteli 13.60</option><option>Kapalı kasa</option><option>Frigo</option><option>Açık / platform</option><option>Lowbed</option><option>Tanker</option><option>Silo</option><option>Konteyner taşıyıcı</option><option>Diğer</option></select></div>
@@ -1029,16 +1481,16 @@
             </div>
             <p class="form-hint">Tahsilat, taşıyıcı ödemesi, avans ve operasyon masrafları burada ayrı hareketler olarak kaydedilir. Kayıtlar Supabase'deki financial_transactions tablosuna yazılır.</p>
             <form id="financeTransactionForm" class="form-grid-2" onsubmit="saveFinanceTransaction(event)">
-              <div class="field"><label for="finMovementType">İşlem türü *</label><select id="finMovementType" required>
+              <div class="field"><label for="finMovementType">İşlem türü *</label><select id="finMovementType" required onchange="prepareFinanceForm()">
                 <option value="customer_collection">Müşteriden tahsilat</option>
                 <option value="carrier_payment">Taşıyıcıya ödeme</option>
                 <option value="carrier_advance">Taşıyıcı avansı</option>
                 <option value="operating_expense">Operasyon masrafı</option>
                 <option value="refund">İade</option>
               </select></div>
-              <div class="field"><label for="finPartyType">Cari türü *</label><select id="finPartyType" required><option value="customer">Müşteri</option><option value="carrier">Taşıyıcı</option><option value="internal">İşletme / diğer</option></select></div>
-              <div class="field"><label for="finPartyName">Firma / kişi *</label><input id="finPartyName" required maxlength="180" list="financePartyOptions" autocomplete="off" /><datalist id="financePartyOptions"></datalist></div>
-              <div class="field"><label for="finTripId">İş emri (isteğe bağlı)</label><select id="finTripId"><option value="">Sefer seçilmedi</option></select></div>
+              <div class="field" id="finPartyTypeField"><label for="finPartyType">Cari türü *</label><select id="finPartyType" required><option value="customer">Müşteri</option><option value="carrier">Taşıyıcı</option><option value="internal">İşletme / diğer</option></select></div>
+              <div class="field" id="finPartyNameField"><label for="finPartyName">Firma / kişi *</label><input id="finPartyName" required maxlength="180" list="financePartyOptions" autocomplete="off" /><datalist id="financePartyOptions"></datalist></div>
+              <div class="field"><label for="finTripId">İş emri / Sefer <span id="finTripRequiredMark"></span></label><select id="finTripId" onchange="updateOperatingExpenseContext()"><option value="">Sefer seçilmedi</option></select><small id="finTripContext" class="form-hint" style="display:block;margin-top:6px"></small></div>
               <div class="field"><label for="finAmount">Tutar *</label><input id="finAmount" type="number" min="0.01" step="0.01" required /></div>
               <div class="field"><label for="finCurrency">Para birimi</label><select id="finCurrency"><option value="TRY">TRY / ₺</option><option value="EUR">EUR / €</option><option value="USD">USD / $</option><option value="GBP">GBP / £</option></select></div>
               <div class="field"><label for="finDate">İşlem tarihi *</label><input id="finDate" type="date" required /></div>
@@ -1050,7 +1502,7 @@
           </div>
           <div class="card" style="margin-top:16px">
             <div class="card-header"><div class="card-title"><span class="bar"></span> Finans Hareketleri</div><span class="form-hint" id="financeLoadStatus">Henüz yüklenmedi</span></div>
-            <div class="table-wrap"><table><thead><tr><th>Tarih</th><th>İşlem</th><th>Cari</th><th>İş emri</th><th>Tutar</th><th>Yöntem / açıklama</th><th>Durum</th><th>İşlem</th></tr></thead><tbody id="financeTransactionsBody"><tr><td colspan="8">Finans hareketlerini görmek için bu bölümü açın.</td></tr></tbody></table></div>
+            <div class="table-wrap finance-table-wrap"><table class="finance-table"><thead><tr><th>Tarih</th><th>İşlem türü</th><th>Cari</th><th>İş emri</th><th>Tutar</th><th>Ödeme / açıklama</th><th>Durum</th><th>İşlem</th></tr></thead><tbody id="financeTransactionsBody"><tr><td colspan="8">Finans hareketlerini görmek için bu bölümü açın.</td></tr></tbody></table></div>
           </div>
         </section>
 
@@ -1072,7 +1524,7 @@
           <div class="card" style="margin-top:16px;">
             <div class="card-header"><div class="card-title"><span class="bar"></span> Gerçekleşen Taşıma Fiyatları</div></div>
             <p class="form-hint">Teslim edilmiş, faturalandırılmış, mutabakat aşamasındaki veya kapatılmış iptal edilmemiş işlerden alınır. Tarih olarak yükleme günü; fiyat olarak müşteri satış bedeli ve taşıyıcı maliyeti gösterilir.</p>
-            <div class="table-wrap"><table><thead><tr><th>Yükleme tarihi</th><th>İş emri</th><th>Hat</th><th>Araç sınıfı / kasa</th><th>Müşteri</th><th>Satış bedeli</th><th>Taşıyıcı maliyeti</th></tr></thead><tbody id="completedTripPricesBody"></tbody></table></div>
+            <div class="table-wrap completed-prices-wrap"><table class="completed-prices-table"><thead><tr><th>Yükleme tarihi</th><th>İş emri</th><th>Hat</th><th>Araç sınıfı / kasa</th><th>Müşteri</th><th>Satış bedeli</th><th>Taşıyıcı maliyeti</th></tr></thead><tbody id="completedTripPricesBody"></tbody></table></div>
           </div>
         </section>
       </main>
@@ -1210,7 +1662,7 @@
       <div class="no-print" style="display:flex;justify-content:space-between;margin-bottom:12px;">
         <strong style="color:var(--primary)">A4 Sefer Fişi</strong>
         <div style="display:flex;gap:8px;">
-          <button class="btn btn-primary btn-sm" onclick="window.print()">🖨️ Yazdır</button>
+          <button class="btn btn-primary btn-sm" onclick="window.print()">Yazdır</button>
           <button class="btn btn-outline btn-sm" onclick="closePrintModal()">Kapat</button>
         </div>
       </div>
@@ -1221,6 +1673,20 @@
   <div class="toast" id="toast"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <div id="driverDocsModal" class="modal-overlay" style="display:none;z-index:10050" role="dialog" aria-modal="true" aria-labelledby="driverDocsTitle">
+    <div class="modal-card" style="width:min(720px,94vw);max-height:88vh;overflow:auto">
+      <div class="card-header"><div class="card-title" id="driverDocsTitle"><span class="bar"></span> Şoför Evrak Dosyası</div><button type="button" class="btn btn-outline btn-sm" onclick="closeDriverDocs()">Kapat</button></div>
+      <p class="form-hint" id="driverDocsSubtitle">Belgeler özel Supabase Storage alanında saklanır.</p>
+      <div class="form-grid" style="margin-top:14px">
+        <div class="field"><label for="driverDocType">Belge türü</label><select id="driverDocType"><option value="identity_front">Kimlik ön yüz</option><option value="identity_back">Kimlik arka yüz</option><option value="license_front">Ehliyet ön yüz</option><option value="license_back">Ehliyet arka yüz</option><option value="src">SRC belgesi</option><option value="psychotech">Psikoteknik belgesi</option></select></div>
+        <div class="field"><label for="driverDocFile">Dosya (PDF, JPG, PNG)</label><input id="driverDocFile" type="file" accept="application/pdf,image/jpeg,image/png" /></div>
+        <div class="field"><label for="driverDocExpiry">Belge geçerlilik tarihi (varsa)</label><input id="driverDocExpiry" type="date" /></div>
+        <div class="field" style="display:flex;align-items:flex-end"><button type="button" class="btn btn-primary" id="driverDocUploadBtn" onclick="uploadDriverDocument()">Belgeyi yükle</button></div>
+      </div>
+      <div id="driverDocsList" class="table-wrap" style="margin-top:18px"></div>
+      <p class="form-hint" style="margin-top:12px">Kimlik ve ehliyet görselleri hassas kişisel veridir. Yalnızca gerekli belgeleri, ilgili kişinin bilgisi ve uygun yetkilendirme ile yükleyin.</p>
+    </div>
+  </div>
   <script>
     const KEY = 'tio_operasyon_v2';
     const SB_CFG_KEY = 'tio_supabase_cfg_v1';
@@ -1895,6 +2361,9 @@
       );
     }
 
+    // Inline onclick handlers require a property on the global window object.
+    window.signInFromGate = signInFromGate;
+
     async function pullOrSeedSupabase() {
       if (!sbClient || !sbSession) return;
       isSyncing = true;
@@ -2106,9 +2575,11 @@
       const customerDue = trip.customerInvoiceTotal !== undefined && trip.customerInvoiceTotal !== null && trip.customerInvoiceTotal !== '' && Number.isFinite(Number(trip.customerInvoiceTotal))
         ? Number(trip.customerInvoiceTotal)
         : isCurrentRecord ? 0 : Number(trip.custFreight) || 0;
+      // Taşıyıcı faturası henüz girilmemişse, seferde kayıtlı taşıyıcı fiyatını
+      // beklenen borç olarak kullan. Fatura tutarı girildiğinde kesin tutar esas alınır.
       const carrierDue = trip.carrierInvoiceTotal !== undefined && trip.carrierInvoiceTotal !== null && trip.carrierInvoiceTotal !== '' && Number.isFinite(Number(trip.carrierInvoiceTotal))
         ? Number(trip.carrierInvoiceTotal)
-        : isCurrentRecord ? 0 : Number(trip.drvFreight) || 0;
+        : Number(trip.drvFreight) || 0;
       const customerPaid = trip.customerPaidAmount !== undefined
         ? Number(trip.customerPaidAmount) || 0
         : trip.custPaid ? customerDue : 0;
@@ -2230,6 +2701,10 @@
       if (name === 'finance') loadFinanceTransactions();
     }
 
+    // Sefer bazlı finansal operasyon masrafları (financial_transactions tablosundan yüklenir).
+    let tripOperatingExpenseTotals = new Map();
+    let tripCarrierMovementTotals = new Map();
+
     const FINANCE_TYPE_LABELS = {
       customer_collection: 'Müşteriden tahsilat',
       carrier_payment: 'Taşıyıcıya ödeme',
@@ -2250,16 +2725,53 @@
         date.value = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
       }
       const trips = document.getElementById('finTripId');
+      const movement = document.getElementById('finMovementType')?.value || '';
+      const tripRequired = movement === 'operating_expense';
       if (trips) {
         const current = trips.value;
-        trips.innerHTML = '<option value="">Sefer seçilmedi</option>' + state.trips.filter(t => !t.cancelledAt).map(t =>
-          `<option value="${escapeHtml(t.id)}">${escapeHtml(t.no || t.id)} · ${escapeHtml(t.route || t.hat || 'Hat belirtilmedi')}</option>`
+        trips.required = tripRequired;
+        const expenseEligibleStatuses = new Set(['request_received', 'carrier_search', 'quote_sent', 'customer_approved', 'carrier_assigned', 'documents_checked', 'loading', 'loaded', 'in_transit', 'delivered_pending_docs']);
+        const availableTrips = state.trips.filter(t => !t.cancelledAt && expenseEligibleStatuses.has(getTripStatus(t)));
+        trips.innerHTML = '<option value="">Sefer seçilmedi</option>' + availableTrips.map(t =>
+          `<option value="${escapeHtml(t.id)}">${escapeHtml(t.no || t.id)} · ${escapeHtml(t.route || t.hat || 'Hat belirtilmedi')} · ${escapeHtml((TRIP_STATUSES.find(status => status.id === getTripStatus(t)) || {}).label || getTripStatus(t))}</option>`
         ).join('');
+        if (tripRequired && !availableTrips.length) {
+          trips.innerHTML = '<option value="">Açık sefer bulunmuyor</option>';
+        }
         trips.value = current;
       }
+      const partyTypeField = document.getElementById('finPartyTypeField');
+      const partyNameField = document.getElementById('finPartyNameField');
+      if (partyTypeField) partyTypeField.style.display = tripRequired ? 'none' : '';
+      if (partyNameField) partyNameField.style.display = tripRequired ? 'none' : '';
+      if (tripRequired) {
+        document.getElementById('finPartyType').value = 'internal';
+        updateOperatingExpenseContext();
+      } else {
+        document.getElementById('finPartyName').readOnly = false;
+        const context = document.getElementById('finTripContext');
+        if (context) context.textContent = '';
+      }
+      const requiredMark = document.getElementById('finTripRequiredMark');
+      if (requiredMark) requiredMark.textContent = tripRequired ? '*' : '(isteğe bağlı)';
       const parties = document.getElementById('financePartyOptions');
       if (parties) parties.innerHTML = [...state.clients.map(c => c.firma || c.name || c.unvan || ''), ...state.vehicles.map(v => v.carrier || v.carrierName || v.firma || '')]
         .filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).map(v => `<option value="${escapeHtml(v)}"></option>`).join('');
+    }
+
+    function updateOperatingExpenseContext() {
+      const movement = document.getElementById('finMovementType')?.value;
+      const tripId = document.getElementById('finTripId')?.value;
+      const context = document.getElementById('finTripContext');
+      if (movement !== 'operating_expense') { if (context) context.textContent = ''; return; }
+      const trip = state.trips.find(t => String(t.id) === String(tripId));
+      const partyName = document.getElementById('finPartyName');
+      const partyType = document.getElementById('finPartyType');
+      if (partyType) partyType.value = 'internal';
+      if (partyName) { partyName.value = trip ? `Operasyon masrafı · ${trip.no || trip.id}` : ''; partyName.readOnly = true; }
+      if (context) context.textContent = trip
+        ? `Müşteri: ${trip.clientName || 'Belirtilmemiş'} · Taşıyıcı: ${trip.carrierName || trip.driverName || 'Henüz atanmadı'}. Masraf bu sefere bağlanacak.`
+        : 'Önce açık bir sefer seçin. Müşteri ve taşıyıcı bilgileri seferden otomatik gösterilir.';
     }
 
     async function loadFinanceTransactions() {
@@ -2280,15 +2792,15 @@
         if (error) throw error;
         const rows = data || [];
         const tripMap = new Map(state.trips.map(t => [String(t.id), t.no || t.id]));
-        body.innerHTML = rows.length ? rows.map(row => `<tr>
-          <td>${escapeHtml(row.transaction_date || '')}</td>
-          <td>${escapeHtml(FINANCE_TYPE_LABELS[row.movement_type] || row.movement_type)}</td>
-          <td>${escapeHtml(row.party_name || '')}<br><small>${escapeHtml(row.party_type || '')}</small></td>
-          <td>${escapeHtml(row.trip_id ? (tripMap.get(String(row.trip_id)) || row.trip_id) : '—')}</td>
-          <td><strong>${escapeHtml(financeCurrency(row.amount, row.currency))}</strong></td>
-          <td>${escapeHtml([row.payment_method, row.reference_no, row.description].filter(Boolean).join(' · ') || '—')}</td>
-          <td>${row.status === 'cancelled' ? 'İptal' : 'İşlendi'}</td>
-          <td>${row.status === 'cancelled' ? '—' : `<button class="btn btn-outline btn-sm" type="button" onclick="cancelFinanceTransaction('${escapeHtml(row.id)}')">İptal et</button>`}</td>
+        body.innerHTML = rows.length ? rows.map(row => `<tr class="finance-data-row ${row.status === 'cancelled' ? 'is-cancelled' : ''}">
+          <td data-label="Tarih"><strong class="finance-date">${escapeHtml(row.transaction_date || '')}</strong></td>
+          <td data-label="İşlem türü"><span class="finance-type">${escapeHtml(FINANCE_TYPE_LABELS[row.movement_type] || row.movement_type)}</span></td>
+          <td data-label="Cari"><strong class="finance-party">${escapeHtml(row.party_name || '')}</strong><small class="finance-party-type">${escapeHtml(row.party_type || '')}</small></td>
+          <td data-label="İş emri"><span class="finance-trip-ref">${escapeHtml(row.trip_id ? (tripMap.get(String(row.trip_id)) || row.trip_id) : '—')}</span></td>
+          <td data-label="Tutar"><strong class="finance-amount">${escapeHtml(financeCurrency(row.amount, row.currency))}</strong></td>
+          <td data-label="Ödeme / açıklama"><span class="finance-description">${escapeHtml([row.payment_method, row.reference_no, row.description].filter(Boolean).join(' · ') || '—')}</span></td>
+          <td data-label="Durum"><span class="finance-status ${row.status === 'cancelled' ? 'cancelled' : 'processed'}">${row.status === 'cancelled' ? 'İptal' : 'İşlendi'}</span></td>
+          <td data-label="İşlem">${row.status === 'cancelled' ? '—' : `<button class="btn btn-outline btn-sm" type="button" onclick="cancelFinanceTransaction('${escapeHtml(row.id)}')">İptal et</button>`}</td>
         </tr>`).join('') : '<tr><td colspan="8">Henüz finans hareketi bulunmuyor.</td></tr>';
         if (status) status.textContent = `${rows.length} hareket listelendi (en fazla 500)`;
       } catch (error) {
@@ -2316,6 +2828,7 @@
         created_by: sbSession.user.id
       };
       if (!payload.party_name || !payload.transaction_date) return showToast('Firma/kişi ve işlem tarihi zorunludur.');
+      if (payload.movement_type === 'operating_expense' && !payload.trip_id) return showToast('Operasyon masrafı kaydetmek için ilgili seferi seçmelisiniz.');
       const button = document.getElementById('finSaveBtn');
       button.disabled = true;
       try {
@@ -2341,6 +2854,56 @@
       loadFinanceTransactions();
     }
 
+    async function loadTripOperatingExpenseTotals() {
+      if (!sbClient || !sbSession) return;
+      try {
+        const { data, error } = await sbClient.from('financial_transactions')
+          .select('trip_id,amount,currency,status,movement_type')
+          .eq('movement_type', 'operating_expense').neq('status', 'cancelled').not('trip_id', 'is', null);
+        if (error) throw error;
+        const totals = new Map();
+        (data || []).forEach(row => {
+          if (!row.trip_id) return;
+          const key = String(row.trip_id);
+          const current = totals.get(key) || { amount: 0, count: 0, currencies: new Set() };
+          current.amount += Number(row.amount) || 0;
+          current.count += 1;
+          current.currencies.add(row.currency || 'TRY');
+          totals.set(key, current);
+        });
+        tripOperatingExpenseTotals = totals;
+        await loadTripCarrierMovementTotals();
+        renderTrips();
+      } catch (error) {
+        console.warn('Sefer operasyon masrafları yüklenemedi:', error);
+      }
+    }
+
+    async function loadTripCarrierMovementTotals() {
+      if (!sbClient || !sbSession) return;
+      try {
+        const { data, error } = await sbClient.from('financial_transactions')
+          .select('trip_id,movement_type,amount,currency,status')
+          .in('movement_type', ['carrier_payment', 'carrier_advance'])
+          .neq('status', 'cancelled').not('trip_id', 'is', null);
+        if (error) throw error;
+        const totals = new Map();
+        (data || []).forEach(row => {
+          if (!row.trip_id) return;
+          const key = String(row.trip_id);
+          const current = totals.get(key) || { paid: 0, advance: 0, count: 0 };
+          const amount = Number(row.amount) || 0;
+          if (row.movement_type === 'carrier_advance') current.advance += amount;
+          else current.paid += amount;
+          current.count += 1;
+          totals.set(key, current);
+        });
+        tripCarrierMovementTotals = totals;
+      } catch (error) {
+        console.warn('Taşıyıcı ödeme hareketleri yüklenemedi:', error);
+      }
+    }
+
     function renderAll() {
       if (!sbSession || !sbClient) { applyAuthLockUI(); return; }
       renderDashboard();
@@ -2350,6 +2913,7 @@
       renderClients();
       renderRefPrices();
       renderWorkflow();
+      loadTripOperatingExpenseTotals();
     }
 
     function renderDashboard() {
@@ -3706,17 +4270,19 @@
         const statusContent = cancelled
           ? `<span class="badge b-danger">İptal</span>${t.cancelReason ? `<br/><span style="font-size:11px;color:var(--muted)">${escapeHtml(t.cancelReason)}</span>` : ''}`
           : `<span class="operation-stage-badge ${operationStageClass(statusId)}">${escapeHtml(status ? status.label : 'İşlem')}</span>`;
-        return `<tr>
-          <td data-label="İş emri"><strong>${escapeHtml(t.no)}</strong>${cancelled ? '<br/><span class="badge b-danger">İptal</span>' : ''}${t.loadType === 'partial' ? '<br/><span class="badge b-primary">Parsiyel</span>' : ''}${t.loadGroupId ? '<br/><span class="badge b-primary">Ortak sevkiyat</span>' : ''}<br/><span style="font-size:11px;color:var(--muted)">${escapeHtml(t.date || '')}</span></td>
-          <td data-label="Müşteri ve yük">${escapeHtml(t.clientName)}<br/><span style="font-size:11px;color:var(--muted)">${escapeHtml(t.cargoType || t.kasa || 'Yük bilgisi girilmedi')} • ${escapeHtml(t.route)}</span>${t.loadType === 'partial' ? `<br/><span style="font-size:11px;color:var(--muted)">${Number(t.tonaj || 0).toFixed(1)} ton · ${getTripVolumeM3(t).toFixed(3)} m³ · ${Number(t.packageCount) || 0} paket/palet</span>` : ''}</td>
-          <td data-label="Taşıyıcı ve araç">${t.vehicleId ? `${escapeHtml(t.carrierName || '')}<br/>` : ''}${escapeHtml(t.plate || 'Atama bekliyor')}<br/><span style="font-size:11px;color:var(--muted)">${escapeHtml(t.driverName || (candidate ? `Aday: ${candidate.carrierName || candidate.cekiciPlaka}` : ''))}</span></td>
-          <td data-label="Satış ve taşıyıcı maliyeti">Satış: ${money(t.custFreight)}<br/>Taşıyıcı: ${money(t.drvFreight)}</td>
-          <td data-label="Tahmini marj"><strong>${money(finance.grossMargin)}</strong><br/><span style="font-size:11px;color:var(--muted)">Alacak ${money(finance.receivable)}<br/>Taşıyıcı ${money(finance.carrierPayable)}</span></td>
-          <td data-label="Operasyon aşaması">${statusContent}${!cancelled && pendingDocs ? `<br/><span class="badge b-warn">${pendingDocs} evrak bekliyor</span>` : ''}${!cancelled ? `<br/><button type="button" class="btn btn-primary btn-sm" style="margin-top:5px" onclick="switchTab('flow')">Sıradaki işlem →</button>` : ''}</td>
-          <td data-label="Evrak ve işlemler">${cancelled
+        const operatingCost = tripOperatingExpenseTotals.get(String(t.id))?.amount || 0;
+        const jobProfit = finance.grossMargin - operatingCost;
+        return `<tr class="trip-data-row">
+          <td class="trip-order-cell" data-label="İş emri"><strong class="trip-order-no">${escapeHtml(t.no)}</strong><span class="trip-date">${escapeHtml(t.date || '')}</span><div class="trip-tags">${cancelled ? '<span class="badge b-danger">İptal</span>' : ''}${t.loadType === 'partial' ? '<span class="badge b-primary">Parsiyel</span>' : ''}${t.loadGroupId ? '<span class="badge b-primary">Ortak sevkiyat</span>' : ''}</div></td>
+          <td class="trip-customer-cell" data-label="Müşteri ve yük"><strong>${escapeHtml(t.clientName || 'Müşteri belirtilmedi')}</strong><span class="trip-secondary">${escapeHtml(t.cargoType || t.kasa || 'Yük bilgisi girilmedi')}</span><span class="trip-route">${escapeHtml(t.route || 'Hat belirtilmedi')}</span>${t.loadType === 'partial' ? `<span class="trip-secondary">${Number(t.tonaj || 0).toFixed(1)} ton · ${getTripVolumeM3(t).toFixed(3)} m³ · ${Number(t.packageCount) || 0} paket/palet</span>` : ''}</td>
+          <td class="trip-carrier-cell" data-label="Taşıyıcı ve araç"><strong>${escapeHtml(t.plate || 'Atama bekliyor')}</strong><span class="trip-secondary">${escapeHtml(t.carrierName || (candidate ? candidate.carrierName : 'Taşıyıcı atanmadı'))}</span><span class="trip-secondary">${escapeHtml(t.driverName || (candidate ? `Aday: ${candidate.cekiciPlaka}` : ''))}</span></td>
+          <td class="trip-pricing-cell" data-label="Satış ve alış"><div><span>Satış</span><strong>${money(t.custFreight)}</strong></div><div><span>Alış</span><strong>${money(t.drvFreight)}</strong></div></td>
+          <td class="trip-profit-cell" data-label="İş kârı"><strong class="trip-profit-value">${money(jobProfit)}</strong>${operatingCost ? `<span class="trip-secondary">Masraf: ${money(operatingCost)}</span>` : '<span class="trip-secondary">Ek masraf yok</span>'}</td>
+          <td class="trip-stage-cell" data-label="Operasyon aşaması">${statusContent}${!cancelled && pendingDocs ? `<div class="trip-doc-alert"><span class="badge b-warn">${pendingDocs} evrak bekliyor</span></div>` : ''}${!cancelled ? `<button type="button" class="btn btn-primary btn-sm trip-next-btn" onclick="switchTab('flow')">Sıradaki işlem <span aria-hidden="true">→</span></button>` : ''}</td>
+          <td class="trip-actions-cell" data-label="Evrak ve işlemler"><div class="trip-actions">${cancelled
             ? `<button class="btn btn-outline btn-sm" onclick="reopenTrip(${escapeHtml(JSON.stringify(t.id))})">Yeniden Aç</button>`
-            : `<button class="btn btn-outline btn-sm" onclick="openTripEditModal(${escapeHtml(JSON.stringify(t.id))})">Düzenle</button> <button class="btn btn-danger btn-sm" onclick="cancelTrip(${escapeHtml(JSON.stringify(t.id))})">İptal</button>`
-          } <button class="btn btn-primary btn-sm" aria-label="İş emri yazdır" onclick="openPrintModal(${escapeHtml(JSON.stringify(t.id))})">🖨️</button></td>
+            : `<button class="btn btn-outline btn-sm" onclick="openTripEditModal(${escapeHtml(JSON.stringify(t.id))})">Düzenle</button><button class="btn btn-danger btn-sm" onclick="cancelTrip(${escapeHtml(JSON.stringify(t.id))})">İptal</button>`
+          }<button class="btn btn-primary btn-sm trip-print-btn" aria-label="İş emrini yazdır" onclick="openPrintModal(${escapeHtml(JSON.stringify(t.id))})">Yazdır</button></div></td>
         </tr>`;
       }).join('');
       renderPartialLoadGroups();
@@ -4070,6 +4636,8 @@
         volumeM3: Number(document.getElementById('vVolumeM3').value) || 0,
         carrierName: document.getElementById('vCarrierName').value.trim(),
         carrierPhone: document.getElementById('vCarrierPhone').value.trim(),
+        ownerType: document.getElementById('vOwnerType').value || 'driver_owned',
+        ownerName: document.getElementById('vOwnerName').value.trim(),
         belgeTuru: document.getElementById('vBelgeTuru').value,
         belgeBitis: document.getElementById('vBelgeBitis').value,
         muayeneBitis: document.getElementById('vMuayeneBitis').value,
@@ -4091,6 +4659,17 @@
       if (!obj.cekiciPlaka || !obj.soforAdi || !obj.telefon) {
         return showToast('Plaka, şoför ve telefon alanları zorunlu.');
       }
+      // Aynı şoförün birden fazla araçta kullanılabilmesi için kimlik anahtarını
+      // ad + telefon üzerinden üret; eski kayıtları da geriye dönük destekle.
+      const normalizeParty = value => String(value || '').trim().toLocaleLowerCase('tr-TR').replace(/\s+/g, ' ');
+      const phoneKey = String(obj.telefon || '').replace(/\D/g, '');
+      const driverMatch = state.vehicles.find(v => v.id !== editId && normalizeParty(v.soforAdi) === normalizeParty(obj.soforAdi) && String(v.telefon || '').replace(/\D/g, '') === phoneKey);
+      obj.driverId = (editId && state.vehicles.find(v => v.id === editId)?.driverId) || driverMatch?.driverId || ('drv_' + (phoneKey || normalizeParty(obj.soforAdi).replace(/[^a-z0-9ğüşöçıİ]+/gi, '_')));
+      const carrierKey = normalizeParty(obj.carrierName);
+      const carrierPhoneKey = String(obj.carrierPhone || '').replace(/\D/g, '');
+      const carrierMatch = state.vehicles.find(v => v.id !== editId && normalizeParty(v.carrierName) === carrierKey && String(v.carrierPhone || '').replace(/\D/g, '') === carrierPhoneKey && carrierKey);
+      obj.carrierId = (editId && state.vehicles.find(v => v.id === editId)?.carrierId) || carrierMatch?.carrierId || (carrierKey ? 'car_' + (carrierPhoneKey || carrierKey.replace(/[^a-z0-9ğüşöçıİ]+/gi, '_')) : '');
+      if (!obj.ownerName) obj.ownerName = obj.ownerType === 'carrier_owned' ? (obj.carrierName || '') : obj.soforAdi;
       if (!editId && state.vehicles.some(v => v.cekiciPlaka === obj.cekiciPlaka)) {
         return showToast('Bu çekici plakası zaten kayıtlı.');
       }
@@ -4107,16 +4686,25 @@
       }
       if (editId) {
         const i = state.vehicles.findIndex(v => v.id === editId);
-        if (i !== -1) state.vehicles[i] = obj;
+        if (i === -1) return showToast('Düzenlenecek araç kaydı bulunamadı. Listeyi yenileyip tekrar deneyin.');
+        // Mevcut kaydın arşiv ve ileride eklenebilecek alanlarını koru.
+        state.vehicles[i] = { ...state.vehicles[i], ...obj };
       } else state.vehicles.unshift(obj);
-      await saveAndSync();
+      const result = await saveAndSync();
+      if (result === 'local-failed' || result === 'unavailable' || result === 'failed') {
+        if (result === 'unavailable') showToast('Kaydetmek için önce Supabase hesabınızla giriş yapın.');
+        return;
+      }
       resetVehForm();
       renderAll();
+      if (result === 'synced') showToast(editId ? 'Araç bilgileri güncellendi.' : 'Araç kaydı oluşturuldu.');
+      else if (result === 'queued') showToast('Kayıt yerelde saklandı; bağlantı geldiğinde senkronize edilecek.');
     }
 
     function editVehicle(id) {
       const v = state.vehicles.find(x => x.id === id);
-      if (!v) return;
+      if (!v) return showToast('Düzenlenecek araç kaydı bulunamadı.');
+      if (v.archivedAt) return showToast('Arşivlenmiş kayıt düzenlenemez. Önce arşivden çıkarın.');
       document.getElementById('vEditId').value = v.id;
       document.getElementById('vCekici').value = v.cekiciPlaka;
       document.getElementById('vDorse').value = v.dorsePlaka || '';
@@ -4126,6 +4714,8 @@
       document.getElementById('vVolumeM3').value = v.volumeM3 || '';
       document.getElementById('vCarrierName').value = v.carrierName || '';
       document.getElementById('vCarrierPhone').value = v.carrierPhone || '';
+      document.getElementById('vOwnerType').value = v.ownerType || 'driver_owned';
+      document.getElementById('vOwnerName').value = v.ownerName || (v.ownerType === 'carrier_owned' ? (v.carrierName || '') : (v.soforAdi || ''));
       document.getElementById('vBelgeTuru').value = v.belgeTuru || 'K1';
       document.getElementById('vBelgeBitis').value = v.belgeBitis || '';
       document.getElementById('vMuayeneBitis').value = v.muayeneBitis || '';
@@ -4146,6 +4736,8 @@
       document.getElementById('vehFormTitle').innerHTML = '<span class="bar"></span> Araç Düzenle';
       document.getElementById('vehSaveBtn').textContent = 'Güncelle';
       document.getElementById('vehCancelEdit').style.display = 'inline-flex';
+      document.getElementById('vehForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      document.getElementById('vCekici').focus({ preventScroll: true });
     }
 
     function resetVehForm() {
@@ -4160,7 +4752,7 @@
     }
 
     async function setRecordArchived(collectionName, id, archived) {
-      if (!sbSession || !sbClient) return;
+      if (!sbSession || !sbClient) return showToast('Arşivleme için önce Supabase hesabınızla giriş yapın.');
       const collections = {
         vehicles: state.vehicles,
         clients: state.clients,
@@ -4181,6 +4773,15 @@
         delete record.archivedBy;
       }
       const result = await saveAndSync();
+      if (result === 'unavailable' || result === 'failed') {
+        if (archivedAt === undefined) delete record.archivedAt;
+        else record.archivedAt = archivedAt;
+        if (archivedBy === undefined) delete record.archivedBy;
+        else record.archivedBy = archivedBy;
+        renderAll();
+        if (result === 'unavailable') showToast('Arşivleme için oturum açmanız gerekiyor.');
+        return;
+      }
       if (result === 'local-failed') {
         if (archivedAt === undefined) delete record.archivedAt;
         else record.archivedAt = archivedAt;
@@ -4194,7 +4795,45 @@
       else if (result === 'queued') showToast(`${label} değişikliği yerelde kaydedildi; Supabase senkronizasyonu bekliyor.`);
     }
 
+    let fleetActiveView = 'vehicles';
+
+    function setFleetView(view) {
+      if (!['vehicles', 'carriers', 'drivers'].includes(view)) return;
+      fleetActiveView = view;
+      document.querySelectorAll('[data-fleet-view]').forEach(button => {
+        const active = button.dataset.fleetView === view;
+        button.classList.toggle('active', active);
+        button.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      const search = document.getElementById('vSearch');
+      if (search) search.placeholder = view === 'vehicles' ? 'Plaka, şoför veya taşıyıcı ara...' : view === 'carriers' ? 'Taşıyıcı / firma ara...' : 'Şoför adı veya telefon ara...';
+      renderVehicles();
+    }
+
+    function openVehicleCreateForParty(type, name, phone) {
+      resetVehForm();
+      if (type === 'carrier') {
+        document.getElementById('vCarrierName').value = name === 'Bağımsız araç sahibi' ? '' : name;
+        document.getElementById('vCarrierPhone').value = phone || '';
+      } else if (type === 'driver') {
+        document.getElementById('vSofor').value = name || '';
+        document.getElementById('vTelefon').value = phone || '';
+      }
+      switchTab('vehicles');
+      setFleetView('vehicles');
+      document.getElementById('vehFormTitle').innerHTML = '<span class="bar"></span> Yeni Araç Oluştur';
+      document.getElementById('vehForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      document.getElementById('vCekici').focus({ preventScroll: true });
+    }
+
     function renderVehicles() {
+      const activeFleet = state.vehicles.filter(v => !v.archivedAt);
+      const uniqueCount = values => new Set(values.map(x => String(x || '').trim().toLocaleLowerCase('tr-TR')).filter(Boolean)).size;
+      const setFleetStat = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = String(value); };
+      setFleetStat('fleetCarrierCount', uniqueCount(activeFleet.map(v => v.carrierName)));
+      setFleetStat('fleetVehicleCount', activeFleet.length);
+      setFleetStat('fleetDriverCount', uniqueCount(activeFleet.map(v => v.soforAdi)));
+      setFleetStat('fleetDocAlertCount', activeFleet.filter(v => getDocStatus(v).level !== 'ok').length);
       const q = document.getElementById('vSearch').value.toLowerCase();
       const fk = document.getElementById('vFilterKasa').value;
       const fc = document.getElementById('vFilterClass').value;
@@ -4204,16 +4843,113 @@
         (!fk || getVehicleBodyType(v) === fk) &&
         (!fc || getVehicleClass(v) === fc) &&
         (!fd || v.durum === fd) &&
-        (!q || `${v.cekiciPlaka} ${v.soforAdi} ${v.carrierName || ''}`.toLowerCase().includes(q)));
-      document.getElementById('vehiclesTableBody').innerHTML = rows.map(v => `<tr>
-        <td><strong>${escapeHtml(v.cekiciPlaka)}</strong><br/><span style="font-size:11px">${escapeHtml([v.carrierName, getVehicleClass(v), getVehicleBodyType(v)].filter(Boolean).join(' · ') || 'Araç tipi belirtilmedi')}</span></td>
-        <td>${escapeHtml(v.soforAdi)}<br/><span style="font-size:11px">${escapeHtml(v.telefon)}</span></td>
-        <td><span class="badge ${getDocStatus(v).level === 'expired' ? 'b-danger' : getDocStatus(v).level === 'soon' ? 'b-warn' : 'b-ok'}">${escapeHtml(getDocStatus(v).label)}</span></td>
-        <td>${escapeHtml(v.anaHatlar || '-')}</td>
-        <td class="stars">${'★'.repeat(v.guvenPuani || 3)}</td>
-        <td><span class="badge b-primary">${escapeHtml(v.durum)}</span></td>
-        <td>${v.archivedAt ? '' : `<button class="btn btn-outline btn-sm" onclick="editVehicle(${escapeHtml(JSON.stringify(v.id))})">Düzenle</button>`} <button class="btn ${v.archivedAt ? 'btn-primary' : 'btn-danger'} btn-sm" onclick="setRecordArchived('vehicles',${escapeHtml(JSON.stringify(v.id))},${!v.archivedAt})">${v.archivedAt ? 'Arşivden Çıkar' : 'Arşivle'}</button></td>
-      </tr>`).join('');
+        (!q || `${v.cekiciPlaka} ${v.soforAdi} ${v.carrierName || ''} ${v.telefon || ''}`.toLocaleLowerCase('tr-TR').includes(q)));
+      const tbody = document.getElementById('vehiclesTableBody');
+      const table = tbody.closest('table');
+      if (fleetActiveView === 'vehicles') {
+        table.querySelector('thead').innerHTML = '<tr><th>Plaka / araç</th><th>Şoför</th><th>Evrak</th><th>Hatlar</th><th>Puan</th><th>Durum</th><th>İşlem</th></tr>';
+        tbody.innerHTML = rows.map(v => `<tr>
+          <td><strong>${escapeHtml(v.cekiciPlaka)}</strong><br/><span style="font-size:11px">${escapeHtml([v.carrierName, getVehicleClass(v), getVehicleBodyType(v)].filter(Boolean).join(' · ') || 'Araç tipi belirtilmedi')}</span></td>
+          <td>${escapeHtml(v.soforAdi)}<br/><span style="font-size:11px">${escapeHtml(v.telefon)}</span></td>
+          <td><span class="badge ${getDocStatus(v).level === 'expired' ? 'b-danger' : getDocStatus(v).level === 'soon' ? 'b-warn' : 'b-ok'}">${escapeHtml(getDocStatus(v).label)}</span></td>
+          <td>${escapeHtml(v.anaHatlar || '-')}</td><td class="stars">${'★'.repeat(v.guvenPuani || 3)}</td>
+          <td><span class="badge b-primary">${escapeHtml(v.durum || 'Belirtilmedi')}</span></td>
+          <td>${v.archivedAt ? '' : `<button class="btn btn-outline btn-sm" onclick="editVehicle(${escapeHtml(JSON.stringify(v.id))})">Düzenle</button>`} <button class="btn ${v.archivedAt ? 'btn-primary' : 'btn-danger'} btn-sm" onclick="setRecordArchived('vehicles',${escapeHtml(JSON.stringify(v.id))},${!v.archivedAt})">${v.archivedAt ? 'Arşivden Çıkar' : 'Arşivle'}</button></td>
+        </tr>`).join('') || '<tr><td colspan="7" class="empty-state">Filtreye uygun araç bulunamadı.</td></tr>';
+      } else if (fleetActiveView === 'carriers') {
+        const groups = new Map();
+        rows.forEach(v => { const name = (v.carrierName || '').trim() || 'Bağımsız araç sahibi'; const key = v.carrierId || name.toLocaleLowerCase('tr-TR'); if (!groups.has(key)) groups.set(key, {name, phone: v.carrierPhone || '', vehicles: []}); groups.get(key).vehicles.push(v); });
+        table.querySelector('thead').innerHTML = '<tr><th>Taşıyıcı / firma</th><th>İrtibat telefonu</th><th>Araç sayısı</th><th>Şoförler</th><th>Durum</th><th>İşlem</th></tr>';
+        tbody.innerHTML = [...groups.values()].sort((a,b)=>a.name.localeCompare(b.name,'tr')).map(g => `<tr><td><strong>${escapeHtml(g.name)}</strong></td><td>${escapeHtml(g.phone || g.vehicles.find(v=>v.carrierPhone)?.carrierPhone || '-')}</td><td>${g.vehicles.length}</td><td>${escapeHtml([...new Set(g.vehicles.map(v=>v.soforAdi).filter(Boolean))].join(', ') || '-')}</td><td><span class="badge b-primary">${g.vehicles.some(v=>v.durum==='Aktif')?'Aktif':'Kontrol'}</span></td><td><button class="btn btn-outline btn-sm" onclick="openVehicleCreateForParty('carrier',${escapeHtml(JSON.stringify(g.name))},${escapeHtml(JSON.stringify(g.phone || g.vehicles.find(v=>v.carrierPhone)?.carrierPhone || ''))})">Bu taşıyıcıya araç ekle</button> <button class="btn btn-outline btn-sm" onclick="editVehicle(${escapeHtml(JSON.stringify(g.vehicles[0].id))})">Kaydı düzenle</button></td></tr>`).join('') || '<tr><td colspan="6">Taşıyıcı kaydı bulunamadı.</td></tr>';
+      } else {
+        const groups = new Map();
+        rows.forEach(v => { const name = (v.soforAdi || '').trim() || 'İsimsiz şoför'; const key = v.driverId || `${name.toLocaleLowerCase('tr-TR')}|${String(v.telefon || '').replace(/\D/g, '')}`; if (!groups.has(key)) groups.set(key, {name, phone: v.telefon || '', driverId: key, vehicles: []}); groups.get(key).vehicles.push(v); });
+        table.querySelector('thead').innerHTML = '<tr><th>Şoför</th><th>Telefon</th><th>Araçlar</th><th>Taşıyıcı / firma</th><th>Durum</th><th>İşlem</th></tr>';
+        tbody.innerHTML = [...groups.values()].sort((a,b)=>a.name.localeCompare(b.name,'tr')).map(g => `<tr><td><strong>${escapeHtml(g.name)}</strong></td><td>${escapeHtml(g.phone || '-')}</td><td>${escapeHtml(g.vehicles.map(v=>v.cekiciPlaka).join(', '))}</td><td>${escapeHtml([...new Set(g.vehicles.map(v=>v.carrierName).filter(Boolean))].join(', ') || 'Bağımsız')}</td><td><span class="badge b-primary">${g.vehicles.some(v=>v.durum==='Aktif')?'Aktif':'Kontrol'}</span></td><td><button class="btn btn-outline btn-sm" onclick="openVehicleCreateForParty('driver',${escapeHtml(JSON.stringify(g.name))},${escapeHtml(JSON.stringify(g.phone))})">Bu şoföre araç ekle</button> <button class="btn btn-outline btn-sm" onclick="editVehicle(${escapeHtml(JSON.stringify(g.vehicles[0].id))})">Kaydı düzenle</button> <button class="btn btn-primary btn-sm" onclick="openDriverDocs(${escapeHtml(JSON.stringify(g.driverId))},${escapeHtml(JSON.stringify(g.name))},${escapeHtml(JSON.stringify(g.phone))})">Evraklar</button></td></tr>`).join('') || '<tr><td colspan="6">Şoför kaydı bulunamadı.</td></tr>';
+      }
+    }
+
+
+    const DRIVER_DOC_BUCKET = 'driver-documents';
+    const MAX_DRIVER_DOC_BYTES = 8 * 1024 * 1024;
+    let activeDriverDoc = null;
+    const DRIVER_DOC_LABELS = {identity_front:'Kimlik ön yüz',identity_back:'Kimlik arka yüz',license_front:'Ehliyet ön yüz',license_back:'Ehliyet arka yüz',src:'SRC belgesi',psychotech:'Psikoteknik belgesi'};
+
+    function getDriverVehicles(driverId) {
+      return state.vehicles.filter(v => (v.driverId || '') === driverId);
+    }
+    function getDriverDocuments(driverId) {
+      const all = getDriverVehicles(driverId).flatMap(v => Array.isArray(v.driverDocuments) ? v.driverDocuments : []);
+      const unique = new Map(); all.forEach(doc => { if (doc && doc.id) unique.set(doc.id, doc); });
+      return [...unique.values()].sort((a,b) => String(b.uploadedAt || '').localeCompare(String(a.uploadedAt || '')));
+    }
+    function openDriverDocs(driverId, name, phone) {
+      if (!driverId) return showToast('Şoför kimliği bulunamadı. Önce araç kaydını kaydedin.');
+      activeDriverDoc = { driverId, name, phone };
+      document.getElementById('driverDocsTitle').innerHTML = '<span class="bar"></span> Şoför Evrak Dosyası';
+      document.getElementById('driverDocsSubtitle').textContent = `${name || 'Şoför'} · ${phone || 'Telefon belirtilmedi'} · Özel dosya alanı`;
+      document.getElementById('driverDocFile').value = '';
+      document.getElementById('driverDocExpiry').value = '';
+      document.getElementById('driverDocsModal').style.display = 'flex';
+      renderDriverDocuments();
+    }
+    function closeDriverDocs() {
+      document.getElementById('driverDocsModal').style.display = 'none';
+      activeDriverDoc = null;
+    }
+    async function renderDriverDocuments() {
+      const host = document.getElementById('driverDocsList');
+      if (!activeDriverDoc) return;
+      const docs = getDriverDocuments(activeDriverDoc.driverId);
+      if (!docs.length) { host.innerHTML = '<div class="empty-state">Bu şoför için henüz belge yüklenmemiş.</div>'; return; }
+      host.innerHTML = `<table><thead><tr><th>Belge</th><th>Yüklenme</th><th>Geçerlilik</th><th>İşlem</th></tr></thead><tbody>${docs.map(d=>`<tr><td><strong>${escapeHtml(DRIVER_DOC_LABELS[d.type] || 'Belge')}</strong><br><small>${escapeHtml(d.fileName || '')}</small></td><td>${escapeHtml(d.uploadedAt ? new Date(d.uploadedAt).toLocaleDateString('tr-TR') : '-')}</td><td>${escapeHtml(d.expiry || '-')}</td><td><button type="button" class="btn btn-outline btn-sm" onclick="viewDriverDocument(${escapeHtml(JSON.stringify(d.id))})">Görüntüle</button> <button type="button" class="btn btn-danger btn-sm" onclick="deleteDriverDocument(${escapeHtml(JSON.stringify(d.id))})">Sil</button></td></tr>`).join('')}</tbody></table>`;
+    }
+    async function uploadDriverDocument() {
+      if (!activeDriverDoc) return;
+      if (!sbClient || !sbSession) return showToast('Belge yüklemek için Supabase hesabıyla giriş yapın.');
+      const file = document.getElementById('driverDocFile').files[0];
+      if (!file) return showToast('Lütfen bir belge dosyası seçin.');
+      if (!['application/pdf','image/jpeg','image/png'].includes(file.type)) return showToast('Yalnızca PDF, JPG veya PNG yüklenebilir.');
+      if (file.size > MAX_DRIVER_DOC_BYTES) return showToast('Dosya boyutu 8 MB sınırını aşamaz.');
+      const btn = document.getElementById('driverDocUploadBtn'); btn.disabled = true; btn.textContent = 'Yükleniyor...';
+      const ext = file.name.split('.').pop().toLowerCase().replace(/[^a-z0-9]/g,'') || 'bin';
+      const id = 'dd_' + Date.now() + '_' + Math.random().toString(36).slice(2,8);
+      const path = `${activeDriverDoc.driverId}/${id}.${ext}`;
+      try {
+        const { error: uploadError } = await sbClient.storage.from(DRIVER_DOC_BUCKET).upload(path, file, { upsert:false, contentType:file.type });
+        if (uploadError) throw uploadError;
+        const doc = { id, type:document.getElementById('driverDocType').value, fileName:file.name, path, mimeType:file.type, size:file.size, expiry:document.getElementById('driverDocExpiry').value || '', uploadedAt:new Date().toISOString() };
+        const related = getDriverVehicles(activeDriverDoc.driverId);
+        related.forEach(v => { v.driverDocuments = [...(Array.isArray(v.driverDocuments) ? v.driverDocuments.filter(x=>x.id!==id) : []), doc]; });
+        const result = await saveAndSync();
+        if (result === 'failed' || result === 'unavailable' || result === 'local-failed') {
+          await sbClient.storage.from(DRIVER_DOC_BUCKET).remove([path]);
+          throw new Error('Belge bilgisi kaydedilemedi. Oturum ve Supabase bağlantısını kontrol edin.');
+        }
+        document.getElementById('driverDocFile').value = '';
+        await renderDriverDocuments();
+        showToast('Şoför belgesi güvenli dosya alanına yüklendi.');
+      } catch (err) { showToast('Belge yüklenemedi: ' + (err.message || 'Supabase Storage ayarlarını kontrol edin.')); }
+      finally { btn.disabled = false; btn.textContent = 'Belgeyi yükle'; }
+    }
+    async function viewDriverDocument(docId) {
+      if (!sbClient || !sbSession) return showToast('Belgeyi görüntülemek için giriş yapın.');
+      const doc = activeDriverDoc && getDriverDocuments(activeDriverDoc.driverId).find(x=>x.id===docId);
+      if (!doc) return showToast('Belge kaydı bulunamadı.');
+      const { data, error } = await sbClient.storage.from(DRIVER_DOC_BUCKET).createSignedUrl(doc.path, 60);
+      if (error || !data?.signedUrl) return showToast('Belge açılamadı. Storage bucket ve erişim politikalarını kontrol edin.');
+      window.open(data.signedUrl, '_blank', 'noopener');
+    }
+    async function deleteDriverDocument(docId) {
+      if (!sbClient || !sbSession) return showToast('Belge silmek için giriş yapın.');
+      const doc = activeDriverDoc && getDriverDocuments(activeDriverDoc.driverId).find(x=>x.id===docId);
+      if (!doc || !confirm('Bu belgeyi kalıcı olarak silmek istiyor musunuz?')) return;
+      const { error } = await sbClient.storage.from(DRIVER_DOC_BUCKET).remove([doc.path]);
+      if (error) return showToast('Dosya silinemedi: ' + error.message);
+      getDriverVehicles(activeDriverDoc.driverId).forEach(v => { v.driverDocuments = (v.driverDocuments || []).filter(x=>x.id!==docId); });
+      const result = await saveAndSync();
+      if (result === 'failed' || result === 'unavailable' || result === 'local-failed') return showToast('Dosya silindi ancak kayıt bilgisi senkronize edilemedi. Yenileyip kontrol edin.');
+      await renderDriverDocuments(); showToast('Şoför belgesi silindi.');
     }
 
     async function saveClient(e) {
