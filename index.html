@@ -201,6 +201,10 @@
     .mobile-menu-btn { display: none; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 7px 9px; cursor: pointer; color: var(--dark); }
     .page-title { font-size: 18px; font-weight: 800; color: var(--dark); }
     .topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .user-identity { display:flex; flex-direction:column; gap:2px; min-width:170px; max-width:260px; padding:6px 11px; border:1px solid var(--border); border-radius:10px; background:#f8fafc; line-height:1.25; }
+    .user-identity strong { color:var(--dark); font-size:12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .user-identity span { color:#64748b; font-size:10.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .user-identity .user-role { color:#4b1f8a; font-weight:800; }
 
     .sync-pill {
       display: inline-flex;
@@ -1271,6 +1275,7 @@
         </div>
         <div class="topbar-actions">
           <button type="button" class="sync-pill" id="syncPill" title="Senkronizasyonu yeniden dene" onclick="retrySync()">🔒 Kilitli</button>
+          <div class="user-identity" id="userIdentity" aria-live="polite" style="display:none"><strong id="userIdentityName"></strong><span class="user-role" id="userIdentityRole"></span><span id="userIdentityEmail"></span></div>
           <button class="btn btn-primary btn-sm" id="authActionBtn" style="margin-left:auto;" onclick="handleAuthBtn()">Giriş Yap</button>
         </div>
       </header>
@@ -2098,6 +2103,25 @@
       authButton.textContent = sbSession ? 'Çıkış Yap' : 'Giriş Yap';
       authButton.classList.toggle('btn-logout', Boolean(sbSession));
       authButton.classList.toggle('btn-primary', !sbSession);
+      renderSignedInIdentity();
+    }
+
+    function renderSignedInIdentity() {
+      const box = document.getElementById('userIdentity');
+      if (!box) return;
+      const user = sbSession?.user;
+      if (!user) { box.style.display = 'none'; return; }
+      const email = String(user.email || 'E-posta bilgisi yok');
+      const appMeta = user.app_metadata || {};
+      const role = String(appMeta.role || appMeta.user_role || '').toLowerCase();
+      const isAdmin = email.toLowerCase() === 'ali@kolaylojistik.com.tr' || role === 'admin';
+      const isOperation = email.toLowerCase() === 'operasyon@kolaylojistik.com.tr' || role === 'operation';
+      const roleLabel = isAdmin ? 'Yönetici' : isOperation ? 'Operasyon' : 'Kullanıcı';
+      const displayName = isAdmin ? 'Ali TÜYLÜCE' : isOperation ? 'Nakliye Operasyon' : (user.user_metadata?.full_name || user.user_metadata?.name || 'Portal Kullanıcısı');
+      document.getElementById('userIdentityName').textContent = displayName;
+      document.getElementById('userIdentityRole').textContent = roleLabel;
+      document.getElementById('userIdentityEmail').textContent = email;
+      box.style.display = 'flex';
     }
 
     function warnSessionActivityStorage(error) {
