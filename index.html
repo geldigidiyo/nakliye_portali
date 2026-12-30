@@ -1729,10 +1729,34 @@
         const el = document.getElementById(id);
         if (el) el.textContent = '—';
       });
-      ['dashDocAlerts', 'dashTripAlerts', 'workflowList', 'tripsTableBody', 'vehiclesTableBody', 'clientsTableBody', 'refTableBody'].forEach(id => {
+      ['dashDocAlerts', 'dashTripAlerts', 'workflowList', 'tripsTableBody', 'vehiclesTableBody', 'clientsTableBody', 'refTableBody', 'completedTripPricesBody', 'partialLoadGroups'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.innerHTML = '';
       });
+      ['partialLoadModal', 'tripEditModal', 'printModal'].forEach(id => {
+        document.getElementById(id).classList.remove('open');
+      });
+      ['partialLoadCandidates', 'partialLoadPreview', 'printContent', 'tEditDocumentUploads', 'tEditHistory', 'tEditGuidance', 'tEditStatusLabel'].forEach(id => {
+        document.getElementById(id).innerHTML = '';
+      });
+      document.getElementById('tripEditForm').reset();
+      document.getElementById('tEditVehicle').innerHTML = '<option value="">Atama yok / taşıyıcı aranıyor</option>';
+      document.getElementById('partialLoadVehicle').innerHTML = '';
+      resetVehForm();
+      resetClientForm();
+      resetRefForm();
+      document.querySelectorAll('#tab-match input, #tab-match select, #tab-match textarea').forEach(control => {
+        if (control.type === 'radio') control.checked = control.defaultChecked;
+        else if (control.tagName === 'SELECT') control.selectedIndex = 0;
+        else control.value = control.defaultValue;
+      });
+      togglePartialLoadFields('m');
+      document.getElementById('mRefHint').style.display = 'none';
+      populateMatchSelectors();
+      document.getElementById('sbPass').value = '';
+      document.getElementById('gateSbPass').value = '';
+      document.getElementById('jsonImportInput').value = '';
+      document.getElementById('launcherJsonImportInput').value = '';
     }
 
     function applyAuthLockUI() {
