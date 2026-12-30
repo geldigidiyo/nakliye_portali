@@ -761,6 +761,7 @@
         <button class="nav-btn" data-tab="clients" onclick="openClientCreate()">🏢 Yeni Müşteri Oluştur</button>
         <button class="nav-btn" data-tab="refPrices" onclick="switchTab('refPrices')">💲 Referans Fiyatlar</button>
         <button class="nav-btn" data-tab="trips" onclick="switchTab('trips')">🧾 Tüm İşler <span class="nav-badge" id="navTripBadge" style="background:#4d148c;border:1px solid #8b5cf6">0</span></button>
+        <button class="nav-btn" data-tab="finance" onclick="switchTab('finance')">💳 Finans Yönetimi</button>
         <details class="nav-backup-menu">
           <summary class="nav-btn">💾 Yedekleme</summary>
           <div class="nav-backup-panel">
@@ -1021,6 +1022,38 @@
           </div>
         </section>
 
+        <section class="tab-pane" id="tab-finance">
+          <div class="card">
+            <div class="card-header"><div class="card-title"><span class="bar"></span> Finans Hareketi Ekle</div>
+              <button class="btn btn-outline btn-sm" type="button" onclick="loadFinanceTransactions()">↻ Yenile</button>
+            </div>
+            <p class="form-hint">Tahsilat, taşıyıcı ödemesi, avans ve operasyon masrafları burada ayrı hareketler olarak kaydedilir. Kayıtlar Supabase'deki financial_transactions tablosuna yazılır.</p>
+            <form id="financeTransactionForm" class="form-grid-2" onsubmit="saveFinanceTransaction(event)">
+              <div class="field"><label for="finMovementType">İşlem türü *</label><select id="finMovementType" required>
+                <option value="customer_collection">Müşteriden tahsilat</option>
+                <option value="carrier_payment">Taşıyıcıya ödeme</option>
+                <option value="carrier_advance">Taşıyıcı avansı</option>
+                <option value="operating_expense">Operasyon masrafı</option>
+                <option value="refund">İade</option>
+              </select></div>
+              <div class="field"><label for="finPartyType">Cari türü *</label><select id="finPartyType" required><option value="customer">Müşteri</option><option value="carrier">Taşıyıcı</option><option value="internal">İşletme / diğer</option></select></div>
+              <div class="field"><label for="finPartyName">Firma / kişi *</label><input id="finPartyName" required maxlength="180" list="financePartyOptions" autocomplete="off" /><datalist id="financePartyOptions"></datalist></div>
+              <div class="field"><label for="finTripId">İş emri (isteğe bağlı)</label><select id="finTripId"><option value="">Sefer seçilmedi</option></select></div>
+              <div class="field"><label for="finAmount">Tutar *</label><input id="finAmount" type="number" min="0.01" step="0.01" required /></div>
+              <div class="field"><label for="finCurrency">Para birimi</label><select id="finCurrency"><option value="TRY">TRY / ₺</option><option value="EUR">EUR / €</option><option value="USD">USD / $</option><option value="GBP">GBP / £</option></select></div>
+              <div class="field"><label for="finDate">İşlem tarihi *</label><input id="finDate" type="date" required /></div>
+              <div class="field"><label for="finMethod">Ödeme yöntemi</label><select id="finMethod"><option value="">Belirtilmedi</option><option>Havale / EFT</option><option>Nakit</option><option>Kredi kartı</option><option>Çek</option><option>Diğer</option></select></div>
+              <div class="field"><label for="finReference">Dekont / referans no</label><input id="finReference" maxlength="120" /></div>
+              <div class="field"><label for="finDescription">Açıklama</label><input id="finDescription" maxlength="500" /></div>
+              <div class="form-actions" style="grid-column:1/-1"><button class="btn btn-accent" type="submit" id="finSaveBtn">Finans hareketini kaydet</button></div>
+            </form>
+          </div>
+          <div class="card" style="margin-top:16px">
+            <div class="card-header"><div class="card-title"><span class="bar"></span> Finans Hareketleri</div><span class="form-hint" id="financeLoadStatus">Henüz yüklenmedi</span></div>
+            <div class="table-wrap"><table><thead><tr><th>Tarih</th><th>İşlem</th><th>Cari</th><th>İş emri</th><th>Tutar</th><th>Yöntem / açıklama</th><th>Durum</th><th>İşlem</th></tr></thead><tbody id="financeTransactionsBody"><tr><td colspan="8">Finans hareketlerini görmek için bu bölümü açın.</td></tr></tbody></table></div>
+          </div>
+        </section>
+
         <section class="tab-pane" id="tab-refPrices">
           <div class="card">
             <div class="card-header"><div class="card-title" id="refFormTitle"><span class="bar"></span> Referans Fiyatlar</div><button class="btn btn-outline btn-sm" id="refCancelEdit" style="display:none" onclick="resetRefForm()">İptal</button></div>
@@ -1225,7 +1258,8 @@
       trips: 'İş Emirleri ve Operasyon',
       vehicles: 'Taşıyıcı & Araç Havuzu',
       clients: 'Müşteriler',
-      refPrices: 'Referans Fiyatlar'
+      refPrices: 'Referans Fiyatlar',
+      finance: 'Finans Yönetimi'
     };
     const TRIP_STATUSES = [
       { id: 'request_received', label: 'Talep Alındı' },
@@ -2193,6 +2227,118 @@
       document.getElementById('topbarTitle').textContent = TITLES[name];
       saveActiveView(name);
       renderAll();
+      if (name === 'finance') loadFinanceTransactions();
+    }
+
+    const FINANCE_TYPE_LABELS = {
+      customer_collection: 'Müşteriden tahsilat',
+      carrier_payment: 'Taşıyıcıya ödeme',
+      carrier_advance: 'Taşıyıcı avansı',
+      operating_expense: 'Operasyon masrafı',
+      refund: 'İade'
+    };
+
+    function financeCurrency(amount, currency) {
+      const symbols = { TRY: '₺', EUR: '€', USD: '$', GBP: '£' };
+      return (Number(amount) || 0).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + (symbols[currency] || currency || '₺');
+    }
+
+    function prepareFinanceForm() {
+      const date = document.getElementById('finDate');
+      if (date && !date.value) {
+        const now = new Date();
+        date.value = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+      }
+      const trips = document.getElementById('finTripId');
+      if (trips) {
+        const current = trips.value;
+        trips.innerHTML = '<option value="">Sefer seçilmedi</option>' + state.trips.filter(t => !t.cancelledAt).map(t =>
+          `<option value="${escapeHtml(t.id)}">${escapeHtml(t.no || t.id)} · ${escapeHtml(t.route || t.hat || 'Hat belirtilmedi')}</option>`
+        ).join('');
+        trips.value = current;
+      }
+      const parties = document.getElementById('financePartyOptions');
+      if (parties) parties.innerHTML = [...state.clients.map(c => c.firma || c.name || c.unvan || ''), ...state.vehicles.map(v => v.carrier || v.carrierName || v.firma || '')]
+        .filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).map(v => `<option value="${escapeHtml(v)}"></option>`).join('');
+    }
+
+    async function loadFinanceTransactions() {
+      const body = document.getElementById('financeTransactionsBody');
+      const status = document.getElementById('financeLoadStatus');
+      if (!body) return;
+      if (!sbClient || !sbSession) {
+        body.innerHTML = '<tr><td colspan="8">Finans hareketlerini görmek için Supabase oturumu açılmalı.</td></tr>';
+        if (status) status.textContent = 'Bağlantı yok';
+        return;
+      }
+      prepareFinanceForm();
+      body.innerHTML = '<tr><td colspan="8">Finans hareketleri yükleniyor…</td></tr>';
+      try {
+        const { data, error } = await sbClient.from('financial_transactions')
+          .select('id,trip_id,movement_type,party_type,party_name,amount,currency,transaction_date,payment_method,reference_no,description,status,created_at')
+          .order('transaction_date', { ascending: false }).order('created_at', { ascending: false }).limit(500);
+        if (error) throw error;
+        const rows = data || [];
+        const tripMap = new Map(state.trips.map(t => [String(t.id), t.no || t.id]));
+        body.innerHTML = rows.length ? rows.map(row => `<tr>
+          <td>${escapeHtml(row.transaction_date || '')}</td>
+          <td>${escapeHtml(FINANCE_TYPE_LABELS[row.movement_type] || row.movement_type)}</td>
+          <td>${escapeHtml(row.party_name || '')}<br><small>${escapeHtml(row.party_type || '')}</small></td>
+          <td>${escapeHtml(row.trip_id ? (tripMap.get(String(row.trip_id)) || row.trip_id) : '—')}</td>
+          <td><strong>${escapeHtml(financeCurrency(row.amount, row.currency))}</strong></td>
+          <td>${escapeHtml([row.payment_method, row.reference_no, row.description].filter(Boolean).join(' · ') || '—')}</td>
+          <td>${row.status === 'cancelled' ? 'İptal' : 'İşlendi'}</td>
+          <td>${row.status === 'cancelled' ? '—' : `<button class="btn btn-outline btn-sm" type="button" onclick="cancelFinanceTransaction('${escapeHtml(row.id)}')">İptal et</button>`}</td>
+        </tr>`).join('') : '<tr><td colspan="8">Henüz finans hareketi bulunmuyor.</td></tr>';
+        if (status) status.textContent = `${rows.length} hareket listelendi (en fazla 500)`;
+      } catch (error) {
+        body.innerHTML = `<tr><td colspan="8">Finans kayıtları okunamadı: ${escapeHtml(error.message || 'Bilinmeyen hata')}</td></tr>`;
+        if (status) status.textContent = 'Yükleme hatası';
+      }
+    }
+
+    async function saveFinanceTransaction(event) {
+      event.preventDefault();
+      if (!sbClient || !sbSession) return showToast('Finans kaydı için önce Supabase oturumu açın.');
+      const amount = Number(document.getElementById('finAmount').value);
+      if (!Number.isFinite(amount) || amount <= 0) return showToast('Tutar sıfırdan büyük olmalı.');
+      const payload = {
+        trip_id: document.getElementById('finTripId').value || null,
+        movement_type: document.getElementById('finMovementType').value,
+        party_type: document.getElementById('finPartyType').value,
+        party_name: document.getElementById('finPartyName').value.trim(),
+        amount,
+        currency: document.getElementById('finCurrency').value,
+        transaction_date: document.getElementById('finDate').value,
+        payment_method: document.getElementById('finMethod').value || null,
+        reference_no: document.getElementById('finReference').value.trim() || null,
+        description: document.getElementById('finDescription').value.trim() || null,
+        created_by: sbSession.user.id
+      };
+      if (!payload.party_name || !payload.transaction_date) return showToast('Firma/kişi ve işlem tarihi zorunludur.');
+      const button = document.getElementById('finSaveBtn');
+      button.disabled = true;
+      try {
+        const { error } = await sbClient.from('financial_transactions').insert(payload);
+        if (error) throw error;
+        document.getElementById('financeTransactionForm').reset();
+        prepareFinanceForm();
+        showToast('Finans hareketi kaydedildi.');
+        await loadFinanceTransactions();
+      } catch (error) {
+        showToast('Finans kaydı başarısız: ' + (error.message || 'Bilinmeyen hata'));
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    async function cancelFinanceTransaction(id) {
+      if (!sbClient || !sbSession) return showToast('Supabase oturumu bulunamadı.');
+      if (!confirm('Bu finans hareketi iptal edilsin mi? Kayıt silinmeyecek, iptal durumuna alınacak.')) return;
+      const { error } = await sbClient.from('financial_transactions').update({ status: 'cancelled', updated_at: new Date().toISOString() }).eq('id', id);
+      if (error) return showToast('İptal işlemi başarısız: ' + error.message);
+      showToast('Finans hareketi iptal edildi.');
+      loadFinanceTransactions();
     }
 
     function renderAll() {
