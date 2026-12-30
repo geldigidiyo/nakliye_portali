@@ -2114,7 +2114,7 @@
       const email = String(user.email || 'E-posta bilgisi yok');
       const appMeta = user.app_metadata || {};
       const role = String(appMeta.role || appMeta.user_role || '').toLowerCase();
-      const isAdmin = email.toLowerCase() === 'ali@kolaylojistik.com.tr' || role === 'admin';
+      const isAdmin = email.toLowerCase() === 'ali@kolaylojistik.com.tr' || role === 'admin' || appMeta.is_admin === true;
       const isOperation = email.toLowerCase() === 'operasyon@kolaylojistik.com.tr' || role === 'operation';
       const roleLabel = isAdmin ? 'Yönetici' : isOperation ? 'Operasyon' : 'Kullanıcı';
       const displayName = isAdmin ? 'Ali TÜYLÜCE' : isOperation ? 'Nakliye Operasyon' : (user.user_metadata?.full_name || user.user_metadata?.name || 'Portal Kullanıcısı');
@@ -2799,8 +2799,13 @@
         const now = new Date();
         date.value = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
       }
+      const movementSelect = document.getElementById('finMovementType');
+      if (movementSelect && isPortalOperator() && !isPortalAdmin()) {
+        [...movementSelect.options].forEach(option => { option.disabled = option.value !== 'customer_collection'; });
+        movementSelect.value = 'customer_collection';
+      }
       const trips = document.getElementById('finTripId');
-      const movement = document.getElementById('finMovementType')?.value || '';
+      const movement = movementSelect?.value || '';
       const tripRequired = movement === 'operating_expense';
       if (trips) {
         const current = trips.value;
@@ -2875,7 +2880,7 @@
           <td data-label="Tutar"><strong class="finance-amount">${escapeHtml(financeCurrency(row.amount, row.currency))}</strong></td>
           <td data-label="Ödeme / açıklama"><span class="finance-description">${escapeHtml([row.payment_method, row.reference_no, row.description].filter(Boolean).join(' · ') || '—')}</span></td>
           <td data-label="Durum"><span class="finance-status ${row.status === 'cancelled' ? 'cancelled' : 'processed'}">${row.status === 'cancelled' ? 'İptal' : 'İşlendi'}</span></td>
-          <td data-label="İşlem">${row.status === 'cancelled' ? '—' : `<button class="btn btn-outline btn-sm" type="button" onclick="cancelFinanceTransaction('${escapeHtml(row.id)}')">İptal et</button>`}</td>
+          <td data-label="İşlem">${row.status === 'cancelled' || !isPortalAdmin() ? '—' : `<button class="btn btn-outline btn-sm" type="button" onclick="cancelFinanceTransaction('${escapeHtml(row.id)}')">İptal et</button>`}</td>
         </tr>`).join('') : '<tr><td colspan="8">Henüz finans hareketi bulunmuyor.</td></tr>';
         if (status) status.textContent = `${rows.length} hareket listelendi (en fazla 500)`;
       } catch (error) {
@@ -2887,6 +2892,11 @@
     async function saveFinanceTransaction(event) {
       event.preventDefault();
       if (!sbClient || !sbSession) return showToast('Finans kaydı için önce Supabase oturumu açın.');
+      const requestedMovement = document.getElementById('finMovementType').value;
+      if (isPortalOperator() && !isPortalAdmin() && requestedMovement !== 'customer_collection') {
+        return showToast('Operasyon kullanıcısı yalnızca müşteri tahsilatı kaydedebilir.');
+      }
+      if (!isPortalAdmin() && !isPortalOperator()) return showToast('Finans işlemi için yetkiniz bulunmuyor.');
       const amount = Number(document.getElementById('finAmount').value);
       if (!Number.isFinite(amount) || amount <= 0) return showToast('Tutar sıfırdan büyük olmalı.');
       const payload = {
@@ -2922,6 +2932,7 @@
 
     async function cancelFinanceTransaction(id) {
       if (!sbClient || !sbSession) return showToast('Supabase oturumu bulunamadı.');
+      if (!isPortalAdmin()) return showToast('Finans hareketlerini iptal etme yetkisi yalnızca yöneticidedir.');
       if (!confirm('Bu finans hareketi iptal edilsin mi? Kayıt silinmeyecek, iptal durumuna alınacak.')) return;
       const { error } = await sbClient.from('financial_transactions').update({ status: 'cancelled', updated_at: new Date().toISOString() }).eq('id', id);
       if (error) return showToast('İptal işlemi başarısız: ' + error.message);
@@ -4947,12 +4958,16 @@
 
     function isPortalAdmin() {
       const meta = sbSession?.user?.app_metadata || {};
-      return meta.role === 'admin' || meta.is_admin === true;
+      const email = String(sbSession?.user?.email || '').toLowerCase();
+      return email === 'ali@kolaylojistik.com.tr' || meta.role === 'admin' || meta.is_admin === true;
     }
     function isPortalOperator() {
       const meta = sbSession?.user?.app_metadata || {};
-      return meta.role === 'operation';
+      const email = String(sbSession?.user?.email || '').toLowerCase();
+      return email === 'operasyon@kolaylojistik.com.tr' || meta.role === 'operation';
     }
+    function canManageCarrierPayments() { return isPortalAdmin(); }
+    function canCreateCustomerCollections() { return isPortalAdmin() || isPortalOperator(); }
     function requireDriverDocAdmin(action) {
       if (!sbClient || !sbSession) { showToast(`${action} için Supabase hesabıyla giriş yapın.`); return false; }
       if (!isPortalAdmin() && !isPortalOperator()) { showToast('Şoför evraklarına erişim için yönetici veya operasyon yetkisi gerekir.'); return false; }
